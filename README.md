@@ -51,7 +51,7 @@ algorithm-library/
 
 | 对应文章 | 算法 |
 | --- | --- |
-| A Method for Identifying Rural Residents’ Financial Resilience Levels Based on Digital Financial Behavior and Emergency Funding Capacity | [农村居民金融韧性等级识别](algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/README.md) |
+| 基于数字金融行为与应急资金能力的农村居民财务韧性等级识别方法 | [农村居民金融韧性等级识别](algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/README.md) |
 | 基于人体关键点时序建模的田径跳跃动作阶段识别与技术规范性评估方法 | [空洞TCN与自注意力联合建模](algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/README.md) |
 | 基于人员—防护装备关系建模与遮挡感知特征融合的施工现场安全要素检测方法 | [关系建模与遮挡感知特征融合](algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/README.md) |
 | 基于属性解耦与条件生成的动漫角色造型智能设计方法 | [属性解耦与部位感知条件扩散](algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/README.md) |

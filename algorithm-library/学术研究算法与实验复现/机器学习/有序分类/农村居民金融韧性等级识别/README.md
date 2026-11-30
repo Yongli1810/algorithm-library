@@ -1,5 +1,6 @@
 # 农村居民金融韧性等级识别
 
+- 对应文章：A Method for Identifying Rural Residents’ Financial Resilience Levels Based on Digital Financial Behavior and Emergency Funding Capacity
 - 分类：机器学习 / 有序分类
 - 核心方法：问卷状态联合编码与累计阈值CatBoost
 - 作者：原文作者与引用信息以说明文档为准；交付包未单独标注本仓库贡献者。

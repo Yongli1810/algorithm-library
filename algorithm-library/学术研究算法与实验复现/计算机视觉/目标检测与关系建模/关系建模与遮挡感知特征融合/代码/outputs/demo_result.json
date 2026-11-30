@@ -1,0 +1,58 @@
+{
+  "persons": [
+    [
+      0.0,
+      0.0,
+      100.0,
+      200.0
+    ],
+    [
+      80.0,
+      0.0,
+      180.0,
+      200.0
+    ]
+  ],
+  "equipment": [
+    30.0,
+    10.0,
+    50.0,
+    30.0
+  ],
+  "geometry": [
+    {
+      "distance": 0.4123105625617661,
+      "containment": 1.0,
+      "iou": 0.02,
+      "candidate": true
+    },
+    {
+      "distance": 0.9848857801796105,
+      "containment": 0.0,
+      "iou": 0.0,
+      "candidate": false
+    }
+  ],
+  "alpha": [
+    0.2,
+    0.3,
+    0.5
+  ],
+  "gate": [
+    1.0,
+    0.5,
+    0.25
+  ],
+  "features": [
+    2,
+    4,
+    8
+  ],
+  "preprojection_fusion": 2.0,
+  "relation_probabilities": [
+    0.85,
+    0.05,
+    0.1
+  ],
+  "relation": "人员1—安全帽"
+}

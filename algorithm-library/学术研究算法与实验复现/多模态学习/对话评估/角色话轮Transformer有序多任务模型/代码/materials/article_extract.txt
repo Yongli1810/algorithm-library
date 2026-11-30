@@ -1,0 +1,288 @@
+P0000 [] 基于跨文化学习者语料与多任务学习的英语口语交际能力智能评估方法
+P0001 [] ［摘 要］跨背景英语口语评分涉及表达方式、回应时序与话轮关系，单一产出特征难以充分描述任务内交际表现。现有方法对语音、文本与互动时序联合利用不足，跨背景评分适用性仍需检验。本文提出融合话轮时序、角色上下文与背景均衡训练的多任务评估方法。依据角色扮演任务组织考官与学习者话轮，提取声学、文本及停顿、回应时延等时序表征，经注意融合、角色与位置编码后输入两层话轮Transformer，通过任务专属聚合与有序预测输出五维分析评分及独立整体评分。训练联合等级损失与连续误差约束，按背景组频次加权；通过地区留出、组件消融与跨背景交叉评价检验评分表现。在ICNALE口语对话数据集上，整体MAE为0.243、QWK为0.846，五维宏平均MAE为0.270；整体MAE较融合基线降低0.143，五维宏平均MAE降低0.193。地区留出MAE为0.257—0.322，地区间极差为0.066，低于基线0.234；移除时序证据后，互动管理MAE由0.294升至0.455。结果表明，时序与上下文融合支持多维交际评分，完整模型在地区留出测试中呈现较低误差离散程度。
+P0002 [] ［关键词］英语口语交际能力；ICNALE学习者语料；多任务学习；话轮交际证据；背景均衡训练
+P0003 [] 1 引言
+P0004 [5] 跨文化交流与数字化语言教育推动英语口语测评向情境化、过程化和自动化发展，评估对象逐渐从语音产出扩展至意义表达、情境回应与互动组织[1-2]。学习者在语音节奏、表达习惯与互动模式方面存在背景差异，口语评分需要同时关注语言表现与任务完成质量[3-4]。语音可懂度、流利度和语言准确性主要反映语言产出，语用适切性与互动管理则涉及角色关系、回应意图和话轮衔接[5-6]。面向跨文化学习者开展智能评估，需要整合音频、文本与交际过程证据，分析评分误差在不同背景群体间分布，为口语诊断、教学反馈与测评应用提供依据[7-8]。
+P0005 [5] 口语自动评估研究逐渐关注评分特征与评价目标之间的对应关系，流利度指标与功能适切性之间存在差异，单项时间测量仍需结合任务表现解释[9]。情境回应自动评分将任务要求纳入口语评价，拓展了整体水平预测所依据的证据范围[10]。对话系统测评进一步关注话题发展、话轮转换、听者支持与交际修复，推动评价对象从个体语言产出延伸至互动过程[11]。这些研究为交际评分提供了任务与行为依据，跨背景应用仍需区分语言水平、任务条件及群体构成对评分结果的影响，并检验不同学习者背景下评价结果的适用范围[12-13]。
+P0006 [5] 多任务学习通过共享表征与目标专属预测，为分析维度及整体评分联合优化提供技术路径[14]。多粒度发音评估将局部语言表现与话语评分关联，扩展了单一评分目标的证据组织范围[15]。层级关系与评分维度交互进一步进入建模过程，使不同语言单位及评价目标之间的信息联系参与预测[16]。这类研究主要围绕发音表现组织监督，迁移至口语交际评价时，仍需结合任务提示、交际角色与相邻回应，分别明确语用适切性和互动管理的评分依据[17-18]。多模态评分为证据整合提供基础，交际任务中的上下文贡献、时序信息作用及跨背景误差仍需通过对应实验分别检验[19]。
+P0007 [5] 本文基于ICNALE口语对话语料，构建融合语音、文本、话轮时序与角色上下文的多任务评分方法，联合预测五项分析评分与独立整体评分。模型通过角色编码、话轮上下文及任务专属聚合关联语言产出与交际表现。通过基线比较、分支消融、输入干预与跨背景交叉评价，检验表征贡献、群体误差及语用判断差异，为多维口语诊断与评分适用范围解释提供依据。
+P0008 [] 2 相关工作
+P0009 [5] 口语交际评估围绕互动行为识别、评分证据提取与量表操作化展开[20-21]。相关研究通过微观会话分析考察学习者回应、话轮衔接及交际修复，将局部互动行为与量表描述对应，分析交际表现转化为个体评分时面临判定分歧[22]。情境化量表研究结合多面Rasch分析与评分者访谈，检验等级区分和描述语适用程度，发现预设四级量表实际区分为三个水平[23]。评分设计由此从行为归类转向等级判据检验，回应质量需要结合前序话轮、交际角色与任务目标判断[24-25]。
+P0010 [5] 评估维度扩展推动自动评分从整体预测转向分析维度预测与整体评分整合[26-27]。面向自发口语，相关系统采用wav2vec 2.0构建语音识别模块，结合人工设计声学与文本特征，分别预测任务完成、词汇语法、发音、流利度及整体水平；任务完成分支通过任务与回应匹配分析处理内容相关性，整体评分融合深层声学表征与人工特征[28]。多任务口语评分进一步联合预测发音、流利度、词汇语法及内容表现，并通过单任务模型对照考察共享训练效果[29]。低资源口语评分研究将大语言模型引入评分流程，考察文本信息与模型适配对评分表现的影响[30]。本文通过联合训练与独立任务对照，检验分析维度之间信息共享及整体评分收益。
+P0011 [5] 语言准确性评估进一步将错误识别接入口语评分。级联方法依次执行非流利现象检测、口语语法纠错与语法特征提取，再将错误信息用于水平预测，并与BERT评分器组合；人工转写和自动转写条件分别测试，用于考察输入误差对预测表现影响[31]。错误特征与语义表征融合强化语言证据解释，但口语交际任务同时依赖重复、修正和停顿组织表达，评分输入需区分转写错误、语言偏差与交际策略，保留行为发生位置及相邻话轮[32-33]。
+P0012 [5] 任务关联建模将多维评分推进至粒度划分与特征交互[34]。层级多任务研究把音素评分细分为音素单元任务，通过卷积与门控注意提取、分离不同粒度特征，再利用音素单元强化模块向词级评分传递信息，联合处理局部表现与任务依赖[35]。这种设计使任务划分进入信息传递过程。迁移至交际评估时，建模单位需延伸至学习者话轮与相邻回应，语用适切性和互动管理分别依据情境表达与交互过程配置监督标签[36]。
+P0013 [5] 跨背景验证将误差分析推进至群体、模型和输入条件联合比较[37]。语音识别研究在荷兰语与汉语中对照混合架构和端到端架构，按年龄、性别、地区及非母语口音统计识别误差，并通过音素错误分布追踪偏差来源，发现发音差异仅解释部分群体偏差[38]。口语评分需据此分开检验转写误差与预测误差，在共同水平和任务范围内比较群体表现。本文以ICNALE完整交际任务组织语音、文本与话轮证据，通过多任务评分、基线比较、跨背景测试及输入干预，检验维度协同、评分一致性与证据响应。
+P0014 [] 3 评估方法
+P0015 [] 3.1 任务定义与模型总体结构
+P0016 [5] 本节规定交际任务输入、话轮表征与评分输出，建立语音、文本和互动时序之间对应关系。研究以ICNALE角色扮演及配套问答构成完整评估单元，保留考官提问、学习者回应及任务提示，依据角色标识和时间边界划分话轮。同一任务内话轮按实际发生顺序排列，学习者表现作为评分对象，考官话轮提供交际上下文。输入组织如下：
+P0017 [5] X=p,aj,tj,rj,τjj=1J,τj=sj,ej,Δj,Δj=sj-ej-1,  j≥2,IL=j∣rj=Learner.#(1)
+P0018 [5] 在式（1）中，X表示一项交际任务输入；p表示任务提示；J表示话轮总数；aj、tj和rj分别表示第j个话轮音频、转写文本与交际角色；τj表示时间信息；sj和ej分别表示话轮起止时间，单位为秒；Δj表示相邻话轮间隔，负值表示发言重叠，首个话轮间隔设为零；IL表示学习者话轮索引集合。转写文本保留重复、自我修正与语法偏差，人工校订仅处理转写错误。学习者背景字段单独存储，用于训练样本加权与群体测试。
+P0020 [5] 图1 融合语音、文本、话轮时序与角色上下文的多任务口语评分模型
+P0021 [5] 模型设置语音编码、文本编码、时序证据编码、话轮上下文融合与多任务预测模块，整体流程如图1所示。语音分支提取话轮声学表征，文本分支联合编码任务提示与当前话轮，时序分支编码持续时间、语速、停顿比例、停顿频率、回应时延及重叠比例。多模态多任务口语评分研究为共享表征与分维度预测提供技术依据[39]。三类表征投影至统一维度后融合，加入角色与话轮位置编码，通过任务内序列建模关联考官发言与学习者回应：
+P0022 [6] uja=AudioEncoder(aj),ujt=TextEncoder(p,tj),ujc=TemporalEncoder(cj),zj=FusionPauja,Ptujt,Pcujc+RoleEmbed(rj)+PositionEmbed(j),H=TurnTransformerz1,…,zJ.#(2)
+P0023 [5] 在式（2）中，uja、ujt和ujc分别表示声学、文本与时序证据表征；cj表示六项话轮时序变量组成的特征向量。下标c沿用时序证据分支标识，TemporalEncoder表示对应编码模块。Pa、Pt和Pc表示投影矩阵，输出维度统一设为256；Fusion表示表征融合模块；RoleEmbed与PositionEmbed分别表示角色编码和话轮位置编码。zj表示融合后话轮输入，TurnTransformer表示上下文编码器，H=(h1,…,hJ)表示任务内上下文序列。考官与学习者话轮共同参与编码，评分聚合限定于学习者话轮。角色与顺序信息用于组织发言关系，语用适切性与互动管理通过对应评分标签学习任务级判断。
+P0024 [5] 评分层设置语音可懂度、流利度、语言准确性、语用适切性、互动管理与整体表现六个预测分支。各分支从共享上下文中聚合任务相关证据，分别输出评分：
+P0025 [5] vk=TaskPoolkhj∣j∈IL,yk=ScoreHeadk(vk),y=yint,yflu,yacc,yprag,yinter,yhol.#(3)
+P0026 [5] 在式（3）中，k表示评分任务；TaskPoolk表示任务专属聚合模块；vk表示任务级表征；ScoreHeadk表示评分预测分支；y表示六维预测向量。下标int、flu、acc、prag、inter和hol依次对应上述六项评分，输出范围均为1—5分。
+P0027 [] 3.2 语音、文本与话轮时序表征提取
+P0028 [5] 依据ICNALE音频时间边界截取各角色话轮，将采样率统一为16 kHz，保留话轮内部静默、重复及自我修正。持续时间超过15秒时，按连续且互不重叠片段切分，记录各片段原始时间偏移。语音编码器基于自监督预训练表征提取帧级特征，此类表征已用于发音评分任务[40]。本文选用wav2vec 2.0 base提取帧级表征，按时间顺序拼接片段输出，对有效帧执行均值池化，获得话轮声学向量：
+P0029 [5] Uja=Concatq=1QjWav2Vec2(aj,q),uja=1Tjt=1TjUj,ta.#(4)
+P0030 [5] 在式（4）中，aj,q表示第j个话轮第q段音频；Qj表示片段数量；Concat表示沿时间轴拼接；Uja表示拼接后帧级表征；Tj表示有效帧数，静默对应帧参与计算，补齐帧排除；uja∈R768表示话轮声学向量。
+P0031 [5] 文本分支采用预训练语言表征编码任务提示与话轮内容[41]。本文选用RoBERTa-base，将任务提示与当前话轮转写组成输入。任务提示最多保留64个子词，单次输入总长度限定为512个子词，超长话轮按句界分块，超过长度上限单句继续按子词切分。各块重复输入任务提示，池化限定于话轮正文位置，排除任务提示、特殊符号及补齐位置：
+P0032 [5] Vj,b=RoBERTap,tj,b,ujt=b=1Bjl mj,b,lVj,b,lb=1Bjl mj,b,l.#(5)
+P0033 [5] 在式（5）中，tj,b表示第j个话轮第b个文本块；Bj表示分块数量；Vj,b,l表示对应子词上下文向量；mj,b,l表示正文位置掩码，正文子词取1，其余位置取0；ujt∈R768表示话轮文本向量。语音与文本编码器参数保持冻结，投影、融合和话轮编码模块参与训练。
+P0034 [5] 时序证据分支从音频、转写及角色时间轴提取六项变量。话轮持续时间、语速、停顿比例与停顿频率描述产出节奏；回应时延与相邻话轮重叠比例描述发言转换时间关系。预设静默停顿阈值为250毫秒，停顿统计范围限定于话轮首个语音起点至末个语音终点。语速与停顿变量参考流利度分析所采用的时间测量思路[42-43]。回应时延保留正负值，重叠时长依据相邻角色时间边界计算：
+P0035 [5] dj=ej-sj,cj=dj, 60Wjdj, Pjdj, 60Njdj, Δj, OjdjT,Oj=max 0, min (ej,ej-1)-max (sj,sj-1),cj=(cj-μ)⊘(σ+ε),ujc=GELU(Wccj+bc).#(6)
+P0036 [5] 在式（6）中，dj表示话轮持续时间，单位为秒；Wj表示转写词数；Pj和Nj分别表示达到阈值静默停顿总时长与次数；Oj表示相邻话轮重叠时长；语速与停顿频率分别以词/分钟和次/分钟计量。首个话轮回应时延与重叠时长设为零。μ和σ分别表示训练集各特征均值与标准差，验证及测试阶段沿用训练集参数；⊘表示逐元素除法；ε=10-6；Wc与bc表示时序证据编码参数。六项时序变量分别保留，模型通过融合权重及评分监督学习其与不同目标之间关联。回应时延与重叠比例仅描述时间关系，其评分含义还取决于任务要求及相邻发言内容。停顿缩短、回应加快或重叠减少均不预设为高分条件，语用适切性与互动管理判断结合任务提示、角色信息及话轮上下文形成。
+P0037 [5] 将三类表征投影至256维，通过归一化注意权重形成话轮融合向量，再加入角色及位置编码。话轮序列采用两层Transformer编码，每层设置四个注意头，丢弃率设为0.2，序列补齐位置采用掩码排除：
+P0038 [5] vjm=LayerNorm(Pmujm+bmproj),αjm=expwTtanh(Wfvjm+bf)n∈MexpwTtanh(Wfvjn+bf),zj=m∈Mαjmvjm+RoleEmbed(rj)+PositionEmbed(j),H=TurnTransformer(z1,…,zJ).#(7)
+P0039 [5] 在式（7）中，M={a,t,c}表示声学、文本与时序证据分支集合；Pm与bmproj表示各分支投影参数；vjm∈R256表示归一化表征；Wf、bf与w表示注意权重计算参数；αjm表示分支融合权重；zj表示话轮编码输入；H表示融合交际上下文后话轮序列，供各评分任务聚合与预测[44]。
+P0040 [] 3.3 多任务评分与背景均衡训练
+P0041 [5] 模型对语音可懂度、流利度、语言准确性、语用适切性、互动管理及整体表现分别设置预测分支。各分支从共享话轮序列中计算任务专属注意权重，聚合学习者话轮表征；考官话轮通过上下文编码参与证据提取，任务级聚合范围限定于学习者索引集合。每个分支设置四个有序阈值，预测评分超过相应等级概率，并将累计概率转换为连续评分：
+P0042 [5] αi,j,k=expwkTtanh(Wkhi,j+bk)l∈IL,iexpwkTtanh(Wkhi,l+bk),vi,k=j∈IL,iαi,j,khi,j,si,k=MLPk(vi,k),θk,r=βk,1+u=2rsoftplus(βk,u),  r=1,…,4,pi,k,r=sigmoid(si,k-θk,r),yi,k=1+r=14pi,k,r.#(8)
+P0043 [5] 在式（8）中，i表示交际任务样本，k∈{1,…,6}表示评分任务；hi,j表示上下文编码后话轮表征；IL,i表示学习者话轮索引集合；αi,j,k表示任务专属聚合权重；vi,k表示聚合表征；Wk、bk与wk表示注意模块参数；si,k表示评分分支输出标量；βk,u表示阈值参数，r=1时求和项取零。softplus保证阈值递增，使累计概率满足等级顺序[45]。yi,k∈[1,5]表示连续预测评分，误差分析使用连续值，等级一致性计算采用四舍五入结果。
+P0044 [5] 各预测分支同时接受等级顺序监督与连续评分监督。人工标签为整数时，构建二值累计目标；标签采用评分者均值时，通过相邻等级线性分配构建软累计目标。连续误差采用Huber损失，降低较大评分偏差对梯度更新影响：
+P0045 [5] qi,k,r=clip(yi,k-r,0,1),Li,kord=-14r=14qi,k,rlogpi,k,r+(1-qi,k,r)log(1-pi,k,r),Li,kreg=12ei,k2,|ei,k|≤1,|ei,k|-12,|ei,k|>1,ei,k=yi,k-yi,k,Li,k=Li,kord+γLi,kreg.#(9)
+P0046 [5] 在式（9）中，yi,k表示人工评分标签；qi,k,r表示累计监督目标；clip表示区间截断；Li,kord与Li,kreg分别表示有序等级损失与连续评分损失；ei,k表示预测偏差；γ表示连续评分损失权重，在验证集上从{0.1,0.5,1.0}中选择。整体表现分支使用独立人工整体标签，其余分支使用对应分析维度标签。六项分支分别接受对应标签监督，片段级语用策略标签用于独立分析。任务专属注意权重表示内部信息分配，修复状态、回应功能与话题推进仍缺少独立监督。
+P0047 [5] 训练样本按ICNALE已核验背景字段分组，采用组频次平方根倒数加权，并设置权重上限[46]。组频次依据当前训练集合计算，背景标签仅参与损失加权。针对证据不足评分项设置监督掩码，保留其他有效维度参与训练：
+P0048 [5] bg=min 3,NGng,ωg=bg1Nu=1Gnubu,Li=k=16mi,kLi,kk=16mi,k,L=1Ni=1NωgiLi.#(10)
+P0049 [5] 在式（10）中，N表示训练样本数；G表示训练集合内背景组数量；ng表示第g组样本数；bg表示截断后组权重；ωg表示归一化权重，训练样本平均权重为1；gi表示样本所属背景组。mi,k表示标签有效性掩码，有效标签取1，证据不足或标签缺失取0；全部评分标签缺失样本从监督训练集合移除。Li对有效任务等权求均值，L表示背景加权后联合目标。
+P0050 [5] 联合目标更新时序证据编码、表征投影、融合、话轮上下文编码及评分分支参数，语音与文本主干参数保持冻结。模型选择依据验证集六项评分宏平均绝对误差，测试集用于最终评估。推理阶段直接输出六项评分，整体表现保留独立预测值；背景均衡策略通过自然采样对照检验，分别报告总体误差与分组误差。
+P0051 [] 4 实验设置
+P0052 [] 4.1 ICNALE语料筛选与数据划分
+P0053 [5] 研究采用ICNALE Spoken Dialogues v1.4，以未分类、未合并文本目录作为文件计数来源，关联参与者信息表与完整对话转写工作表。原始目录收录4,250个任务文本文件，对应425名参与者，每名参与者配置10个任务文件。分类文本与合并文本作为同源派生版本处理，样本统计仅保留一份记录。依据参与者组别移除20名ENS参照组参与者及对应200个文件，建立405名英语学习者、4,050个任务文件组成研究样本池。
+P0054 [5] 学习者覆盖10个地区组，男性185名、女性220名，年龄范围为18—39岁，平均年龄20.91岁。依据参与者信息表CEFR字段，A2、B1_1、B1_2和B2+分别为66、89、173和77名。数据关联采用地区代码与参与者序号联合标识，将工作簿中两位序号补齐至三位，统一字母大小写；水平字段将A2.0与A2_0统一标记为A2，将B2_0统一标记为B2+。各地区组构成见表1。
+P0055 [5] 表1 ICNALE学习者分布与候选评估单元数量
+T00
+Region | Participants | A2 | B1_1 | B1_2 | B2+ | Role-play units | Picture-description units
+CHN | 50 | 3 | 11 | 17 | 19 | 100 | 100
+HKG | 30 | 0 | 10 | 9 | 11 | 60 | 60
+IDN | 30 | 6 | 6 | 16 | 2 | 60 | 60
+JPN | 100 | 31 | 29 | 28 | 12 | 200 | 200
+KOR | 20 | 0 | 3 | 7 | 10 | 39 | 40
+MYS | 20 | 2 | 4 | 14 | 0 | 40 | 40
+PAK | 25 | 5 | 6 | 13 | 1 | 50 | 50
+PHL | 40 | 1 | 1 | 34 | 4 | 80 | 80
+THA | 40 | 7 | 12 | 19 | 2 | 80 | 80
+TWN | 50 | 11 | 7 | 16 | 16 | 100 | 100
+Total | 405 | 66 | 89 | 173 | 77 | 809 | 810
+P0056 [5] 角色扮演按06与07、12与13任务编码配对，分别组织兼职工作与禁烟主题正文及追问。405名学习者形成810组原始配对，移除KOR_015对应07任务含“(VOID)”占位标记配对后，保留809个候选单元，该参与者另一主题任务继续保留。图片描述按03与04、09与10配对，形成810个候选单元。PHL_002对应14任务占位记录归入反思访谈，不参与评分。交互文本取自完整对话转写工作表，依据角色字段保留考官与学习者发言，采用去除编辑评论后文本列；问候、任务指令及反思访谈单独标记，评分正文限定于选定任务编码。CEFR字段用于分层与水平分布分析，五个分析维度及整体评分通过独立人工标注获得。
+P0057 [5] 常规评估采用参与者级五折划分，随机种子设为42，在地区与CEFR组合内打乱参与者顺序，并兼顾各折人数和地区分布。每折训练、验证与测试参与者分别为284、40和81名，占比为70.12%、9.88%和20.00%。第一、第三、第四及第五折角色扮演候选单元分别为567、80和162个，第二折分别为568、80和161个；各折图片描述候选单元均为568、80和162个。同一参与者全部任务归入同一集合，基线与本文模型共享划分清单。跨背景评估设置10轮留一地区组测试，每轮完整留出一个地区组，其余地区参与者划分为训练与验证集合。跨任务评估沿用参与者级五折清单，每折训练、验证与测试参与者分别为284、40和81名，同一参与者两类任务共享集合归属。角色扮演迁移至图片描述时，训练与验证分别使用对应参与者角色扮演任务，测试使用留出参与者图片描述任务；反向迁移时交换任务类型。测试参与者全部任务均限定于测试集合。学习率选择、早停及检查点选择依据源任务验证集，目标任务测试标签仅用于最终评价。两种迁移方向均评价语音可懂度、流利度、语言准确性与整体表现四项共同目标，相应任务内部对照沿用相同参与者清单。音频质量核验与人工标注完成后，保留既定参与者归属，按实际入选单元及各目标有效标签统计集合数量。
+P0058 [] 4.2 评分量表、人工标注与评分者培训
+P0059 [5] 角色扮演任务设置语音可懂度、流利度、语言准确性、语用适切性、互动管理五个分析维度，并设置独立整体评分，各项采用1—5分整数等级。图片描述任务评价语音可懂度、流利度、语言准确性及整体表现。评分以完整任务单元为对象，结合任务提示、角色关系、学习者语音与相邻话轮判定，等级锚点见表2。
+P0060 [5] 表2 英语口语交际能力评分维度与等级锚点
+T01
+Dimension | Score 1 | Score 2 | Score 3 | Score 4 | Score 5
+Intelligibility | Meaning frequently remains unclear after replay. | Frequent decoding effort is required; several stretches remain unclear. | Main meaning is understood, with localized decoding difficulty. | Meaning is understood with occasional decoding effort. | Meaning is consistently understood with minimal decoding effort.
+Fluency | Frequent breakdowns prevent sustained expression. | Long pauses and restarts repeatedly interrupt expression. | Expression is sustained, with recurrent hesitation. | Expression progresses steadily, with occasional hesitation. | Expression progresses smoothly; pauses generally support discourse organization.
+Linguistic accuracy | Errors frequently obscure intended meaning. | Recurrent errors constrain sentence construction and meaning. | Basic structures are generally controlled; errors affect parts of the message. | Structures are generally accurate; errors have limited impact on meaning. | Grammatical control is sustained across the structures used.
+Pragmatic appropriateness | Responses frequently conflict with the task purpose or role relationship. | Responses address parts of the task but show recurrent contextual mismatch. | Main intentions are expressed with generally suitable contextual choices. | Responses fit the task purpose and role relationship, with minor lapses. | Responses consistently address intentions, role relationships, and interlocutor needs.
+Interaction management | Exchanges repeatedly break down and require extensive interlocutor support. | Exchanges continue through frequent prompting and limited topic development. | Exchanges are maintained through relevant responses and some topic development. | Turns connect coherently; clarification and topic development support interaction. | Contributions sustain and develop the exchange; interactional difficulties are handled effectively when they arise.
+Holistic performance | The communicative goal is largely unfulfilled. | The communicative goal is partially achieved with extensive support. | The main communicative goal is achieved with some support. | The communicative goal is achieved with limited support. | The communicative goal is fully achieved through clear and contextually appropriate participation.
+P0061 [5] 评分依据按维度分别记录：语音可懂度关注听辨负担与意义恢复程度，流利度关注停顿位置、表达中断及修正后衔接，语言准确性结合结构使用与错误对意义影响判定，语用适切性考察回应意图、角色关系与表达方式，互动管理考察回应衔接、话题推进、理解确认及修复处理。交际修复依据实际发生机会评价，口音类型、发言长度与话轮数量单独记录。两名具有英语口语测评经历评分者独立评价全部入选单元，评分界面隐藏地区、母语、CEFR等级及模型输出，仅呈现匿名编号、任务提示、音频与角色文本。语音可懂度和流利度依据音频评分，其余分析维度结合转写文本判定；整体评分另设轮次，与分析维度评分间隔至少7天，重新随机排列任务并隐藏此前评分。
+P0062 [5] 评分者培训采用固定等级锚点与各折训练集试评分任务，统一评分依据、相邻等级边界及证据不足判定条件。正式评分提交等级、证据位置与判定说明；音频严重失真或任务材料缺失时，受影响维度标记为“Insufficient evidence”，对应标签掩码置零。两名评分者差值不超过1分时，取算术均值作为监督标签；差值超过1分时，由第三名评分者独立复核，取三次评分中位数，最终监督标签保留评分汇总后数值，取值间隔为0.5分，用于模型训练、均值、标准差及MAE计算。评分等级分布与QWK计算采用整数等级，将最终监督标签按四舍五入转换至1—5级，其中半分标签向上归级。均值与标准差依据转换前标签计算，等级比例依据转换后整数等级统计，各项统计均限定于对应评分目标有效标签集合。原始评分与复核记录分别保存。评分者一致性依据复核前独立评分计算，报告二次加权Kappa、双向随机效应绝对一致性ICC及95%置信区间，分别列示单评分者与双评分者平均评分结果，并按参与者重采样估计区间，处理同一参与者多任务观测之间依赖。
+P0063 [5] 角色扮演与图片描述分别报告评分者一致性及标签分布；图片描述限定于语音可懂度、流利度、语言准确性与整体表现四项共同目标，两类任务沿用相同标签汇总、等级转换及区间估计规则。
+P0064 [] 4.3 基线模型与训练配置
+P0065 [5] 实验选取SVR、Gradformer-ICNALE、HierGAT-ICNALE及声学—文本自注意融合模型作为基线，与本文模型采用相同参与者划分、人工评分标签和评价指标。角色扮演任务设置五个分析维度及整体评分，图片描述任务设置语音可懂度、流利度、语言准确性与整体评分。主实验使用人工校订转写，各模型配置见表3。
+P0066 [5] 表3 对比模型及实验配置
+T02
+Model | Input evidence | Core architecture | Scoring configuration | ICNALE adaptation
+SVR | Acoustic timing, lexical, syntactic, and turn-level statistics | Independent support vector regressors with an RBF kernel | One regressor per scoring target | Task-level feature aggregation and training-set standardization
+Gradformer-ICNALE | Aligned pronunciation representations and linguistic-unit boundaries | Convolution-augmented Transformer encoder and utterance-query decoder | Shared hierarchical representations with target-specific scoring heads | Task-level aggregation, replacement of scoring heads, and omission of phone- and word-level scoring losses
+HierGAT-ICNALE | Pronunciation representations and phone–word–utterance relations | Hierarchical graph attention and aspect interaction | Hierarchical message passing with target-specific scoring heads | Graph construction from aligned transcripts and replacement of task-level scoring heads
+Acoustic–text attention fusion | Log-Mel spectrograms, task prompts, and learner transcripts | Acoustic encoder, BERT, and self-attention fusion | Shared multimodal representations with target-specific scoring heads | Task-level input organization and ordinal scoring outputs
+Proposed model | Speech representations, contextual text, speaker roles, and interaction timing | Evidence fusion, role-aware turn encoding, and task-specific pooling | Five analytic heads and one independent holistic head | Participant-level evaluation and background-balanced training
+P0067 [5] SVR按完整任务单元汇总语速、停顿比例、停顿频率、回应时延、话轮长度、词汇多样性及句法复杂度特征均值与标准差，各评分目标分别训练径向基核回归器。标准化参数由训练集估计，惩罚参数从{0.1,1,10,100}选择，误差容忍参数从{0.1,0.2,0.5}选择，核系数依据训练特征方差确定，预测值截断至1—5分。Gradformer-ICNALE保留卷积增强编码与话语查询解码机制，HierGAT-ICNALE保留层级消息传递和评分维度交互机制，两者依据校订转写执行强制对齐，提取发音表征及音素、词边界，将局部输出聚合至任务级并替换评分层，训练采用本文人工标签，移除音素级与词级评分损失。声学—文本融合基线采用Log-Mel声谱与BERT表征，音频采样率设为16 kHz，窗长、帧移和Mel滤波器数量分别为25毫秒、10毫秒和80，文本输入由任务提示与学习者转写组成，两类表征投影至256维后执行自注意融合与评分。本文模型增加考官话轮上下文、角色信息和交际时序证据，冻结语音与文本主干，训练投影、融合、话轮编码及评分分支。
+P0068 [5] 角色扮演模型参数选择依据验证集五项分析评分与独立整体评分MAE的等权平均值；图片描述依据四项共同目标MAE的等权平均值。各神经模型采用相同有序评分损失、连续误差约束与背景均衡策略，缺失标签通过监督掩码处理；优化器采用AdamW，权重衰减设为0.01，训练批量大小为8，最大训练轮次为50，梯度范数上限为1.0。学习率从{10-5,5×10-5,10-4}选择，连续评分损失权重从{0.1,0.5,1.0}选择，各模型执行九组参数搜索，验证误差连续8轮未下降时终止训练，保存最低误差轮次参数。训练随机种子设为13、42和2026，沿用参与者级五折清单，按相同测试参与者配对比较，保存各折、各随机种子及各维度预测结果。软件版本、模型检查点及参数搜索结果随实验记录归档。
+P0069 [] 4.4 指标、统计比较与干预实验
+P0070 [5] 每个训练随机种子分别拼接五折测试预测，使每名参与者对应一次独立测试结果，再计算各评分任务指标，汇总三次随机初始化均值。连续评分采用平均绝对误差（MAE），等级一致性采用二次加权Kappa（QWK）。缺失标签通过掩码排除，图片描述评价限定于四项共同目标。MAE、模型间MAE差值及地区组MAE极差均依据未舍入数值计算，计算完成后分别保留三位小数，正文差值以完整精度计算结果为准。指标计算如下：
+P0071 [5] Nk=i=1Nevalmi,k,MAEk=1Nki=1Nevalmi,kyi,k-yi,k,MacroMAE=1|K|k∈KMAEk,ci,k=clipyi,k+0.5,1,5,ci,k=clipyi,k+0.5,1,5.#(11)
+P0072 [5] 在式（11）中，Neval表示当前评价集合任务单元总数；mi,k表示标签有效性掩码；Nk表示第k项任务有效样本数；yi,k与yi,k分别表示人工评分和预测评分；K表示参与汇总评分任务集合。角色扮演整体评分单独报告，五个分析维度计算宏平均；图片描述分别报告整体评分与三个分析维度宏平均。ci,k和ci,k表示四舍五入后等级，仅用于一致性计算，MAE保留原始连续值。跨任务测试及相应任务内部对照统一采用四项共同目标宏平均MAE，对语音可懂度、流利度、语言准确性及整体评分MAE取算术平均。
+P0073 [5] QWK依据人工等级与预测等级构建混淆矩阵，各等级偏差按距离平方加权：
+P0074 [5] wa,b=(a-b)216,Ea,b(k)=v=15Oa,v(k)u=15Ou,b(k)Nk,QWKk=1-a=15b=15 wa,bOa,b(k)a=15b=15 wa,bEa,b(k).#(12)
+P0075 [5] 在式（12）中，a和b分别表示人工等级与预测等级；Oa,b(k)表示观测频数；Ea,b(k)表示依据边际分布计算期望频数；wa,b表示偏差权重。期望加权偏差分母为零时，QWK标记为不适用，并报告对应等级分布。
+P0076 [5] 模型比较采用参与者级配对Bootstrap，重复2,000次，重采样随机种子设为42。每次抽取参与者后，整体保留该参与者全部测试任务及各模型对应预测，分别计算三个训练随机种子指标，再对模型差值求平均。95%置信区间采用重采样差值分布第2.5与97.5百分位。整体评分MAE与五维宏平均MAE作为主要比较指标，分维度结果用于解释差异来源。证据干预及案例分析所用基线依据验证集宏平均MAE预先选定。
+P0077 [5] 跨背景分析按地区组报告MAE、平均有符号误差和校准斜率，并列示独立参与者数与任务单元数。平均有符号误差按预测减人工评分计算：
+P0078 [5] Ig,k={i∣gi=g, mi,k=1},Biasg,k=1|Ig,k|i∈Ig,k(yi,k-yi,k),yi,k=ag,k+bg,kyi,k+ϵi,k.#(13)
+P0079 [5] 在式（13）中，Ig,k表示第g组第k项任务有效样本集合；正偏差表示评分偏高，负偏差表示评分偏低；ag,k与bg,k分别表示校准截距和斜率，ϵi,k表示回归残差，回归在有效样本集合Ig,k上拟合。匹配分析以CEFR等级与任务主题组成分层，仅保留各比较组共同覆盖层，在层内按最小参与者数量等量抽样，使用相同清单比较模型。整体评分一致性另绘制预测—人工评分散点图及Bland–Altman图，经验一致性界限采用残差分布第2.5与97.5百分位。
+P0080 [5] 输入干预分别设置停顿延长、考官上下文屏蔽与修复片段遮蔽。停顿延长在学习者话轮内部每处达到250毫秒阈值静默区间追加250毫秒，保留原有语音内容，重新计算时间边界和交际特征；考官上下文屏蔽同步遮蔽考官音频与文本表征，保留角色、位置及时间信息；修复片段遮蔽依据人工标记，将对应音频表征和文本位置共同屏蔽，保留序列位置及原始时长。三类干预分别执行，记录各评分分支响应：
+P0081 [5] Δi,k(d)=yi,k(d)−yi,k,Δk(d)=1|Id,k|i∈Id,kΔi,k(d).#(14)
+P0082 [5] 在式（14）中，d表示干预条件，k表示评分目标；yi,k与yi,k(d)分别表示样本i在原始输入与干预输入下对应评分目标预测值；Δi,k(d)表示干预前后评分变化；Id,k表示满足干预条件d证据要求且评分目标k标签有效样本集合，|Id,k|表示有效单元数；Δk(d)表示对应集合内平均评分变化。各干预条件与评分目标分别确定有效样本集合，仅保留满足干预证据要求、对应人工标签有效且干预前后预测完整的任务单元，同时报告有效单元数与独立参与者数。针对每个有效单元，对随机种子13、42和2026对应评分变化取算术平均，再计算集合内平均变化。95%置信区间采用参与者级配对Bootstrap估计，重复2,000次，重采样随机种子设为42。每次抽取参与者后，保留其全部有效任务单元及干预前后配对预测，重新计算平均变化，以重采样分布第2.5与97.5百分位确定区间端点。有效单元数按任务编号去重统计，随机初始化次数不计入样本量。
+P0083 [5] 4.5 跨文化语用判断与模型误差检验
+P0084 [5] 跨文化语用分析选取240个角色扮演片段，覆盖123名学习者及10个地区组，每个地区组24个片段，并保留CEFR等级、任务主题及原始测试折信息。片段由学习者目标话轮与相邻考官、学习者发言组成，通过任务编号关联完整任务。任务说明依据对话主题重建，单独保存来源记录，情境解释限定于转写中明确呈现的角色与回应关系。两名标注者独立记录表达直接程度、缓和表达、理由支持、回应衔接及修复处理，分歧经复核形成最终标签。直接程度按间接、混合及直接表达编码为0、1、2；缓和表达与理由支持按是否出现编码；回应衔接按弱、部分及连贯编码为0、1、2。修复处理分别记录无机会、尝试修复及完成修复，统计分析采用类别变量处理。直接程度与回应衔接采用二次加权Kappa检验一致性，其余项目采用Cohen Kappa。
+P0085 [5] 交叉评价设置三个语言文化背景组，每组三名评分者。G1以普通话为母语，日常普通话与英语使用比例分别为65%和35%，具有英语授课研究生教育经历及中国、英国生活经历；G2以日语为母语，日语与英语使用比例分别为60%和40%，具有日本中学及双语大学教育经历，以及日本、澳大利亚生活经历；G3以英语为母语，英语与其他语言使用比例分别为80%和20%，具有英语授课大学教育经历，以及英国、亚洲多语环境生活经历。各组三名评分者测评经历分别为2、3和4年。九名评分者均评价全部240个片段，形成2,160条记录，分别提交意图理解、语用适切性及互动管理评分与判断依据。学习者地区、原始标签及模型输出在评价界面隐藏。
+P0086 [5] 评分者严厉度依据12道共同锚题估计，以锚题评分减参考分的平均差校正片段评分，再计算各背景组片段均值。针对同一片段构建G2−G1、G3−G1及G3−G2配对差值，通过回归控制CEFR等级、任务主题、学习者地区及五项语用策略。协变量中心化后，截距表示当前样本构成下调整均值差，策略系数表示背景组评价差异随策略编码变化的幅度。置信区间采用参与者级Bootstrap估计，重复2,000次，每次保留同一学习者全部片段并重新拟合。共同锚题跨背景稳定性作为严厉度校准前提，区间解释限定于当前评分者与锚题配置，各项比较按探索性估计报告。
+P0087 [5] 评价分歧依据同一片段三个背景组校正均值的标准差计算，按三分位划分低、中、高分歧组。片段通过任务编号关联既有独立测试预测，各随机种子分别计算任务绝对误差，再对三次结果取均值。语用适切性与互动管理分别排除对应任务标签缺失项，报告各分歧组有效任务数、参与者数、MAE及高低分歧组差值。跨背景片段评分用于刻画判断差异，模型误差仍依据完整任务原始标签计算。
+P0088 [] 5 结果与分析
+P0089 [] 5.1 人工评分信度与评估维度分布
+P0090 [5] 评分分析以405名学习者、809个角色扮演单元为基础，各维度由两名评分者独立评价。图2（a）显示，复核前二次加权Kappa为0.787—0.804，单评分者绝对一致性ICC为0.787—0.804，双评分者平均评分ICC为0.881—0.891。整体评分平均ICC为0.891，95%置信区间为[0.874，0.907]；互动管理平均ICC为0.881，区间为[0.860，0.897]。各维度区间存在重叠，信度差异幅度较小。双评分者平均评分较单评分者呈现更高一致性，支持采用独立评分汇总构建监督标签。
+P0091 [5] 语音可懂度、流利度、语言准确性、语用适切性、互动管理及整体评分均值分别为3.214、3.054、2.934、3.111、2.976和3.122分，标准差依次为0.832、0.847、0.865、0.843、0.846和0.839分。均值与标准差依据保留半分取值的最终监督标签计算；图2（b）将同一有效标签集合按四舍五入转换为1—5级，半分标签向上归级后统计各等级比例。语音可懂度标签均值较语言准确性高0.280分，反映听辨理解与语言形式控制在评分分布上存在差异。图2（b）显示，转换后各维度3—4级合计占69.12%—75.28%，1级占0.74%—2.55%，5级占5.35%—9.64%。整数等级主要集中于3—4级，端点等级样本较少，其预测误差与校准表现需结合有效样本数量解释。
+P0093 [5] 图2 人工评分信度与最终标签取整后的等级分布
+P0094 [5] 语音可懂度具有809条有效标签，流利度、语言准确性、语用适切性、互动管理及整体评分分别具有801、803、789、785和806条有效标签。语用适切性与互动管理证据不足比例分别为2.47%和2.97%，高于其余评分项；互动管理有效记录覆盖404名学习者，其余维度均覆盖405名。该分布提示情境回应与互动组织评分对交际机会及话轮证据覆盖存在更高要求。各模型比较采用相同维度有效标签集合，缺失项通过掩码排除，置信区间按参与者重采样估计，以保留同一参与者多任务观测之间关联。
+P0095 [5] 图片描述任务包含810个候选单元，语音可懂度、流利度、语言准确性与整体表现分别保留807、793、803和807条有效标签；流利度覆盖404名学习者，其余三项覆盖405名。表4列示四项评分信度与标签分布。
+P0096 [5] 表4 图片描述任务人工评分信度与标签分布
+T03
+Scoring target | Valid units | Participants | Mean ± SD | QWK [95% CI] | ICC(A,1) [95% CI] | ICC(A,2) [95% CI] | Level 1 (%) | Level 2 (%) | Level 3 (%) | Level 4 (%) | Level 5 (%)
+Intelligibility | 807 | 405 | 3.206 ± 0.855 | 0.817 [0.790, 0.839] | 0.817 [0.790, 0.839] | 0.899 [0.883, 0.912] | 0.62 | 16.23 | 40.40 | 32.71 | 10.04
+Fluency | 793 | 404 | 3.069 ± 0.846 | 0.788 [0.758, 0.815] | 0.788 [0.758, 0.815] | 0.882 [0.862, 0.898] | 1.51 | 17.78 | 43.51 | 30.01 | 7.19
+Linguistic accuracy | 803 | 405 | 2.903 ± 0.875 | 0.813 [0.785, 0.837] | 0.813 [0.785, 0.837] | 0.897 [0.879, 0.911] | 3.11 | 24.28 | 41.22 | 26.65 | 4.73
+Holistic performance | 807 | 405 | 3.050 ± 0.841 | 0.788 [0.756, 0.813] | 0.788 [0.756, 0.814] | 0.881 [0.861, 0.897] | 1.24 | 19.08 | 43.62 | 29.00 | 7.06
+P0097 [5] 四项评分QWK为0.788—0.817，双评分者平均ICC为0.881—0.899，支持采用汇总标签开展目标任务评价。最终标签均值为2.903—3.206分，取整后3—4级合计占67.87%—73.52%。图片描述评分主要集中于中间等级，跨任务误差解释需结合标签分布及端点等级样本覆盖。
+P0098 [] 5.2 基线比较与分维度评分表现
+P0099 [5] 模型比较覆盖405名学习者、809个角色扮演单元，各评分目标使用相同有效标签集合。表5显示，本文模型整体评分MAE为0.243，QWK为0.846，五维宏平均MAE为0.270，宏平均QWK为0.838。声学—文本自注意融合基线对应指标分别为0.386、0.752、0.463和0.703，在四项基线中具有最低整体MAE与五维宏平均MAE。相较该基线，本文模型整体MAE降低0.143，配对差值95%置信区间为[−0.151，−0.136]；五维宏平均MAE降低0.193，区间为[−0.199，−0.187]。整体与五维宏平均QWK分别提高0.095和0.135，表明连续评分误差与等级一致性均有所改善。
+P0100 [5] 表5 不同模型整体评分与分维度宏平均结果
+T04
+Model | Holistic MAE | Holistic QWK | Analytic macro MAE | Analytic macro QWK
+SVR | 0.641 [0.621, 0.661] | 0.535 [0.500, 0.566] | 0.705 [0.690, 0.720] | 0.514 [0.483, 0.543]
+Gradformer-ICNALE | 0.520 [0.504, 0.536] | 0.634 [0.606, 0.660] | 0.575 [0.562, 0.586] | 0.618 [0.591, 0.642]
+HierGAT-ICNALE | 0.458 [0.444, 0.472] | 0.686 [0.660, 0.709] | 0.507 [0.496, 0.517] | 0.666 [0.641, 0.689]
+Acoustic–text attention fusion | 0.386 [0.375, 0.398] | 0.752 [0.727, 0.772] | 0.463 [0.453, 0.472] | 0.703 [0.680, 0.724]
+Proposed model | 0.243 [0.235, 0.251] | 0.846 [0.828, 0.863] | 0.270 [0.264, 0.275] | 0.838 [0.822, 0.850]
+P0101 [5] 本文模型相较Gradformer-ICNALE与HierGAT-ICNALE，整体MAE分别降低0.277和0.215，五维宏平均MAE分别降低0.305和0.237。融合基线具有较低整体及宏平均误差，但语音可懂度与语用适切性误差高于HierGAT-ICNALE，表明不同输入组织对评分维度的支持存在差异。
+P0102 [5] 图3展示五个分析维度MAE及95%置信区间。
+P0104 [5] 图3 不同模型分维度评分误差及95%置信区间
+P0105 [5] 本文模型语音可懂度、流利度、语言准确性、语用适切性和互动管理MAE依次为0.224、0.280、0.292、0.258和0.294，相较声学—文本融合基线分别降低0.218、0.182、0.154、0.292和0.118。语用适切性降幅最大，互动管理降幅相对较小，表明模型间差异随评分目标变化。本文模型互动管理与语言准确性仍保留较高绝对误差，改善幅度与剩余评分难度需分别考察。语音可懂度MAE最低，QWK为0.867；互动管理QWK为0.819，提示互动组织评分仍存在较多等级偏差。组件贡献与输入条件影响分别依据消融和干预结果解释。
+P0106 [] 5.3 自动评分与人工评分一致性
+P0107 [5] 一致性分析采用参与者级五折测试中随机种子42对应预测，拼接各折独立测试结果，纳入806个具有有效整体评分标签的角色扮演单元。图4（a）展示人工评分与模型预测对应关系，该次随机初始化整体评分MAE为0.247分；表5报告随机种子13、42和2026分别计算MAE后的算术平均值，为0.243分。图4（b）展示预测减人工评分残差，平均偏差为0.014分，95%置信区间为[−0.011，0.038]，反映整体评分方向偏移较小。残差第2.5与97.5百分位分别为−0.578和0.622分，经验一致性界限宽度为1.200分，表明任务单元之间仍存在评分偏差差异。下界与上界95%置信区间分别为[−0.611，−0.518]和[0.589，0.695]，整体校准需同时结合平均偏差与任务级残差范围判断。
+P0109 [5] 图4 随机种子42下参与者级五折测试整体评分预测与人工评分一致性
+P0110 [5] 按人工评分取整等级分组后，1—5级平均偏差依次为0.246、0.179、0.035、−0.076和−0.156分，呈现低等级预测偏高、高等级预测偏低趋势。2级与5级MAE分别为0.278和0.269分，均高于3级对应0.221分；4级MAE为0.256分。等级间偏差方向变化表明预测存在向中间分值收缩现象，正负残差相互抵消使总体平均偏差接近零，各等级校准情况仍需分别考察。
+P0111 [5] 3级与4级分别具有319和272个有效单元，合计占73.33%；1级与5级分别为7和56个。中间等级样本集中，端点等级估计所依赖样本数量较少，1级误差结果主要用于描述当前样本表现。整体一致性结果支持模型在现有评分分布下维持较小平均偏移，适用范围主要覆盖中间等级任务；低等级高估与高等级低估仍构成评分校准重点。
+P0112 [] 5.4 跨背景与跨任务迁移结果
+P0113 [5] 地区留出测试以声学—文本自注意融合模型作为基线，各轮完整留出一个地区组。表6中Candidate units表示候选任务单元数，各项MAE依据对应评分目标有效标签计算，整体评分有效标签合计806条。本文模型在10个地区组整体MAE为0.257—0.322，基线为0.298—0.532。本文模型各组MAE点估计均低于基线，差值为−0.239至−0.008，改善幅度存在地区差异。PHL组降幅最大，为0.239；HKG与MYS组降幅分别为0.008和0.018，对应配对差值95%置信区间跨越零，两组改善证据仍有限。本文模型地区间MAE极差为0.066，基线为0.234，表明当前测试条件下本文模型地区误差离散程度较低。PAK组仍具有本文模型最高MAE，地区误差收缩与高误差组校准需分别评价。
+P0114 [5] 表6 地区留出与跨任务迁移评分结果
+T05
+Evaluation setting | Participants | Candidate units | Baseline MAE | Proposed MAE | Difference [95% CI] | Metric
+Leave out CHN | 50 | 100 | 0.343 | 0.311 | −0.032 [−0.052, −0.013] | Holistic MAE
+Leave out HKG | 30 | 60 | 0.298 | 0.289 | −0.008 [−0.034, 0.016] | Holistic MAE
+Leave out IDN | 30 | 60 | 0.404 | 0.268 | −0.136 [−0.166, −0.109] | Holistic MAE
+Leave out JPN | 100 | 200 | 0.388 | 0.289 | −0.098 [−0.112, −0.084] | Holistic MAE
+Leave out KOR | 20 | 39 | 0.352 | 0.257 | −0.095 [−0.132, −0.063] | Holistic MAE
+Leave out MYS | 20 | 40 | 0.324 | 0.306 | −0.018 [−0.043, 0.006] | Holistic MAE
+Leave out PAK | 25 | 50 | 0.381 | 0.322 | −0.059 [−0.089, −0.029] | Holistic MAE
+Leave out PHL | 40 | 80 | 0.532 | 0.293 | −0.239 [−0.272, −0.207] | Holistic MAE
+Leave out THA | 40 | 80 | 0.384 | 0.304 | −0.079 [−0.103, −0.056] | Holistic MAE
+Leave out TWN | 50 | 100 | 0.328 | 0.271 | −0.057 [−0.072, −0.042] | Holistic MAE
+Role-play → Picture description | 405 | 810 | 0.699 | 0.348 | −0.351 [−0.367, −0.336] | Common-target macro MAE
+Picture description → Role-play | 405 | 809 | 0.573 | 0.368 | −0.205 [−0.216, −0.194] | Common-target macro MAE
+Role-play → Role-play | 405 | 809 | 0.434 | 0.260 | −0.175 [−0.180, −0.169] | Common-target macro MAE
+Picture description → Picture description | 405 | 810 | 0.418 | 0.258 | −0.160 [−0.166, −0.153] | Common-target macro MAE
+P0115 [5] 图5呈现10轮留一地区组测试下整体评分方向偏差。各地区结果分别依据随机种子13、42和2026对应留出预测计算，再取三个种子均值。原始分布覆盖806个有效任务单元，按各地区有效单元数加权后，本文模型总体平均偏差为0.0077分。CHN、HKG、KOR、PHL及TWN组平均偏差分别为−0.132、−0.114、−0.108、−0.121和−0.041分；IDN、JPN、MYS、PAK及THA组分别为0.048、0.096、0.106、0.136和0.141分。地区组间同时存在评分偏高与偏低现象，其中IDN组95%置信区间为[−0.017，0.113]，TWN组未舍入区间亦跨越零，两组偏差方向仍存在估计不确定性。各组校准斜率均值为0.817—0.942，提示评分幅度存在一定压缩。JPN与PHL组有效整体评分单元分别为198和79个。图4反映参与者级五折测试中单个随机种子表现，图5反映地区留出测试中三个随机种子平均表现，两项总体偏差分别描述对应测试条件下评分偏移。
+P0117 [5] 图5 地区留出测试中原始分布与匹配子集下整体评分偏差
+P0118 [5] CEFR与任务主题匹配后，各地区组保留16个任务单元，对应9—15名参与者。CHN组平均偏差由−0.132变为−0.090分，PAK组由0.136变为0.041分；IDN组由0.048变为−0.002分，匹配后95%置信区间为[−0.102，0.102]。HKG组由−0.114变为−0.120分，TWN组由−0.041变为−0.086分，偏差变化方向存在组间差异。匹配子集置信区间普遍扩展，反映样本缩减后估计不确定性增加。地区差异需结合水平组成、任务分布及组内样本量解释，地区留出结果主要反映群体迁移误差，文化相关判断差异通过同片段交叉评价及语用策略关联进一步检验。
+P0119 [5] 跨任务测试采用四项共同目标宏平均MAE。表6显示，角色扮演迁移至图片描述、图片描述迁移至角色扮演时，本文模型MAE分别为0.348和0.368，较基线降低0.351和0.205，配对差值区间均位于零以下。相较目标任务内部对照，两种迁移方向仍分别增加MAE 0.090和0.108，表明比较优势与任务迁移损失同时存在。迁移结果需按训练任务、目标任务及相同有效标签集合分别解释。
+P0120 [] 5.5 模型组件贡献与输入稳健性
+P0121 [5] 消融实验固定参与者划分、评分标签与有效样本集合，比较编码分支、话轮上下文、联合训练及背景均衡配置。编码分支设置仅声学、仅文本、移除声学编码、移除文本编码、移除时序证据及完整模型六种条件。各条件保留角色、位置与话轮上下文配置，移除分支不参与融合权重归一化。指标按每个随机种子拼接五折测试预测后计算，再汇总三次结果；配对差值采用参与者级Bootstrap估计95%置信区间。表7列示各项配置对应评分误差及地区间离散程度。
+P0122 [5] 表7 模型组件与输入条件调整后的评分结果
+T06
+Condition | Holistic MAE | Analytic macro MAE | Pragmatics MAE | Interaction MAE | Regional MAE SD
+Full model | 0.243 [0.235, 0.251] | 0.270 [0.264, 0.275] | 0.258 [0.249, 0.267] | 0.294 [0.285, 0.304] | 0.0164
+Acoustic only | 0.326 [0.316, 0.336] | 0.343 [0.336, 0.349] | 0.393 [0.380, 0.405] | 0.400 [0.388, 0.413] | 0.0314
+Text only | 0.298 [0.288, 0.307] | 0.321 [0.315, 0.327] | 0.282 [0.272, 0.291] | 0.337 [0.327, 0.348] | 0.0218
+Without acoustic encoder | 0.281 [0.273, 0.290] | 0.308 [0.301, 0.313] | 0.270 [0.261, 0.279] | 0.322 [0.312, 0.332] | 0.0300
+Without text encoder | 0.305 [0.295, 0.315] | 0.328 [0.322, 0.335] | 0.371 [0.358, 0.383] | 0.375 [0.363, 0.387] | 0.0313
+Without temporal evidence | 0.311 [0.301, 0.320] | 0.360 [0.352, 0.367] | 0.317 [0.306, 0.328] | 0.455 [0.441, 0.470] | 0.0211
+Without turn context | 0.335 [0.325, 0.345] | 0.360 [0.353, 0.368] | 0.423 [0.409, 0.437] | 0.512 [0.497, 0.529] | 0.0227
+Independent task training | 0.308 [0.299, 0.318] | 0.352 [0.345, 0.360] | 0.365 [0.353, 0.378] | 0.435 [0.422, 0.449] | 0.0209
+Natural sampling | 0.284 [0.275, 0.294] | 0.313 [0.306, 0.320] | 0.301 [0.291, 0.311] | 0.339 [0.328, 0.349] | 0.0280
+ASR transcript | 0.299 [0.289, 0.308] | 0.336 [0.328, 0.342] | 0.353 [0.341, 0.364] | 0.380 [0.368, 0.392] | 0.0202
+Pause threshold: 200 ms | 0.250 [0.242, 0.258] | 0.280 [0.274, 0.286] | 0.263 [0.254, 0.272] | 0.315 [0.305, 0.325] | 0.0169
+Pause threshold: 300 ms | 0.253 [0.245, 0.260] | 0.282 [0.276, 0.288] | 0.266 [0.257, 0.275] | 0.318 [0.308, 0.328] | 0.0170
+P0123 [5] 仅声学与仅文本条件下，整体MAE分别为0.326和0.298，较完整模型增加0.083和0.055，配对差值95%置信区间分别为[0.075，0.092]和[0.047，0.063]。仅声学在语音可懂度与流利度上误差较低，仅文本在语言准确性、语用适切性与互动管理上表现较好。移除声学编码分支后，语音可懂度与流利度MAE分别增加0.089和0.049；移除文本编码分支后，语言准确性、语用适切性与互动管理MAE分别增加0.073、0.113和0.080，反映两类表征对评分目标具有差异化支持。移除时序证据后，流利度与互动管理MAE分别升至0.459和0.455；声学与文本双分支宏平均MAE为0.360，高于两个单分支条件，当前结果未呈现分支增加后误差单调下降的关系。各项比较限定于编码分支增量作用，时序分支仍保留音频与转写派生信息。
+P0124 [5] 移除话轮上下文后，语用适切性与互动管理MAE分别增加0.165和0.218；独立任务训练使整体与五维宏平均MAE分别增加0.065和0.082，表明上下文组织与联合监督支持交际维度评分。自然采样使地区MAE标准差由0.0164增至0.0280，背景均衡配置呈现较低地区误差离散程度。自动转写条件下WER为14.74%，整体MAE升至0.299，语用适切性与互动管理MAE分别增加0.095和0.085，提示评分依赖文本输入质量。停顿阈值调整为200毫秒和300毫秒后，整体MAE分别为0.250和0.253，变化幅度相对较小。现有结果支持组件层面贡献解释，修复状态、话题推进与回应功能仍需独立机制监督检验。
+P0125 [] 5.6 交际证据定位与干预响应分析
+P0126 [5] 依据整体评分绝对误差分布，选取接近第50与第90百分位任务单元JPN_072_roleplay_06和MYS_011_roleplay_12，联合展示话轮片段、分维度评分及干预响应。图6（a）中，JPN_072整体参考评分为3.000分，预测为2.796分，绝对误差为0.204分。语音可懂度、语用适切性与互动管理预测偏差分别为0.003、−0.015和0.030分，流利度与语言准确性分别低估0.405和0.556分。整体误差接近中位水平时，分维度误差仍存在较大差异，整体评分需结合分析维度解释。
+P0128 [5] 图6 典型交际任务的话轮证据、分维度评分与输入干预响应
+P0129 [5] 图6（b）中，MYS_011整体参考评分为2.500分，预测为3.021分，高估0.521分。互动管理参考评分为2.000分，预测为3.059分，偏差达到1.059分；流利度与语言准确性分别高估0.672和0.630分。转写片段显示，学习者提出餐厅吸烟投诉后，考官质疑联系对象，学习者通过号码信息确认餐厅身份，交际焦点由投诉转向对象确认。该片段需要结合相邻回应判断确认过程及话题推进，高误差主要表现为互动管理与语言产出评分共同偏高，偏差来源仍需结合完整任务记录核查。
+P0130 [5] 表8按干预条件与评分目标报告有效样本量、平均评分变化及95%置信区间。停顿延长后，流利度平均下降0.326分，响应主要集中于产出节奏评分；屏蔽考官上下文后，语用适切性与互动管理分别下降0.366和0.317分，表明两项评分依赖相邻发言信息。各目标有效样本集合分别确定，评分变化按干预预测减原始预测计算。
+P0131 [5] 表8 输入干预实验的有效样本量与评分变化
+T07
+Intervention | Scoring target | Valid units | Participants | Mean change | 95% CI
+Pause extension | Intelligibility | 764 | 404 | −0.0249 | [−0.0251, −0.0248]
+Pause extension | Fluency | 759 | 404 | −0.3261 | [−0.3287, −0.3231]
+Pause extension | Linguistic accuracy | 758 | 404 | −0.0149 | [−0.0150, −0.0148]
+Pause extension | Pragmatic appropriateness | 744 | 403 | −0.0149 | [−0.0150, −0.0148]
+Pause extension | Interaction management | 741 | 401 | −0.0747 | [−0.0751, −0.0742]
+Pause extension | Holistic performance | 764 | 404 | −0.1096 | [−0.1102, −0.1089]
+Examiner context masking | Intelligibility | 768 | 405 | 0.0000 | [0.0000, 0.0000]
+Examiner context masking | Fluency | 762 | 405 | −0.0099 | [−0.0100, −0.0098]
+Examiner context masking | Linguistic accuracy | 762 | 405 | −0.0398 | [−0.0401, −0.0396]
+Examiner context masking | Pragmatic appropriateness | 749 | 403 | −0.3659 | [−0.3686, −0.3631]
+Examiner context masking | Interaction management | 745 | 403 | −0.3174 | [−0.3197, −0.3150]
+Examiner context masking | Holistic performance | 768 | 405 | −0.1798 | [−0.1808, −0.1787]
+Repair segment masking | Intelligibility | 520 | 358 | −0.0199 | [−0.0200, −0.0198]
+Repair segment masking | Fluency | 516 | 355 | −0.0148 | [−0.0150, −0.0146]
+Repair segment masking | Linguistic accuracy | 518 | 356 | −0.0350 | [−0.0352, −0.0347]
+Repair segment masking | Pragmatic appropriateness | 507 | 353 | −0.1787 | [−0.1802, −0.1772]
+Repair segment masking | Interaction management | 504 | 348 | −0.3553 | [−0.3582, −0.3520]
+Repair segment masking | Holistic performance | 520 | 358 | −0.1592 | [−0.1603, −0.1582]
+P0132 [5] 修复片段遮蔽后，互动管理、语用适切性与整体评分分别下降0.355、0.179和0.159分。该干预同时移除局部语言内容与上下文证据，结果主要反映修复相关片段对预测的支持，尚不足以确认模型已区分修复发起、处理与解决状态。各干预样本集合存在差异，响应幅度限定于对应条件下预测变化，评分准确性与证据重要程度仍需分别检验。
+P0133 [] 5.7 跨文化语用判断与评分适用范围
+P0134 [5] 240个片段均完成双人策略标注与九人交叉评价。表达直接程度与回应衔接二次加权Kappa分别为0.888和0.869，95%置信区间分别为[0.832，0.929]和[0.815，0.918]；缓和表达、理由支持及修复处理Cohen Kappa分别为0.698、0.540和0.800。理由支持一致性低于其余项目，提示理由说明与一般内容补充之间存在编码边界差异，其策略关联结果需结合标注误差解释。
+P0135 [5] 表9列示控制CEFR等级、任务主题、学习者地区与语用策略后的背景组评价差异。语用适切性G2−G1与G3−G1调整均值差分别为0.020和−0.024分，区间均跨越零；G3−G2差值为−0.044分，区间为[−0.087，−0.001]。互动管理G3−G2差值为−0.073分，意图理解G3−G1差值为−0.043分。不同评价目标呈现不同组间关系，背景差异需落实至判断对象与表达策略解释。
+P0136 [5] 表9 跨背景交叉评价的调整均值差
+T08
+Outcome | G2 − G1 [95% CI] | G3 − G1 [95% CI] | G3 − G2 [95% CI]
+Intention understanding | −0.029 [−0.077, 0.016] | −0.043 [−0.085, −0.001] | −0.015 [−0.057, 0.033]
+Pragmatic appropriateness | 0.020 [−0.025, 0.067] | −0.024 [−0.067, 0.020] | −0.044 [−0.087, −0.001]
+Interaction management | 0.034 [−0.008, 0.080] | −0.039 [−0.082, 0.006] | −0.073 [−0.122, −0.025]
+P0137 [5] 语用适切性平均差异较小，策略关联仍呈现背景间分化。直接程度每增加一个编码等级，G2−G1评价差异增加0.224分，95%置信区间为[0.161，0.289]；G3−G1评价差异减少0.163分，区间为[−0.217，−0.107]；G3−G2对应变化为−0.387分，区间为[−0.440，−0.336]。缓和表达在G3−G1与G3−G2比较中的系数分别为0.112和0.169，区间分别为[0.016，0.221]和[0.066，0.267]。结果反映，整体评价均值接近时，表达直接程度与缓和方式仍关联不同背景评分者之间的判断差异；该关联适用于当前语言使用、教育与生活经历组合。
+P0138 [5] 表10将片段评价分歧与所属任务误差关联。语用适切性保留235个有效任务、123名参与者，低、中、高分歧组MAE分别为0.238、0.228和0.269；高减低差值为0.031，95%置信区间为[−0.006，0.065]。互动管理保留232个有效任务、122名参与者，三组MAE分别为0.293、0.273和0.292；高减低差值为−0.001，区间为[−0.045，0.046]。两项差值区间均跨越零，当前证据尚不足以说明跨背景判断分歧伴随任务评分误差稳定增加。
+P0139 [5] 表10 跨背景评价分歧与完整任务评分误差
+T09
+Scoring target | Disagreement group | Valid tasks | Participants | MAE [95% CI]
+Pragmatic appropriateness | Low | 82 | 64 | 0.238 [0.215, 0.261]
+Pragmatic appropriateness | Medium | 83 | 72 | 0.228 [0.203, 0.253]
+Pragmatic appropriateness | High | 70 | 61 | 0.269 [0.242, 0.295]
+Interaction management | Low | 81 | 63 | 0.293 [0.266, 0.319]
+Interaction management | Medium | 82 | 70 | 0.273 [0.247, 0.299]
+Interaction management | High | 69 | 60 | 0.292 [0.254, 0.333]
+P0140 [5] 回应衔接按弱、部分及连贯分类，对应语用适切性任务MAE为0.294、0.215和0.252；无修复机会、尝试修复及完成修复对应互动管理MAE为0.298、0.305和0.254。类别间任务组成与样本覆盖不同，结果用于描述评分适用范围，无修复机会单独作为情境类别处理。跨背景判断区间限定于当前九名评分者与锚题配置，其推广范围受评分者构成、锚题稳定性及重建任务说明约束。
+P0141 [] 6 结论
+P0142 [5] 本文基于ICNALE口语对话语料，构建融合语音、文本、话轮时序与角色上下文的多任务评分方法。整体MAE为0.243，QWK为0.846，五维宏平均MAE为0.270；相较融合基线，整体MAE降低0.143，五维宏平均MAE降低0.193，为多维口语诊断提供方法依据。地区留出MAE为0.257—0.322，地区间极差为0.066，低于基线0.234，部分地区改善证据仍有限。跨背景评价表明，直接程度与缓和表达关联语用判断差异。模型对修复、回应功能及话题推进仍缺少独立监督，适用范围受任务类型、评分者构成与锚题稳定性约束。后续将扩展交际过程标注，检验机制级监督与跨背景评分校准。
+P0143 [5] 参考文献
+P0144 [] [1] XI X. Advancing Language Assessment with AI and ML–Leaning into AI is Inevitable, but Can Theory Keep Up?[J]. Language Assessment Quarterly, 2023, 20(4-5): 357-376. DOI: 10.1080/15434303.2023.2291488.
+P0145 [] [2] JANG E E, SAWAKI Y. Advancing language assessment for teaching and learning in the era of the artificial intelligence (AI) revolution: Promises and challenges[J]. Language Testing, 2025, 42(4): 361-368. DOI: 10.1177/02655322251348685.
+P0146 [] [3] HANDLEY Z L, ANDRINGA S J, WANG H. Exploring the Influence of Individual Speaking Style, Cross-Linguistic Transfer of Language-Specific Fluency Patterns, and Proficiency on Second Language Oral Fluency[J]. Journal of the European Second Language Association, 2024, 8(1): 34-47. DOI: 10.22599/jesla.124.
+P0147 [] [4] AHMADI A. Patterns of interaction in a paired speaking test: comparing L1 and L2 interactions[J]. Language Testing in Asia, 2024, 14(1): 1-17. DOI: 10.1186/s40468-024-00299-9.
+P0148 [] [5] OGAWA C. CAF indices and human ratings of oral performances in an opinion-based monologue task[J]. Language Testing in Asia, 2022, 12(1): 1-18. DOI: 10.1186/s40468-022-00154-9.
+P0149 [] [6] ROEVER C, IKEDA N. The Relationship Between L2 Interactional Competence and Proficiency[J]. Applied Linguistics, 2024, 45(4): 676-698. DOI: 10.1093/applin/amad053.
+P0150 [] [7] HANNAH L, JANG E E, LEE M H, RUSSELL B. Investigating construct representativeness and linguistic equity of automated oral reading fluency assessment with prosody[J]. Language Testing, 2025, 42(4): 397-422. DOI: 10.1177/02655322251348956.
+P0151 [] [8] DE JONG N H, RAAIJMAKERS S, TIGELAAR D. Developing high-quality, practical, and ethical automated L2 speaking assessments[J]. System, 2025, 134: 103796. DOI: 10.1016/j.system.2025.103796.
+P0152 [] [9] HANDLEY Z L, WANG H. What Do the Measures of Utterance Fluency Employed in Automatic Speech Evaluation (ASE) Tell Us About Oral Proficiency?[J]. Language Assessment Quarterly, 2024, 21(1): 3-32. DOI: 10.1080/15434303.2023.2283839.
+P0153 [] [10] HAYASHI Y, KONDO Y, ISHII Y. Automated speech scoring of dialogue response by Japanese learners of English as a foreign language[J]. Innovation in Language Learning and Teaching, 2024, 18(1): 32-46. DOI: 10.1080/17501229.2023.2217181.
+P0154 [] [11] KARATAY Y, XU J. Exploring the Potential of Conversational AI for Assessing Second Language Oral Proficiency[J]. TESOL Quarterly, 2025, 59(S1): S220-S250. DOI: 10.1002/tesq.70003.
+P0155 [] [12] LIU X J, WANG J, ZOU B. Evaluating an AI speaking assessment tool: Score accuracy, perceived validity, and oral peer feedback as feedback enhancement[J]. Journal of English for Academic Purposes, 2025, 75: 101505. DOI: 10.1016/j.jeap.2025.101505.
+P0156 [] [13] ISHIKAWA S. Effects of Raters’ L1, Assessment Experience, and Teaching Experience on their Assessment of L2 English Speech: A Study Based on the ICNALE Global Rating Archives[J]. LEARN Journal: Language Education and Acquisition Research Network, 2023, 16(2): 411-428.
+P0157 [] [14] ZHANG Y, YANG Q. A Survey on Multi-Task Learning[J]. IEEE Transactions on Knowledge and Data Engineering, 2022, 34(12): 5586-5609. DOI: 10.1109/tkde.2021.3070203.
+P0158 [] [15] PEI H C, FANG H, LUO X, XU X S. Gradformer: A Framework for Multi-Aspect Multi-Granularity Pronunciation Assessment[J]. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2024, 32: 554-563. DOI: 10.1109/taslp.2023.3335807.
+P0159 [] [16] YAN B C, CHEN B. An Effective Hierarchical Graph Attention Network Modeling Approach for Pronunciation Assessment[J]. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2024, 32: 3974-3985. DOI: 10.1109/taslp.2024.3449111.
+P0160 [] [17] OCKEY G J, CHUKHAREV-HUDILAINEN E, HIRCH R R. Assessing Interactional Competence: ICE versus a Human Partner[J]. Language Assessment Quarterly, 2023, 20(4-5): 377-398. DOI: 10.1080/15434303.2023.2237486.
+P0161 [] [18] EGUCHI M, TAKIZAWA K, SAEKI M, KURATA F, SUZUKI S, MATSUYAMA Y, et al. Human‐ versus artificial intelligence‐delivered roleplay tasks for assessing interactional competence: An applied conversation analytic study[J]. TESOL Quarterly, 2025, 59(S1): S183-S219. DOI: 10.1002/tesq.70028.
+P0162 [] [19] ZHANG P. A multimodal deep learning framework for automated oral English fluency assessment[J]. Discover Artificial Intelligence, 2026, 6(1): 1-34. DOI: 10.1007/s44163-026-02325-6.
+P0163 [] [20] TIMPE-LAUGHLIN V, DOMBI J, SYDORENKO T, SASAYAMA S. L2 learners’ pragmatic output in a face-to-face vs. a computer-guided role-play task: Implications for TBLT[J]. Language Teaching Research, 2026, 30(3): 1593-1618. DOI: 10.1177/13621688231188310.
+P0164 [] [21] GOKTURK N, CHUKHAREV E. Exploring the Potential of a Spoken Dialog System-Delivered Paired Discussion Task for Assessing Interactional Competence[J]. Language Assessment Quarterly, 2024, 21(1): 60-99. DOI: 10.1080/15434303.2023.2289173.
+P0165 [] [22] LAM D M K, GALACZI E, NAKATSUHARA F, MAY L. Assessing interactional competence: Exploring ratability challenges[J]. Applied Pragmatics, 2023, 5(2): 208-233. DOI: 10.1075/ap.00014.lam.
+P0166 [] [23] NEIRIZ R. Developing and evaluating a contextualized interactional competence rating scale based on a metaphorical conceptualization: A pragmatic mixed-method approach[J]. Journal of Second Language Studies, 2023, 6(1): 61-94. DOI: 10.1075/jsls.22003.nei.
+P0167 [] [24] SYQUIA J, LEEMING P. Assessing interactional competence through group discussion: A mixed methods validation[J]. Research Methods in Applied Linguistics, 2024, 3(3): 100144. DOI: 10.1016/j.rmal.2024.100144.
+P0168 [] [25] DAI D W, DAVEY M. On the Promise of Using Membership Categorization Analysis to Investigate Interactional Competence[J]. Applied Linguistics, 2024, 45(4): 573-598. DOI: 10.1093/applin/amad049.
+P0169 [] [26] LI X, LI X, CHEN S, MA S, XIE F. Neural-based automatic scoring model for Chinese-English interpretation with a multi-indicator assessment[J]. Connection Science, 2022, 34(1): 1638-1653. DOI: 10.1080/09540091.2022.2078279.
+P0170 [] [27] ALAM S. AI-powered automated speaking scoring and human evaluation: a comparative study of EFL learners’ oral proficiency[J]. Arab World English Journal, 2026, 17(3): 246-273. DOI: 10.24093/awej/vol17no3.14.
+P0171 [] [28] AL-GHEZI R, VOSKOBOINIK K, GETMAN Y, VON ZANSEN A, KALLIO H, KURIMO M, et al. Automatic Speaking Assessment of Spontaneous L2 Finnish and Swedish[J]. Language Assessment Quarterly, 2023, 20(4-5): 421-444. DOI: 10.1080/15434303.2023.2292265.
+P0172 [] [29] CHAI R. Deep learning-based intelligent diagnosis and adaptive training system for university english oral proficiency[J]. Scientific Reports, 2026, 16(1): 1-21. DOI: 10.1038/s41598-026-51608-6.
+P0173 [] [30] VOSKOBOINIK E, VON ZANSEN A, PHAN N C, GETMAN Y, GRÓSZ T, KURIMO M. Enhancing second language speaking assessment: Integrating large language models for Finnish and Finland Swedish proficiency scoring[J]. Language Testing, 2025, 42(4): 508-538. DOI: 10.1177/02655322251351648.
+P0174 [] [31] BANNÒ S, MATASSONI M. Back to grammar: Using grammatical error correction to automatically assess L2 speaking proficiency[J]. Speech Communication, 2024, 157: 103025. DOI: 10.1016/j.specom.2023.103025.
+P0175 [] [32] BALLIER N, ARNOLD T, MÉLI A, THURSTON T, YUNÈS J B. Whisper for L2 speech scoring[J]. International Journal of Speech Technology, 2024, 27(4): 923-934. DOI: 10.1007/s10772-024-10141-5.
+P0176 [] [33] PELTONEN P, OLKKONEN S, SZYSZKA M, LINTUNEN P. L2 repair fluency through the lenses of L1 repair fluency, cognitive fluency, and language anxiety[J]. Applied Linguistics Review, 2025, 16(2): 877-899. DOI: 10.1515/applirev-2023-0011.
+P0177 [] [34] FAN Z, LI J, WUMAIER A, KADEER Z, ABDURAHMAN A. A multifaceted approach to oral assessment based on the Conformer architecture[J]. IEEE Access, 2023, 11: 28318-28329. DOI: 10.1109/ACCESS.2023.3255986.
+P0178 [] [35] PANG X, WUMAIER A, LU W, RUZEMAIMAITI S, LEI L. A multi-task hierarchical deep reinforcement network approach for word level pronunciation assessment[J]. Expert Systems with Applications, 2026, 317: 131930. DOI: 10.1016/j.eswa.2026.131930.
+P0179 [] [36] TIMPE-LAUGHLIN V, SYDORENKO T, DOMBI J. Human versus machine: investigating L2 learner output in face-to-face versus fully automated role-plays[J]. Computer Assisted Language Learning, 2024, 37(1-2): 149-178. DOI: 10.1080/09588221.2022.2032184.
+P0180 [] [37] GRAHAM C, ROLL N. Evaluating OpenAI's Whisper ASR: Performance analysis across diverse accents and speaker traits[J]. JASA Express Letters, 2024, 4(2): 025206. DOI: 10.1121/10.0024876.
+P0181 [] [38] FENG S, HALPERN B M, KUDINA O, SCHARENBORG O. Towards inclusive automatic speech recognition[J]. Computer Speech & Language, 2024, 84: 101567. DOI: 10.1016/j.csl.2023.101567.
+P0182 [] [39] TAKATSU H, SUZUKI S, EGUCHI M, MATSUURA R, SAEKI M, MATSUYAMA Y. Gnowsis: Multimodal multitask learning for oral proficiency assessments[J]. Computer Speech & Language, 2026, 95: 101860. DOI: 10.1016/j.csl.2025.101860.
+P0183 [] [40] ZAHRAN A I, FAHMY A A, WASSIF K T, BAYOMI H. Fine-tuning self-supervised learning models for end-to-end pronunciation scoring[J]. IEEE Access, 2023, 11: 112650-112663. DOI: 10.1109/ACCESS.2023.3317236.
+P0184 [] [41] WANG H, LI J, WU H, HOVY E, SUN Y. Pre-Trained Language Models and Their Applications[J]. Engineering, 2023, 25: 51-65. DOI: 10.1016/j.eng.2022.04.024.
+P0185 [] [42] TAVAKOLI P, KENDON G, MAZHURNAYA S, ZIOMEK A. Assessment of fluency in the Test of English for Educational Purposes[J]. Language Testing, 2023, 40(3): 607-629. DOI: 10.1177/02655322231151384.
+P0186 [] [43] PELTONEN P. Fluency revisited[J]. ELT Journal, 2024, 78(4): 489-492. DOI: 10.1093/elt/ccad047.
+P0187 [] [44] XU P, ZHU X, CLIFTON D A. Multimodal Learning With Transformers: A Survey[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2023, 45(10): 12113-12132. DOI: 10.1109/tpami.2023.3275156.
+P0188 [] [45] ROSATI R, ROMEO L, VARGAS V M, GUTIÉRREZ P A, FRONTONI E, HERVÁS-MARTÍNEZ C. Learning Ordinal–Hierarchical Constraints for Deep Learning Classifiers[J]. IEEE Transactions on Neural Networks and Learning Systems, 2025, 36(3): 4765-4778. DOI: 10.1109/tnnls.2024.3360641.
+P0189 [] [46] ZHANG Y, KANG B, HOOI B, YAN S, FENG J. Deep Long-Tailed Learning: A Survey[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2023, 45(9): 10795-10816. DOI: 10.1109/tpami.2023.3268118.

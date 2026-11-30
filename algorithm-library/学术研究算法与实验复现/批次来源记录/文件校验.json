@@ -1,0 +1,2756 @@
+[
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/说明文档.docx",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/outputs/╬╩╛φ╫┤╠¼┴¬║╧▒α┬δ╙δ└█╝╞π╨╓╡CatBoost_╦π╖¿╜▓╜Γ╙δ┤·┬δ╤▌╩╛_╤º╩⌡░µ.docx",
+    "sha256": "222234f8e20602900e0ff8f33d5c85abbd5d566344cf8e5c1e5b5a05968813d2",
+    "bytes": 53778
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/演示视频.mp4",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/outputs/┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2═╝╜Γ░µ.mp4",
+    "sha256": "9176489135dac94e0e91419cff6c137accc4f723019d57b80e2a7332e3d85fd6",
+    "bytes": 11020623
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/字幕.srt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/outputs/┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2╫╓─╗.srt",
+    "sha256": "9ead3fbbec74b6ba52b247a25cac8cec1699fde2188a027d4216a9f044d9802d",
+    "bytes": 9863
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/algorithm.json",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/algorithm.json",
+    "sha256": "60a5be2e40594fdc5c22dbcf9d7653fdc110a2ed9065ff7c09a3599a25f91980",
+    "bytes": 51663
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/assets/asset_geometry.json",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/assets/asset_geometry.json",
+    "sha256": "b58e899dcebe6dee12b11ab71e4658863a2af638dfd2dea9a3ba1b8ec38a0438",
+    "bytes": 2418
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/assets/question_route.png",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/assets/question_route.png",
+    "sha256": "8e430a41fe89036dbbfea638b8431515a4eac0720593abb44d1123a467bf5947",
+    "bytes": 47173
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/assets/threshold_models.png",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/assets/threshold_models.png",
+    "sha256": "ae361f7cbcd2ef21d7ddddee39f0094d9877479556e65e2c9e09ec72eb7da327",
+    "bytes": 62945
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/author_v2.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/author_v2.py",
+    "sha256": "d7637b20ab80e81b840b922015646259f70733a1477a0ad239c45b23d6c8786f",
+    "bytes": 22105
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/bootstrap.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/bootstrap.py",
+    "sha256": "e6818b84b2410da98206b452211e1616b6121ea0c7e4744f33f7de495058a974",
+    "bytes": 457
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/build_assets.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/build_assets.py",
+    "sha256": "99744d2b8af7a7e3777aed8b721085a4139d177725106f8b8157420e2a7ab271",
+    "bytes": 2355
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/build_document.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/build_document.py",
+    "sha256": "807a26d649f0341e85337cfce1ab4c562fa0f99f88db3d844a327d6daa8282bf",
+    "bytes": 6355
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/create_video.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/create_video.py",
+    "sha256": "1813a662383d4fe29b25523f38bf08b5ae782ecab5453115b333f8e34bfd6a80",
+    "bytes": 158
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/demo_document.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/demo_document.py",
+    "sha256": "b1733563cfa5d3c4e7276b0e8bbff28642f4b040883ce49d6cb69350acbf7874",
+    "bytes": 1928
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/doc_data.json",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/doc_data.json",
+    "sha256": "c61a13d207a012ce5bcf296aa43ec3fd5ca92453528e51d4afc60decaecaa484",
+    "bytes": 18241
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/document-requirements.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/document-requirements.txt",
+    "sha256": "da012255794b9562e30010d0bb58d739a437fa67bdbe1820f38125c995991262",
+    "bytes": 13
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/mechanism.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/mechanism.py",
+    "sha256": "efb70ff365a547e9e043c48fc96ed6c5edae1337417ef4c77274fd99afe0c400",
+    "bytes": 3718
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/outputs/chapters.ffmeta",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/outputs/chapters.ffmeta",
+    "sha256": "2d3a18af8ac56bf6a1cfdb0ba306224a9e3930346601ddc3605c791f026dce0c",
+    "bytes": 1254
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/outputs/chapters.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/outputs/chapters.txt",
+    "sha256": "8d0de098c624521929aff06fa6961bae7285864b2624ae410eaaac7d7dbd202c",
+    "bytes": 608
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/outputs/demo_document_result.json",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/outputs/demo_document_result.json",
+    "sha256": "f559e75c099252cf6968aa6864660df19933cc3de09def53a39889f6c66ff5d0",
+    "bytes": 1306
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/package_v2.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/package_v2.py",
+    "sha256": "c7f804ac2d5bd14b61c9169b7f90f0e1f1e35d389f6e7250e1c94fa8c0d9e304",
+    "bytes": 2678
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/pipeline.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/pipeline.py",
+    "sha256": "9e770302eba8b87a0ebe01b4f75044f19cb69ebaacc06ce2286a0e4e4065b348",
+    "bytes": 12639
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/preview.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/preview.py",
+    "sha256": "463f1d09d2546689a229dac3b47ce29e2587d2df83f6a7cedd1ed5deef7448ce",
+    "bytes": 213
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/reproduce.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/reproduce.py",
+    "sha256": "a70743093f717585bfc554e45711d5d73847f4185caf52d7c4e5bc5a8d27a2ef",
+    "bytes": 276
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/requirements.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/requirements.txt",
+    "sha256": "7f818b12bc8e8aebc0977cbec38aed7ca431ec955d9a56ee14d591c3db912076",
+    "bytes": 70
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/review_v2.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/review_v2.py",
+    "sha256": "97414504eed2a1abeede87740a3abae59d61dc990da6e0c038b355a06c256b2a",
+    "bytes": 3491
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/setup.ps1",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/setup.ps1",
+    "sha256": "41ffb25e0a662eef864d3a96c06edaef34a924a3d20f1fd62d1f583652ebdc5b",
+    "bytes": 407
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/setup_v2.ps1",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/V2成片交付说明.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/V2│╔╞¼╜╗╕╢╦╡├≈.txt",
+    "sha256": "36115986dccaa4457ba965c2f74081d7035549eac1982e16e804a23d62fc5b1f",
+    "bytes": 4525
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/V2先读我.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/V2╧╚╢┴╬╥.txt",
+    "sha256": "806ef91e7bb0b836027fa94377ff246dd1a0c8df7ce31c295cba3fe26d142ab5",
+    "bytes": 3295
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/verify_package.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/visuals_v2.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/visuals_v2.py",
+    "sha256": "916ba0331216d63f57a4902b9bb05f6344183a67dbb7bf6a5be666ffba50f449",
+    "bytes": 39
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/visuals_v2_finance.py",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/visuals_v2_finance.py",
+    "sha256": "1e1d88d199449587404e286a8816e297ef4093e50a497fe1de06b8c48fc23a54",
+    "bytes": 6681
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/使用说明.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/╩╣╙├╦╡├≈.txt",
+    "sha256": "9e2b1e3b3ea5e3d4811c4163cc8808916acc148cecd1d2ba95bcdccdd52a01dd",
+    "bytes": 4179
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/算法文档补充说明.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/╦π╖¿╬─╡╡▓╣│Σ╦╡├≈.txt",
+    "sha256": "e730c080481a4f73d03fc5cb12dc5a900acce1a9145f2b459db224439a651964",
+    "bytes": 1447
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/图解配置示例.json",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/═╝╜Γ┼Σ╓├╩╛└².json",
+    "sha256": "8a573a3087ccd1b88c2f0ee6e935a59c191e512acc1098c7c9f346af7b79047e",
+    "bytes": 29452
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/下一次制作可直接发送的指令.txt",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/╧┬╥╗┤╬╓╞╫≈┐╔╓▒╜╙╖ó╦═╡─╓╕┴ε.txt",
+    "sha256": "d56fb63f83b05df84d83e22c2e24a346ec9bd0a60a44d222071f0944817ebf2f",
+    "bytes": 595
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/有序分类/农村居民金融韧性等级识别/代码/materials/academic_template.docx",
+    "source_member": "001_┼⌐┤σ╛╙├±╜≡╚┌╚═╨╘╡╚╝╢╩╢▒≡_V2/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/说明文档.docx",
+    "source_member": "002_空洞TCN与自注意力联合建模/outputs/空洞TCN与自注意力联合建模_算法讲解与代码演示_学术版.docx",
+    "sha256": "bd81c5a97c77f4a7425756b96df6d06e5c01b4a372eaebc9c6dd1028496115a1",
+    "bytes": 49950
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/演示视频.mp4",
+    "source_member": "002_空洞TCN与自注意力联合建模/outputs/空洞TCN与自注意力联合建模_V2图解版.mp4",
+    "sha256": "53441bb208962dbde0d06e17770a45cead2fd5cacbe4e81d93b5cccdd21da8dc",
+    "bytes": 7880625
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/字幕.srt",
+    "source_member": "002_空洞TCN与自注意力联合建模/outputs/空洞TCN与自注意力联合建模_V2字幕.srt",
+    "sha256": "cdd1dd123c1f9c0d442ea41c2de965671711a177b86436ca8bc47e948a80f471",
+    "bytes": 7600
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/algorithm.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/algorithm.json",
+    "sha256": "d6993558ed1613ebd08d9cd9ef8382db106e86a85e949bdca119af7680d7fe71",
+    "bytes": 47028
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/README.txt",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/core.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/core.png",
+    "sha256": "b4ffd61316be14b2518846ba57ba358b02af7c154a49423f1027b4dfcc6f5eb6",
+    "bytes": 230623
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/error.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/error.png",
+    "sha256": "8d572cfc48629b26b8a340850ddf3d8dd61d77715bc0aac6c1899ec32206c86f",
+    "bytes": 358677
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/feature.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/feature.png",
+    "sha256": "449e6563bc03ebf2fc12b0781e8b5446eb84f83e0d8c77450dff5f8ff1b7a39e",
+    "bytes": 67869
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/focus.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/focus.png",
+    "sha256": "cb5a4329f250e6c1e95fdd8a59a275cd1d40aa72b3ad6be29ea9ec3b50705b1d",
+    "bytes": 226270
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/input.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/input.png",
+    "sha256": "404bbccd3a7feb7edfbd673a541440d3a5cf40d9261582541e4ef200924108f1",
+    "bytes": 327603
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/output.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/output.png",
+    "sha256": "924c7871f9786f6e23f5e50692a47c5c3281e066a9c91aef1746e2a5a2da27f0",
+    "bytes": 91726
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/article_images/provenance.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/article_images/provenance.json",
+    "sha256": "7b6d47148ef197311a5bc18fd06d9f648bc7c40e7e2d459f3fa783f887acb8f3",
+    "bytes": 16046
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/README.txt",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/core.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/core.png",
+    "sha256": "af0bd149988f7e5207f8dd5d6e7628aedc10781286bb332dddb4bf14abb6b6c2",
+    "bytes": 228740
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/error.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/error.png",
+    "sha256": "6d5ba73d3502638e68ef8195f3f4ec1bc3fb0b5e8c7c5947df6c8fe374cc53e6",
+    "bytes": 358380
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/feature.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/feature.png",
+    "sha256": "4cfae293370b896225f614db04cc52ef3470b6b326a4d563b8028236eb9c637a",
+    "bytes": 66498
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/focus.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/focus.png",
+    "sha256": "39c1c477eb9bdeb35925faa52e9b1e722b3944ae81fe2736eb0f69f510f0bd16",
+    "bytes": 225875
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/input.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/input.png",
+    "sha256": "5d8817b836731b9b53520ea4dcf81361e5ee8426b82c46973dd18896299f352d",
+    "bytes": 325074
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/output.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/output.png",
+    "sha256": "4676eed91513d0fdcebc515e15d40bb30eb7a9a65109a6fab7e0c83649a0b632",
+    "bytes": 90375
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/course_images/provenance.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/course_images/provenance.json",
+    "sha256": "7e852e593cd3df8f37370a6217c9b095671c48be3db0ea8f4779df807f83e9c7",
+    "bytes": 14967
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/geometry.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/geometry.json",
+    "sha256": "615ee587df707c6f9a9c68c2e4dc2e62898db946e4e3c5bd5de1ce1e1993f7c2",
+    "bytes": 1009
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/assets/mechanism.png",
+    "source_member": "002_空洞TCN与自注意力联合建模/assets/mechanism.png",
+    "sha256": "53fdd4e941bcfd0d49f6174d0d58b10266eb1a58c67f676b2cd2cdae814c5c21",
+    "bytes": 44008
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/bootstrap.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/build_document.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/course_case.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/create_video.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/demo.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/demo.py",
+    "sha256": "3d0b13c6cdfd0eca379f529eca115ad14457e8d8e75a6a25dc8d34cb99edf416",
+    "bytes": 1766
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/doc_data.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/doc_data.json",
+    "sha256": "6b57435f01835aaaf8d141f5d55a0595b2b2db8ae7c71cde89a9d546677ab4f6",
+    "bytes": 14254
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/materials/article_extract.txt",
+    "source_member": "002_空洞TCN与自注意力联合建模/materials/article_extract.txt",
+    "sha256": "d4b817450d730add61161995af16f21d320af14e6d2b5e8e63e65ede8d517639",
+    "bytes": 75208
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/outputs/chapters.ffmeta",
+    "source_member": "002_空洞TCN与自注意力联合建模/outputs/chapters.ffmeta",
+    "sha256": "58d296f400a1de497d5127a3fac97919e05614d526770f417a6ff97a74d402f3",
+    "bytes": 1145
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/outputs/demo_check.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/outputs/demo_result.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/outputs/demo_result.json",
+    "sha256": "0dcc149a3f6e43445a369dd040ee01a4c821a7b1a2b70ac2fd2776a95a01ba72",
+    "bytes": 687
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/pipeline.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/preview.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/requirements.txt",
+    "source_member": "002_空洞TCN与自注意力联合建模/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/samples/demo_expected.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/samples/demo_expected.json",
+    "sha256": "0dcc149a3f6e43445a369dd040ee01a4c821a7b1a2b70ac2fd2776a95a01ba72",
+    "bytes": 687
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/setup_v2.ps1",
+    "source_member": "002_空洞TCN与自注意力联合建模/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/study_profile.json",
+    "source_member": "002_空洞TCN与自注意力联合建模/study_profile.json",
+    "sha256": "446d15ec16d8c4a5f06f6207f3751185ed7ffdc4cafc0a0b408a2cb2823b222a",
+    "bytes": 20063
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/verify_package.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/visuals_v2.py",
+    "source_member": "002_空洞TCN与自注意力联合建模/visuals_v2.py",
+    "sha256": "94a444ba9b7d00c447b159492c6fbfb1285201e9a17fc2a516a8df4fbc97b646",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/使用说明.txt",
+    "source_member": "002_空洞TCN与自注意力联合建模/使用说明.txt",
+    "sha256": "6700282cf88fa491b47c47284b9a596700098cc781fa1e7d38d3dde068b50f4c",
+    "bytes": 5556
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模/代码/materials/academic_template.docx",
+    "source_member": "002_空洞TCN与自注意力联合建模/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/说明文档.docx",
+    "source_member": "003_关系建模与遮挡感知特征融合/outputs/关系建模与遮挡感知特征融合_算法讲解与代码演示_学术版.docx",
+    "sha256": "bf02609c3ea5b59296d5ee2fea87ae41e2fba509aedff3ca31ce47e2bc79252c",
+    "bytes": 49902
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/演示视频.mp4",
+    "source_member": "003_关系建模与遮挡感知特征融合/outputs/关系建模与遮挡感知特征融合_V2图解版.mp4",
+    "sha256": "5d27c232609ec43c81130ecf4132f6eb2117571a95d677fe5c98bbc778d4933e",
+    "bytes": 8372336
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/字幕.srt",
+    "source_member": "003_关系建模与遮挡感知特征融合/outputs/关系建模与遮挡感知特征融合_V2字幕.srt",
+    "sha256": "e2540fec63a126eccb41d05c7d3dbe0ca6c48d9af515909a9ab9054d671416b8",
+    "bytes": 7346
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/algorithm.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/algorithm.json",
+    "sha256": "313ae71528de40e4a1bbf1bf840e6ca67a625049ddf46052148e4d29709c85ad",
+    "bytes": 47917
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/README.txt",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/core.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/core.png",
+    "sha256": "2848290db89be54e0cf185dec0a2d1eb026005c106620fa18c4e05f352823d46",
+    "bytes": 522457
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/error.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/error.png",
+    "sha256": "52939752443a6ed1c237306194bb211318114e27d59668394aa5c4481906a617",
+    "bytes": 1128167
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/feature.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/feature.png",
+    "sha256": "366deda561077ba28d5eb56dbaf9631edcde26a9b3adc1f769ee643bd2f8792b",
+    "bytes": 273187
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/focus.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/focus.png",
+    "sha256": "11b88af5f65ec374ec77e4648adefc70e944abe25ec661a45c603ff249c1607c",
+    "bytes": 546481
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/input.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/input.png",
+    "sha256": "e9034c693b72303c54854e1ba7d79fb23822ce2cf69a37f428969df48683c336",
+    "bytes": 1333666
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/output.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/output.png",
+    "sha256": "52cf5822ac19e4d0e288c069aebed6109b517072fa71f3bc706a6f59be2eded0",
+    "bytes": 768871
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/article_images/provenance.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/article_images/provenance.json",
+    "sha256": "cb3738250c6277821e0347f0a42edadaaead524425e6ff32fa6997238185bee3",
+    "bytes": 19223
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/README.txt",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/core.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/core.png",
+    "sha256": "8acaf8115e4ad0c070a1659d2f064000c2e6a6b85f7d6c7cd172d0be9068ba83",
+    "bytes": 521194
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/error.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/error.png",
+    "sha256": "23b6815d8cd145505aca46d169f93d62a942960b6661fad7b36d815f60d63d14",
+    "bytes": 1127709
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/feature.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/feature.png",
+    "sha256": "f8d0b0ea9b311cba688d09b2c3fb3d50b1d378bc0f80a6cfd33d8183d11e7917",
+    "bytes": 271858
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/focus.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/focus.png",
+    "sha256": "598ec7eaa207f8d9f9af8c6d5c4506efe7ddc7f78edb6b496bddad6614cc92f3",
+    "bytes": 546095
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/input.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/input.png",
+    "sha256": "1d0beadb048d2ea9b4413f7908b8271a5c07c1b1fc4150c989142e941d245c2f",
+    "bytes": 1328835
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/output.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/output.png",
+    "sha256": "fd948ded4dd2c645fa0cfd832673886a506986450e538860b23293872192270a",
+    "bytes": 764826
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/course_images/provenance.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/course_images/provenance.json",
+    "sha256": "d05a6f3a12deeaa860e4d0517155d43cf4feb32930a4487d149b5f536c87c012",
+    "bytes": 18144
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/geometry.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/geometry.json",
+    "sha256": "4ab5d0e13791706a1d24e4ed663e4044f0fa3137e8abd904aae90c8f2e77fef2",
+    "bytes": 984
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/assets/mechanism.png",
+    "source_member": "003_关系建模与遮挡感知特征融合/assets/mechanism.png",
+    "sha256": "3ee03347708b3d739ded400b584da4c4cb8100f793a1bed5e1e16d1ae7e36750",
+    "bytes": 46954
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/bootstrap.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/build_document.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/course_case.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/create_video.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/demo.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/demo.py",
+    "sha256": "af87144e30c70ffeef46170e969ebf2c42b49b600211a1ab9bba5c3e8f444df9",
+    "bytes": 2020
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/doc_data.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/doc_data.json",
+    "sha256": "fa8dc0652b33c4e760558cfc5e49a95292330d2e33b7ba644dea0abe0ea5dfef",
+    "bytes": 14320
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/materials/article_extract.txt",
+    "source_member": "003_关系建模与遮挡感知特征融合/materials/article_extract.txt",
+    "sha256": "f4d00411cc9372e39034c580a598b2f2ff233d8389f95761473edfc2b17c8a89",
+    "bytes": 65353
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/outputs/chapters.ffmeta",
+    "source_member": "003_关系建模与遮挡感知特征融合/outputs/chapters.ffmeta",
+    "sha256": "ef212fdf814a359c9a5d07e82cfbfc137cdbd6a3390fe06d4b0b79a5853ad538",
+    "bytes": 1173
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/outputs/demo_check.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/outputs/demo_result.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/outputs/demo_result.json",
+    "sha256": "b8d93c5182e7a5264c39c15ba4a88a238a598bf19d6b3305fbfcea1722d73cb2",
+    "bytes": 780
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/pipeline.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/preview.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/requirements.txt",
+    "source_member": "003_关系建模与遮挡感知特征融合/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/samples/demo_expected.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/samples/demo_expected.json",
+    "sha256": "b8d93c5182e7a5264c39c15ba4a88a238a598bf19d6b3305fbfcea1722d73cb2",
+    "bytes": 780
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/setup_v2.ps1",
+    "source_member": "003_关系建模与遮挡感知特征融合/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/study_profile.json",
+    "source_member": "003_关系建模与遮挡感知特征融合/study_profile.json",
+    "sha256": "2c18f64d1ebd8beb3718ea0d445daa230ec6a3e6452631b2030cc087ac5ab094",
+    "bytes": 20402
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/verify_package.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/visuals_v2.py",
+    "source_member": "003_关系建模与遮挡感知特征融合/visuals_v2.py",
+    "sha256": "90e711c416f01f373f8aff68272ec730d5cfe897652ea234af2064e0b016d327",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/使用说明.txt",
+    "source_member": "003_关系建模与遮挡感知特征融合/使用说明.txt",
+    "sha256": "03f84a970c68477fd8964225a085c1ac97de6acb1ff15272e5e4dc19afdb9177",
+    "bytes": 5630
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合/代码/materials/academic_template.docx",
+    "source_member": "003_关系建模与遮挡感知特征融合/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/说明文档.docx",
+    "source_member": "004_属性解耦与部位感知条件扩散/outputs/属性解耦与部位感知条件扩散_算法讲解与代码演示_学术版.docx",
+    "sha256": "6236ef8b8be0f4ef9ef28ee8fed64e7fe37eb584239861f72054c5d7e5ce4e78",
+    "bytes": 50078
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/演示视频.mp4",
+    "source_member": "004_属性解耦与部位感知条件扩散/outputs/属性解耦与部位感知条件扩散_V2图解版.mp4",
+    "sha256": "564bb3e4548a31cd80f3fe5152a9e923b4a3c4dab9fdc486b088cdbebf7bd755",
+    "bytes": 8353564
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/字幕.srt",
+    "source_member": "004_属性解耦与部位感知条件扩散/outputs/属性解耦与部位感知条件扩散_V2字幕.srt",
+    "sha256": "a32e82f5b3c8e3bb376c879f76bc5ec24c16c9e8b6aa3b5954843faa44b018c8",
+    "bytes": 7769
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/algorithm.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/algorithm.json",
+    "sha256": "179bc5a39c2bb82d519c8e2fe5a282777e3bd90658897b61a5096191e9155af4",
+    "bytes": 48362
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/README.txt",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/core.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/core.png",
+    "sha256": "5447d1162edb9dc33a7e905ffadc684ab6d3a6c6f3e5a3731a313592a5f41948",
+    "bytes": 151041
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/error.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/error.png",
+    "sha256": "d7fb7c9619902bf18556e4c7c04f20ac02a532dd9be29f4b7013101886d7d2ab",
+    "bytes": 100225
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/feature.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/feature.png",
+    "sha256": "6e53d75bc5005b4787a21cf22460a52e13a922a3e4ceb4de2f941a0449d67c9c",
+    "bytes": 109391
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/focus.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/focus.png",
+    "sha256": "20930637050f57e488ccd3c0cac65f66bc4ba7d000327301ca4819868cbc65f4",
+    "bytes": 99249
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/input.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/input.png",
+    "sha256": "ee2354374b11af46771d1689a35bba5e3b609f4f39bc34f8f58f75887a512dde",
+    "bytes": 115478
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/output.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/output.png",
+    "sha256": "db32c8e1856f50f969b0772751c0161b9873255da5344d3db55b83c4211117a5",
+    "bytes": 201212
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/article_images/provenance.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/article_images/provenance.json",
+    "sha256": "a565387284cc2245cd974db0302b1f4c94bf7f9f1a72c5f937a9a7777274455a",
+    "bytes": 19825
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/README.txt",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/core.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/core.png",
+    "sha256": "3905f79d80bc057088f399004e2243396eb3723fd468f483b369df4100abb0e8",
+    "bytes": 145294
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/error.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/error.png",
+    "sha256": "c6f77f881c6755e807745d0014a4a55d8ce6c13dbc427d774f729dce6660c58c",
+    "bytes": 99154
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/feature.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/feature.png",
+    "sha256": "7ae41fb1aa0fd733d422924cbb0c7cff2a5041da38bf570f7bca645a93d17fd5",
+    "bytes": 107968
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/focus.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/focus.png",
+    "sha256": "2602a8e21accd96d940497efd507957311fb8f0b1b3d5d3eb13752faf4c53c4c",
+    "bytes": 98588
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/input.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/input.png",
+    "sha256": "92debf316739166623b4399cc10c5bc26644453808b4cd2f97b19c9b408dee7c",
+    "bytes": 114703
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/output.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/output.png",
+    "sha256": "d06d39d5da42c6953a65ac2451a233f0298bf8132440c6f74c3cf75a5051465f",
+    "bytes": 200975
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/course_images/provenance.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/course_images/provenance.json",
+    "sha256": "43dcb0bbf344f3dedbe133b0c6d731310dc9fcd6f3df7719ca5edf90a54734d4",
+    "bytes": 18751
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/geometry.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/geometry.json",
+    "sha256": "caba9c22f1233738534b2b132559f83391ce5ae599b49ca3e883f5e2a3f69db5",
+    "bytes": 1105
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/assets/mechanism.png",
+    "source_member": "004_属性解耦与部位感知条件扩散/assets/mechanism.png",
+    "sha256": "e35ba26201b04b0c7d553ebd46c26d4c1747d7c87422a4cb4f5e09187b069566",
+    "bytes": 68091
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/bootstrap.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/build_document.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/course_case.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/create_video.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/demo.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/demo.py",
+    "sha256": "f828e38d07717b3eb08f2973780951e489911894e11d7eb3c3602ddc36d0fdd6",
+    "bytes": 1826
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/doc_data.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/doc_data.json",
+    "sha256": "c729f65d9540fbae606401aff8a7c128a89262f975fb22c25608998f82c89bd4",
+    "bytes": 14838
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/materials/article_extract.txt",
+    "source_member": "004_属性解耦与部位感知条件扩散/materials/article_extract.txt",
+    "sha256": "5173e305b24d104373474142c8a81bd419154b70f7fa1515e86ffb8f3ee8911a",
+    "bytes": 67495
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/outputs/chapters.ffmeta",
+    "source_member": "004_属性解耦与部位感知条件扩散/outputs/chapters.ffmeta",
+    "sha256": "7c50c45dbf9400178bd88bd837ae6e364485848c000a49c2812040bcdcf34eec",
+    "bytes": 1170
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/outputs/demo_check.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/outputs/demo_result.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/outputs/demo_result.json",
+    "sha256": "7e2a81813580a5e9f22927d30e8c877cb10efbce2b14234f29d46f322b1d86ee",
+    "bytes": 624
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/pipeline.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/preview.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/requirements.txt",
+    "source_member": "004_属性解耦与部位感知条件扩散/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/samples/demo_expected.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/samples/demo_expected.json",
+    "sha256": "7e2a81813580a5e9f22927d30e8c877cb10efbce2b14234f29d46f322b1d86ee",
+    "bytes": 624
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/setup_v2.ps1",
+    "source_member": "004_属性解耦与部位感知条件扩散/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/study_profile.json",
+    "source_member": "004_属性解耦与部位感知条件扩散/study_profile.json",
+    "sha256": "203614e8cbdc38739a452f5cbb0d5385f035f4fa4d832e181aeaca169db22d7e",
+    "bytes": 21206
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/verify_package.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/visuals_v2.py",
+    "source_member": "004_属性解耦与部位感知条件扩散/visuals_v2.py",
+    "sha256": "94a444ba9b7d00c447b159492c6fbfb1285201e9a17fc2a516a8df4fbc97b646",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/使用说明.txt",
+    "source_member": "004_属性解耦与部位感知条件扩散/使用说明.txt",
+    "sha256": "250e080d2c215e9390aed70f2ea449bf01f22c881143f3ec9249a519bd5730f6",
+    "bytes": 5589
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/条件图像生成/属性解耦与部位感知条件扩散/代码/materials/academic_template.docx",
+    "source_member": "004_属性解耦与部位感知条件扩散/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/说明文档.docx",
+    "source_member": "005_角色话轮Transformer有序多任务模型/outputs/角色话轮Transformer有序多任务模型_算法讲解与代码演示_学术版.docx",
+    "sha256": "c556cdaf1cb888f29e35a5943790250332b4624f5e0ea68aed5d782d9bebea10",
+    "bytes": 50210
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/演示视频.mp4",
+    "source_member": "005_角色话轮Transformer有序多任务模型/outputs/角色话轮Transformer有序多任务模型_V2图解版.mp4",
+    "sha256": "b01936c89712276e85b8aa22a90ed00647c28a6960984a5e6cc26edfb5f34c23",
+    "bytes": 7947406
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/字幕.srt",
+    "source_member": "005_角色话轮Transformer有序多任务模型/outputs/角色话轮Transformer有序多任务模型_V2字幕.srt",
+    "sha256": "957cfc4fdd59ac7c715d19c57468835354fc9afd85bc0bff198c8153117cc526",
+    "bytes": 7616
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/algorithm.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/algorithm.json",
+    "sha256": "8594a8ee2ba8a2c64edc780e84503e0ad71b2cbc97c1f354758e10b7ebb32c77",
+    "bytes": 47218
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/README.txt",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/core.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/core.png",
+    "sha256": "597851f465b39e21c3a603958c92a0d05bf217fadd94e110f30a57b063863fe6",
+    "bytes": 233543
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/error.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/error.png",
+    "sha256": "e1644b9bfba29a3a50a347828ef729a13db38a0d5fb9fab3cb78e3e774dec6c5",
+    "bytes": 106356
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/feature.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/feature.png",
+    "sha256": "e9b3f7dd6976589585afdaf210ddc555c998819ed367b218ee9f5b065202cc53",
+    "bytes": 134973
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/focus.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/focus.png",
+    "sha256": "ca40897dd09c94c66714809958a45709b179c60fac749997feabadcc94a1c992",
+    "bytes": 192900
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/input.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/input.png",
+    "sha256": "a3e31d7625dbb314ca5243eeef64a3ed7ee5cddd8e5db75b531a75fb3a313cc1",
+    "bytes": 152518
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/output.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/output.png",
+    "sha256": "1cdd463a76b64b64709fb1a4158b1c3b0c8bd341b9f8276ef09a248fa613dffe",
+    "bytes": 108214
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/article_images/provenance.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/article_images/provenance.json",
+    "sha256": "6852697f7cfcd05c9b9691be304b95d533b133e2ea09fac7b936fbfc66be69db",
+    "bytes": 16568
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/README.txt",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/core.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/core.png",
+    "sha256": "ee8573820f6f1611334a9f0336d6a42f84dc199b19316f7929313e74ea6611fb",
+    "bytes": 232493
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/error.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/error.png",
+    "sha256": "9ce5c879a4700f72a8fe5bc69e4a58be46fe86efb69c9f81a52eb1174110ecb2",
+    "bytes": 103462
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/feature.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/feature.png",
+    "sha256": "2e07ac67a02b1d0ba4e4f15c306ea36a4faf11b9c5650f42b1d9e7869765c2a0",
+    "bytes": 133724
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/focus.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/focus.png",
+    "sha256": "deec29aef51db0a4e6bf7754b7643ba0c7495ad82696047605af888357342a76",
+    "bytes": 191984
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/input.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/input.png",
+    "sha256": "25591bddfbd61e8148971bb73689d3b9f4f4e109382e8212ab80d09b37e534eb",
+    "bytes": 149475
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/output.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/output.png",
+    "sha256": "ccf558c8f99dbc32b9c5c1c837ad1e8fe5eb9dacd1ef02e298ad5b2e52152266",
+    "bytes": 104254
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/course_images/provenance.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/course_images/provenance.json",
+    "sha256": "4206dc5a128ed392dd2ac9a559021085d61dade4e0ac6097ca3d40aebdca27f8",
+    "bytes": 15366
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/geometry.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/geometry.json",
+    "sha256": "9efc2f30b9bdf5d45d84100b56931d1697e9324cef7a423cbeee69bd7dfe2d02",
+    "bytes": 999
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/assets/mechanism.png",
+    "source_member": "005_角色话轮Transformer有序多任务模型/assets/mechanism.png",
+    "sha256": "f9c9a27c5aeb025e974dcf536fd2fa0ece175abeca2a247e3a34788bcbde0c0f",
+    "bytes": 43941
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/bootstrap.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/build_document.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/course_case.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/create_video.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/demo.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/demo.py",
+    "sha256": "3f2cebe8d1efae5f4cecf58a0955aecc33cca789319c2892e8a8005d5a907cbe",
+    "bytes": 1820
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/doc_data.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/doc_data.json",
+    "sha256": "13e5e6e831d31c2f6b9a476a880580bf4652d10044708996243b2f75d44e48bb",
+    "bytes": 14633
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/materials/article_extract.txt",
+    "source_member": "005_角色话轮Transformer有序多任务模型/materials/article_extract.txt",
+    "sha256": "d414c6e244c34832e296a48d3359a594e80e7b638137c85d7715acf90d1d459f",
+    "bytes": 75843
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/outputs/chapters.ffmeta",
+    "source_member": "005_角色话轮Transformer有序多任务模型/outputs/chapters.ffmeta",
+    "sha256": "c08617e1c0cdc34c1c23daa2c8f7795332879a6ab5ac17d5b712c31f8af813f5",
+    "bytes": 1175
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/outputs/demo_check.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/outputs/demo_result.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/outputs/demo_result.json",
+    "sha256": "2d28071796237fb42b4890b7c1716503193428e243e088a2804d8e2a667024bb",
+    "bytes": 674
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/pipeline.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/preview.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/requirements.txt",
+    "source_member": "005_角色话轮Transformer有序多任务模型/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/samples/demo_expected.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/samples/demo_expected.json",
+    "sha256": "2d28071796237fb42b4890b7c1716503193428e243e088a2804d8e2a667024bb",
+    "bytes": 674
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/setup_v2.ps1",
+    "source_member": "005_角色话轮Transformer有序多任务模型/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/study_profile.json",
+    "source_member": "005_角色话轮Transformer有序多任务模型/study_profile.json",
+    "sha256": "18ece19d6d29d4aed0005febb12e9530199538d7f16245b4edcf96e7b6442396",
+    "bytes": 20736
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/verify_package.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/visuals_v2.py",
+    "source_member": "005_角色话轮Transformer有序多任务模型/visuals_v2.py",
+    "sha256": "90e711c416f01f373f8aff68272ec730d5cfe897652ea234af2064e0b016d327",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/使用说明.txt",
+    "source_member": "005_角色话轮Transformer有序多任务模型/使用说明.txt",
+    "sha256": "27851e8cfb1c704902d1c39d82b4129de2320b13ba6cc7f6ca6df264e8bd7bdc",
+    "bytes": 5607
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/对话评估/角色话轮Transformer有序多任务模型/代码/materials/academic_template.docx",
+    "source_member": "005_角色话轮Transformer有序多任务模型/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/说明文档.docx",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/outputs/相对时间偏置局部双向交叉注意力_算法讲解与代码演示_学术版.docx",
+    "sha256": "b7d50b3400ff5453bfc17464e228eb58b2bdf945358875d30847c54e039b8caf",
+    "bytes": 50171
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/演示视频.mp4",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/outputs/相对时间偏置局部双向交叉注意力_V2图解版.mp4",
+    "sha256": "5cb43ee306b173c7da5098361cc32ee7178709b4544d318dec8158ecf01b95d8",
+    "bytes": 8429291
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/字幕.srt",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/outputs/相对时间偏置局部双向交叉注意力_V2字幕.srt",
+    "sha256": "62673b02b8bf9e2e7a4478de96d57efd0f4e03cb2a96208ae2062707ee37da9f",
+    "bytes": 7688
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/algorithm.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/algorithm.json",
+    "sha256": "8597ba24427cb33276619faf41cfeb91e72ab7c0ca72fabd3557d4269f7a582a",
+    "bytes": 49125
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/README.txt",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/core.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/core.png",
+    "sha256": "064a82432ba3176b7b11ee6a5ec613439d4329cf5d6a3cbe0919616e5b89834a",
+    "bytes": 191850
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/error.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/error.png",
+    "sha256": "9a760843d8a8bf0771b5d8aea63fbe59922421a8c2968c319de9b3c321f6b2e1",
+    "bytes": 213202
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/feature.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/feature.png",
+    "sha256": "9005ffeef46733b9bb34eeb66fdf49e194fbef3eba2fa38f24521a9edf9f6f6c",
+    "bytes": 55719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/focus.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/focus.png",
+    "sha256": "dae0ea397a4b6968ec8d77e753349ee815e897d6a76fd3043044bfda4a058aef",
+    "bytes": 78916
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/input.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/input.png",
+    "sha256": "2d288ebac4b993cc4cf4ed34a977a7272c746496191eb1a90f0837fe74ae47a1",
+    "bytes": 290806
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/output.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/output.png",
+    "sha256": "1e396a3c22dc52465e0993d896796897b8d41e033777cad08d53f9e46e221a86",
+    "bytes": 53733
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/article_images/provenance.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/article_images/provenance.json",
+    "sha256": "2fcae8e7306c76bf80fb539fc4d83993bfbe3993cd0e0787c405353079b943f2",
+    "bytes": 18161
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/README.txt",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/core.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/core.png",
+    "sha256": "9b912d4c4323e911effb38d97c6a45b0d0e66051860f60a893bdfac31f1f9725",
+    "bytes": 188924
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/error.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/error.png",
+    "sha256": "53818a328ab15ad47fc001c5c09f4a6c5dee56cc7e42ff15eb1e5e5fa54800a1",
+    "bytes": 212815
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/feature.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/feature.png",
+    "sha256": "9d49c95fd6578e5063d9728c13aa038ebf43ef2715580f96674190d3d08d9b5a",
+    "bytes": 53551
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/focus.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/focus.png",
+    "sha256": "b6122304d8846bfd4e934621de29c85ee9319cd63210802213daec6b7bcc956f",
+    "bytes": 78862
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/input.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/input.png",
+    "sha256": "dae147aa657fc3a27812bb742e5460ea302999c16e892b952deabbb22fb3a5a9",
+    "bytes": 291829
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/output.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/output.png",
+    "sha256": "b2dc84d7c67d62bc9dac22acb237f5df6553ea5ce598a5e5b4185c18106b7bd6",
+    "bytes": 52139
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/course_images/provenance.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/course_images/provenance.json",
+    "sha256": "0326901b1063eb853f8b95cc21519821da2606940cf48cc1f295c9cfc7034185",
+    "bytes": 17089
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/geometry.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/geometry.json",
+    "sha256": "2fe130239dba13093da68ff563e471861ef905f6b85228058504132bbb2571fd",
+    "bytes": 773
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/assets/mechanism.png",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/assets/mechanism.png",
+    "sha256": "e544ce3fd0e5e5a92cba7b11390041ca89536b92be112e380a405c35bf34a543",
+    "bytes": 39549
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/bootstrap.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/build_document.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/course_case.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/create_video.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/demo.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/demo.py",
+    "sha256": "4beaebd10f5fd1f54369d677f2bc16663702444dcdf42502bef2cac86b6d0b48",
+    "bytes": 1970
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/doc_data.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/doc_data.json",
+    "sha256": "baf84ff52167690e9009adbadc6810b31b2fc0661a0716d8ca4e03b83583f71f",
+    "bytes": 14696
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/materials/article_extract.txt",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/materials/article_extract.txt",
+    "sha256": "31a004c28eceb1adba15094848e811c84d1da78dd6605661e3e50177b1994695",
+    "bytes": 64857
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/outputs/chapters.ffmeta",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/outputs/chapters.ffmeta",
+    "sha256": "892109b6895e726224a0dc17782f925c116c5e897933d1704af8f453f0de590e",
+    "bytes": 1173
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/outputs/demo_check.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/outputs/demo_result.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/outputs/demo_result.json",
+    "sha256": "86d4cabfe9f7ab6978e36bf1fc8d7e702e73ad3530aae74fb0b52d3746db7f04",
+    "bytes": 798
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/pipeline.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/preview.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/requirements.txt",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/samples/demo_expected.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/samples/demo_expected.json",
+    "sha256": "86d4cabfe9f7ab6978e36bf1fc8d7e702e73ad3530aae74fb0b52d3746db7f04",
+    "bytes": 798
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/setup_v2.ps1",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/study_profile.json",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/study_profile.json",
+    "sha256": "c5f01e347217930c46978313df7523ebfe8beb59368c7e4419638b91231587cc",
+    "bytes": 20927
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/verify_package.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/visuals_v2.py",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/visuals_v2.py",
+    "sha256": "94a444ba9b7d00c447b159492c6fbfb1285201e9a17fc2a516a8df4fbc97b646",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/使用说明.txt",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/使用说明.txt",
+    "sha256": "f86e0f6745562dcfa49c3e126bd1116433295a93f6d47c562686a6bb2d00bbbf",
+    "bytes": 5636
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力/代码/materials/academic_template.docx",
+    "source_member": "006_相对时间偏置局部双向交叉注意力/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/说明文档.docx",
+    "source_member": "007_音素条件局部注意力与可靠性门控/outputs/音素条件局部注意力与可靠性门控_算法讲解与代码演示_学术版.docx",
+    "sha256": "329f4cd410d4e05977d62134a0f3337f86c70efda68224e89bb62c6f1c3e451f",
+    "bytes": 50397
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/演示视频.mp4",
+    "source_member": "007_音素条件局部注意力与可靠性门控/outputs/音素条件局部注意力与可靠性门控_V2图解版.mp4",
+    "sha256": "babcf6fcef36e6a66bcef1bb2b6cec082e60a6b16abcfb7c044725b958ae0771",
+    "bytes": 8040317
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/字幕.srt",
+    "source_member": "007_音素条件局部注意力与可靠性门控/outputs/音素条件局部注意力与可靠性门控_V2字幕.srt",
+    "sha256": "75c383b7251fb209a3abf1054117273c85f5b861280e8f0e790cc862dfbf4a73",
+    "bytes": 7561
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/algorithm.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/algorithm.json",
+    "sha256": "3c2f97a26c3077250e6cfe70a149fc029326a9ebd2dc18bcf8c643853a6ddf7b",
+    "bytes": 47195
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/README.txt",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/core.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/core.png",
+    "sha256": "ae20dd1026f3d236dfe7ec359de55bea09e34efab516408d4d93bd45126a09a0",
+    "bytes": 64689
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/error.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/error.png",
+    "sha256": "cddef406aea046d7bde64410a087b1ce72bc7606f7073a56aa44ae53875e06fd",
+    "bytes": 188805
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/feature.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/feature.png",
+    "sha256": "583bb09d463abd624a90b7f52d83f0a4483d5e5bce729a7a64149fac226a9639",
+    "bytes": 263353
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/focus.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/focus.png",
+    "sha256": "5da7fb905950190daa66080cf1f7e24e5d649fca61646f7bbfede0539153c79d",
+    "bytes": 346887
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/input.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/input.png",
+    "sha256": "8751a9bdf41914be6756882e0d6677d914cbbe101ee531ae7ed7850766b6df20",
+    "bytes": 268633
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/output.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/output.png",
+    "sha256": "d0566538c406d648e354565d00424602d33433b744c9bcac7553f43209ede57b",
+    "bytes": 91467
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/article_images/provenance.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/article_images/provenance.json",
+    "sha256": "fa7fc68cfd4fe73253a324edeabbd38bba19da8d3881a9383a7fc806a750c92f",
+    "bytes": 18753
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/README.txt",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/core.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/core.png",
+    "sha256": "2cffde9c848dd18bcabdd817d6c9d1ab9572d61f4d5b3c55317e1c73b941bee4",
+    "bytes": 64091
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/error.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/error.png",
+    "sha256": "ac5fb0841d00fcbdf08a6cc464c96a3c543a628e26aa4959312f33bb3dc81823",
+    "bytes": 186258
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/feature.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/feature.png",
+    "sha256": "adb66c58c967a234f1b68e5f76ca558ff8140b18a81e2e343c7215e03cc4975a",
+    "bytes": 261899
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/focus.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/focus.png",
+    "sha256": "b27c5acde7d5126e1b42c3cdff8ff83e0d0c804b654607cba709ca2316a60d63",
+    "bytes": 346512
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/input.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/input.png",
+    "sha256": "61d86f4c28f762d7d9b613de094d92664346d46185fba5b4e60f2345db4d7319",
+    "bytes": 267885
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/output.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/output.png",
+    "sha256": "d31b1aee7cbe230e2a389e0fb75d12afa64541d03923dedb05b6d3ad2981c7c2",
+    "bytes": 88518
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/course_images/provenance.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/course_images/provenance.json",
+    "sha256": "e2dcd52479588086a32b427c1b782da553ac64b46bc5f3fbfcc1182871eb880e",
+    "bytes": 17675
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/geometry.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/geometry.json",
+    "sha256": "c322854ec9229d09010bc690966b492e3a504cd0484d5494eee57c86f51e437d",
+    "bytes": 1209
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/assets/mechanism.png",
+    "source_member": "007_音素条件局部注意力与可靠性门控/assets/mechanism.png",
+    "sha256": "dbdff653db5e585311039dfdbe21c3770f8c404f2aac57db952d6d48387b9a46",
+    "bytes": 49023
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/bootstrap.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/build_document.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/course_case.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/create_video.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/demo.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/demo.py",
+    "sha256": "b2fac219998b1fd9453611d566355dfb2cb970546b1aa4880e7934e13cab8df0",
+    "bytes": 2006
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/doc_data.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/doc_data.json",
+    "sha256": "b2c637fe79ceeb2d95dbab6686262d688b2a7213086ad94387103646944caedf",
+    "bytes": 15151
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/materials/article_extract.txt",
+    "source_member": "007_音素条件局部注意力与可靠性门控/materials/article_extract.txt",
+    "sha256": "975a8d746f8fa33fff662f9b2e0d4177b0e4f5fb640e738862d582bb0f45377c",
+    "bytes": 82292
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/outputs/chapters.ffmeta",
+    "source_member": "007_音素条件局部注意力与可靠性门控/outputs/chapters.ffmeta",
+    "sha256": "6c91e1337cd1cf8e77d604f093b7e6a6111272ee7c9d4020e726f98affcf637c",
+    "bytes": 1170
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/outputs/demo_check.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/outputs/demo_result.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/outputs/demo_result.json",
+    "sha256": "42d68549694e22ed4dcfa282b889bf64ca5db2f5c654faea6ac6e3b55d027980",
+    "bytes": 769
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/pipeline.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/preview.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/requirements.txt",
+    "source_member": "007_音素条件局部注意力与可靠性门控/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/samples/demo_expected.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/samples/demo_expected.json",
+    "sha256": "42d68549694e22ed4dcfa282b889bf64ca5db2f5c654faea6ac6e3b55d027980",
+    "bytes": 769
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/setup_v2.ps1",
+    "source_member": "007_音素条件局部注意力与可靠性门控/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/study_profile.json",
+    "source_member": "007_音素条件局部注意力与可靠性门控/study_profile.json",
+    "sha256": "9f45c293e8f0e81aac9c45eb7f1dbee3502150dd974b81a3c4b6644cfc638e72",
+    "bytes": 21243
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/verify_package.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/visuals_v2.py",
+    "source_member": "007_音素条件局部注意力与可靠性门控/visuals_v2.py",
+    "sha256": "94a444ba9b7d00c447b159492c6fbfb1285201e9a17fc2a516a8df4fbc97b646",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/使用说明.txt",
+    "source_member": "007_音素条件局部注意力与可靠性门控/使用说明.txt",
+    "sha256": "0c408bc7ba33372314eb05cebe6aa2285d60f4389a189cb17ca9144f947288cb",
+    "bytes": 5667
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/发音评测/音素条件局部注意力与可靠性门控/代码/materials/academic_template.docx",
+    "source_member": "007_音素条件局部注意力与可靠性门控/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/说明文档.docx",
+    "source_member": "008_自适应概率融合与风险分层检验/outputs/自适应概率融合与风险分层检验_算法讲解与代码演示_学术版.docx",
+    "sha256": "26b49716c43e2ee86420a41a0630f9afac35860e1f2fe401c06e0edc063a99dd",
+    "bytes": 50362
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/演示视频.mp4",
+    "source_member": "008_自适应概率融合与风险分层检验/outputs/自适应概率融合与风险分层检验_V2图解版.mp4",
+    "sha256": "521f608dd1759b8c7c6ea4070b78433a0f9876f7f5cbcc7fd9d352050fd5fb68",
+    "bytes": 8218871
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/字幕.srt",
+    "source_member": "008_自适应概率融合与风险分层检验/outputs/自适应概率融合与风险分层检验_V2字幕.srt",
+    "sha256": "d5134ef6f3cac5857bfefb8b5db73b0abf43bc30c57424209df9995e6d69a6db",
+    "bytes": 7591
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/algorithm.json",
+    "source_member": "008_自适应概率融合与风险分层检验/algorithm.json",
+    "sha256": "bed5aacca50f5a9f5165469910559715234920376908827b093b7f9c66b44a1c",
+    "bytes": 48717
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/README.txt",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/core.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/core.png",
+    "sha256": "f97c8c07591ff6ac8cfeabc195252a35055634f0829f54f7cdb2c897d3042ba4",
+    "bytes": 216033
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/error.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/error.png",
+    "sha256": "1e022a17561fc29ae16d16f3984ca858f8d2bfb9386a3d13c80bf0de31d19366",
+    "bytes": 91517
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/feature.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/feature.png",
+    "sha256": "5fea1b2fc0414095fa8b419a9f28f82b5da04fa1486cb522ad823cbfda60a94c",
+    "bytes": 90629
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/focus.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/focus.png",
+    "sha256": "30176071478e897a5e14ba5c38527b6ece79546eaacbd3f3c9513a0494826844",
+    "bytes": 96981
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/input.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/input.png",
+    "sha256": "4d192a211f728c10733b0cf258500d8ca86ab9e3c53ec553281c3224e4e41fd8",
+    "bytes": 110504
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/output.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/output.png",
+    "sha256": "ebe5709f2b5d41348cce8798fe5c1180c487c82660531cff3c11ed01443073f4",
+    "bytes": 127987
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/article_images/provenance.json",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/article_images/provenance.json",
+    "sha256": "4ae766f85a3b072801d69495d6332c2fbddd5157c181a96700a75641d6d7c49a",
+    "bytes": 16887
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/README.txt",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/core.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/core.png",
+    "sha256": "004a3d30082e8c1c55ceecd08496cb63653f67205fb2abcba86f4f9d918546d5",
+    "bytes": 214925
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/error.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/error.png",
+    "sha256": "74c04e57be4bc30bab5af3deb7280d2b32c11886f266703f3c2bf3c2260f7ad0",
+    "bytes": 91064
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/feature.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/feature.png",
+    "sha256": "0f4ef4487cd6a07efae092cd3cc3e3d17182596ebfc7d1a8933ebbd84b35df19",
+    "bytes": 89436
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/focus.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/focus.png",
+    "sha256": "0069c595e01abc343abc88074aeeec561e5478357f60db3733bdf6706381aa8a",
+    "bytes": 96659
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/input.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/input.png",
+    "sha256": "38e4427a927e0885c68d959200ccf4d7b5c760c16e1eba32d8f1af0fc47435fe",
+    "bytes": 109145
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/output.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/output.png",
+    "sha256": "1450ad95037ce714c23704364737e4c9ee9143441666773c06371586de2892ce",
+    "bytes": 126959
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/course_images/provenance.json",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/course_images/provenance.json",
+    "sha256": "8d5385d29e7dc68c2401d7a0caefbceea34237290e32268189ff1a51edc7fe53",
+    "bytes": 15810
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/geometry.json",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/geometry.json",
+    "sha256": "d194e3b046e242caa90249171a126b87bbd0944fb63c28f55363ef681716c21c",
+    "bytes": 583
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/assets/mechanism.png",
+    "source_member": "008_自适应概率融合与风险分层检验/assets/mechanism.png",
+    "sha256": "c9382becadb2a10621a66918c42050a0460835c0fcb26f5adfcd02400f30fe60",
+    "bytes": 44381
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/bootstrap.py",
+    "source_member": "008_自适应概率融合与风险分层检验/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/build_document.py",
+    "source_member": "008_自适应概率融合与风险分层检验/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/course_case.py",
+    "source_member": "008_自适应概率融合与风险分层检验/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/create_video.py",
+    "source_member": "008_自适应概率融合与风险分层检验/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/demo.py",
+    "source_member": "008_自适应概率融合与风险分层检验/demo.py",
+    "sha256": "5830760b16ba7b9179b0aa85d2e9cb769b154bece03c8c5fb4ab22df741befce",
+    "bytes": 1922
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/doc_data.json",
+    "source_member": "008_自适应概率融合与风险分层检验/doc_data.json",
+    "sha256": "6abd3b28f9977ee7e1bd33d258542f997d3f992fc05271a06b2eb65b0facca5a",
+    "bytes": 15103
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/materials/article_extract.txt",
+    "source_member": "008_自适应概率融合与风险分层检验/materials/article_extract.txt",
+    "sha256": "062e4cbf9e61718c96878a9a59e7982db3ae2dbff01914bcc9a3fb29f4f3f4d9",
+    "bytes": 55256
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/outputs/chapters.ffmeta",
+    "source_member": "008_自适应概率融合与风险分层检验/outputs/chapters.ffmeta",
+    "sha256": "fca26d897e6bcfa2fd52150e7575de32aef9d05cd7019fd7ad9111578eef3ba2",
+    "bytes": 1161
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/outputs/demo_check.json",
+    "source_member": "008_自适应概率融合与风险分层检验/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/outputs/demo_result.json",
+    "source_member": "008_自适应概率融合与风险分层检验/outputs/demo_result.json",
+    "sha256": "35d1237d5a7508fe31fe9d5695ecedef4508aad6fc82f18c8fa42336b87b5499",
+    "bytes": 795
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/pipeline.py",
+    "source_member": "008_自适应概率融合与风险分层检验/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/preview.py",
+    "source_member": "008_自适应概率融合与风险分层检验/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/requirements.txt",
+    "source_member": "008_自适应概率融合与风险分层检验/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/samples/demo_expected.json",
+    "source_member": "008_自适应概率融合与风险分层检验/samples/demo_expected.json",
+    "sha256": "35d1237d5a7508fe31fe9d5695ecedef4508aad6fc82f18c8fa42336b87b5499",
+    "bytes": 795
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/setup_v2.ps1",
+    "source_member": "008_自适应概率融合与风险分层检验/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/study_profile.json",
+    "source_member": "008_自适应概率融合与风险分层检验/study_profile.json",
+    "sha256": "10e1356c1bce31b74045bbeffafd5ef97d21792106fb77b69958ef090c4b53f9",
+    "bytes": 21490
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/verify_package.py",
+    "source_member": "008_自适应概率融合与风险分层检验/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/visuals_v2.py",
+    "source_member": "008_自适应概率融合与风险分层检验/visuals_v2.py",
+    "sha256": "94a444ba9b7d00c447b159492c6fbfb1285201e9a17fc2a516a8df4fbc97b646",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/使用说明.txt",
+    "source_member": "008_自适应概率融合与风险分层检验/使用说明.txt",
+    "sha256": "b362471747aeb5233971aa4e9ea5eeab987ac00bba52fb564966a328b184d8d1",
+    "bytes": 5598
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/机器学习/工业质量预测/自适应概率融合与风险分层检验/代码/materials/academic_template.docx",
+    "source_member": "008_自适应概率融合与风险分层检验/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/说明文档.docx",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/outputs/音符节拍门控Transformer与Viterbi解码_算法讲解与代码演示_学术版.docx",
+    "sha256": "3540aca3151e3ae631e1c82ebf453c0ac349749464d7e633f905592f9c6d8148",
+    "bytes": 50278
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/演示视频.mp4",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/outputs/音符节拍门控Transformer与Viterbi解码_V2图解版.mp4",
+    "sha256": "6fcd39da4187d44023dbf2da66564ce17672e3c2fad71347b4430217f01ccbd1",
+    "bytes": 8468176
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/字幕.srt",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/outputs/音符节拍门控Transformer与Viterbi解码_V2字幕.srt",
+    "sha256": "525117d4e4a99f96f0f494edfb585c3e1240ef2292fe2d7e002d23462ef2380d",
+    "bytes": 7862
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/algorithm.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/algorithm.json",
+    "sha256": "00c885d1fe28928fb7dac709e9bbb5483dc7a72e9be6b0dcc638d7cbd5414761",
+    "bytes": 49468
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/README.txt",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/core.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/core.png",
+    "sha256": "d964f17fd10e50d2dd812ab8208530b4d6768314c8411157e1b64a55c2f4881a",
+    "bytes": 83500
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/error.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/error.png",
+    "sha256": "620125bb67b81a52976a42eb9e462aa1bfe126a6adb8e094466243b67a9a4049",
+    "bytes": 225292
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/feature.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/feature.png",
+    "sha256": "fab0b304a238b8965eebccef6758b2394aa69367b6ce5035b16aefee6e5dfd00",
+    "bytes": 167261
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/focus.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/focus.png",
+    "sha256": "6b4ae85190266c76a07bea6155f019212318a1b0b50f1da528436dbca654f280",
+    "bytes": 130266
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/input.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/input.png",
+    "sha256": "8b5a8b8cdcaac8f5eb26560dd9a7ac45784b6a6400dbfd6a1614323fc1453691",
+    "bytes": 76986
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/output.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/output.png",
+    "sha256": "710b6bee282eebf294dee9120a275d15cc4554eda0fe7b7d78fd227b14f14628",
+    "bytes": 153090
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/article_images/provenance.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/article_images/provenance.json",
+    "sha256": "6fee73302333db77bf8e41b802cf0b30d385c52812c2800434cc06250b2b3b46",
+    "bytes": 19996
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/README.txt",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/core.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/core.png",
+    "sha256": "1be0f0af6d6a08248fe6733d900b170c28e6363071a17b85371da9068e036bb4",
+    "bytes": 81578
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/error.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/error.png",
+    "sha256": "362a214c02ef9ac6a71fac74198f789e64eb8cec5a345e62c0cfe41e733448d0",
+    "bytes": 224892
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/feature.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/feature.png",
+    "sha256": "f334758ce5805ac839e1f7867c4eb91e5edd906b2c492cc6f66271ffd2438bac",
+    "bytes": 164557
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/focus.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/focus.png",
+    "sha256": "81a52180b563399d4da557cef76881016081c63dd283d1a425558a678e74a0d6",
+    "bytes": 128857
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/input.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/input.png",
+    "sha256": "dbd672f73fb7e739526c663aa945d6e3d1b7162ce0fcdbc6825c45206b7ac33c",
+    "bytes": 76746
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/output.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/output.png",
+    "sha256": "96ca6d6aa9d114dee2b8023f93b644892f33ad44e8b10da6b087b7769fbb98cb",
+    "bytes": 156094
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/course_images/provenance.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/course_images/provenance.json",
+    "sha256": "993ad9c77ff97e49a9c06e23ee53e64d3d6a5e41ab2b6ca97ce8771eee53cfc6",
+    "bytes": 18919
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/geometry.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/geometry.json",
+    "sha256": "030ce1263bfbc37d07ee6fadaa02f8866cb18837a872cf04a471df659cbf2d22",
+    "bytes": 665
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/assets/mechanism.png",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/assets/mechanism.png",
+    "sha256": "465a7f71a97fcf8b252d6ffa55c7ab286c2d83dd9c33379f8d31b171b28835d5",
+    "bytes": 35297
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/bootstrap.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/build_document.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/course_case.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/create_video.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/demo.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/demo.py",
+    "sha256": "927c12a6a3e570a494f16e91bb26235b8e57a038b849c145bbf70b18c8046bb4",
+    "bytes": 2153
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/doc_data.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/doc_data.json",
+    "sha256": "7b670568c0cd3ace1dbaed84df3f2579025c3492ebe8fbab2531629b1f0fdd79",
+    "bytes": 14784
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/materials/article_extract.txt",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/materials/article_extract.txt",
+    "sha256": "ea5700bbb5c21117299d1d733bfe8bd9ff2a257393805dabf58dc6ea5db6f65a",
+    "bytes": 74039
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/outputs/chapters.ffmeta",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/outputs/chapters.ffmeta",
+    "sha256": "c103c8f8ec0da5a64731f8e0aece84edbce94ab93c632109a6e7a59d3472ef9d",
+    "bytes": 1192
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/outputs/demo_check.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/outputs/demo_result.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/outputs/demo_result.json",
+    "sha256": "c5bf61651b33648928a0aa875f94500b650df30b6858b3bdcab7dbbe21624fea",
+    "bytes": 940
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/pipeline.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/preview.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/requirements.txt",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/samples/demo_expected.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/samples/demo_expected.json",
+    "sha256": "c5bf61651b33648928a0aa875f94500b650df30b6858b3bdcab7dbbe21624fea",
+    "bytes": 940
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/setup_v2.ps1",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/study_profile.json",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/study_profile.json",
+    "sha256": "fb49a258d3564e19f7f2b88c657ff00f39311ec12f65f1625059990dcc9e8e54",
+    "bytes": 20928
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/verify_package.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/visuals_v2.py",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/visuals_v2.py",
+    "sha256": "90e711c416f01f373f8aff68272ec730d5cfe897652ea234af2064e0b016d327",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/使用说明.txt",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/使用说明.txt",
+    "sha256": "5bf02ed44f0f26e74a4ec46053a8263228d010c25bc4ca91a4f167e3309bf550",
+    "bytes": 5671
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码/代码/materials/academic_template.docx",
+    "source_member": "009_音符节拍门控Transformer与Viterbi解码/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/说明文档.docx",
+    "source_member": "010_受约束DTW与XGBoost回归/outputs/受约束DTW与XGBoost回归_算法讲解与代码演示_学术版.docx",
+    "sha256": "4eaa6232459f6f4afc16f67e7f6d911b62d5c38b937046dca80c681f68bcb863",
+    "bytes": 50422
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/演示视频.mp4",
+    "source_member": "010_受约束DTW与XGBoost回归/outputs/受约束DTW与XGBoost回归_V2图解版.mp4",
+    "sha256": "bcf25009400fc0f76491c63670a83e853d5da57ae713ea13556c4d55bf2eefa3",
+    "bytes": 8464870
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/字幕.srt",
+    "source_member": "010_受约束DTW与XGBoost回归/outputs/受约束DTW与XGBoost回归_V2字幕.srt",
+    "sha256": "544f768c07312b63a2c014cd54d4548b0a4b610d1793961aeded32d5c0d03616",
+    "bytes": 7656
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/algorithm.json",
+    "source_member": "010_受约束DTW与XGBoost回归/algorithm.json",
+    "sha256": "fbd9a0fdf0a930efdd9e8b97a94c48dd9b1563765c6cdbeac674be1cb310c480",
+    "bytes": 50190
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/README.txt",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/core.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/core.png",
+    "sha256": "f1358b540264ee4574165ec8a256a5826bd46c904a228ad1bf45bf4c4cfb5484",
+    "bytes": 140069
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/error.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/error.png",
+    "sha256": "828eabf96b6314f5bfd5d1121fcd420bac5abe9d89d9c1979f391a193c42377e",
+    "bytes": 155555
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/feature.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/feature.png",
+    "sha256": "71ded9d7a83d8c9a6dd65c98a22d79f5987544527f72fcb1303e96f4c161fd2f",
+    "bytes": 120417
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/focus.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/focus.png",
+    "sha256": "5a924658e31b708d025b70a25151a2cabc210ae6dd73a25c5ae4c2a29e0dc16c",
+    "bytes": 94329
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/input.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/input.png",
+    "sha256": "79090fe0edb4b54c597f9681a54aa4019b49e1f3c0add3896cc3609e7134abee",
+    "bytes": 92563
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/output.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/output.png",
+    "sha256": "909edf4cbe04cc80f152d87bf7fd680b7239b768021f1a8129e098ecc8823efd",
+    "bytes": 101323
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/article_images/provenance.json",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/article_images/provenance.json",
+    "sha256": "eb1d0017ec055ef4d5ac3ea725528448d008ede5b6e7eeab3c20c5de55e382b1",
+    "bytes": 19290
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/README.txt",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/core.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/core.png",
+    "sha256": "86f87c58b8843f14b22b3d49cf50a30ef5eaae5b589bf516de56f65f58d23eac",
+    "bytes": 138918
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/error.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/error.png",
+    "sha256": "28f7d8996d0ba649740c34766609bb36e1a81d960d1099c92d161d52ec603bb5",
+    "bytes": 154945
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/feature.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/feature.png",
+    "sha256": "7acb0db389b79e32317af7ae47289dbb943e49d744fe1a757e07cdf96da68fd8",
+    "bytes": 119183
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/focus.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/focus.png",
+    "sha256": "47f9ef4b98870263beb9915459a43f367de57acd76f4aabc9ce03ec8fb98a529",
+    "bytes": 94004
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/input.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/input.png",
+    "sha256": "7576a7b2a57a299bef9550e8a123e9a050141438131d03df4e8f25e2f6703d53",
+    "bytes": 91198
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/output.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/output.png",
+    "sha256": "f0f9ecbb24967a3abc4b11ffa06be65a16ccb196e5affa828170468eb2f05d53",
+    "bytes": 99309
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/course_images/provenance.json",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/course_images/provenance.json",
+    "sha256": "8e829b822c713d8ec1c83d96f13eb97897861ced6c18d9ee688b74dec1ff1089",
+    "bytes": 18210
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/geometry.json",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/geometry.json",
+    "sha256": "0f372e634b69de86df1308c752cc4dd2d386ac4735b78b4a6162bd061f346184",
+    "bytes": 1284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/assets/mechanism.png",
+    "source_member": "010_受约束DTW与XGBoost回归/assets/mechanism.png",
+    "sha256": "ec53aa353b4e8437f94da4eae110da8279ef7a3be7ebdabacf8f5869989b7928",
+    "bytes": 42569
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/bootstrap.py",
+    "source_member": "010_受约束DTW与XGBoost回归/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/build_document.py",
+    "source_member": "010_受约束DTW与XGBoost回归/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/course_case.py",
+    "source_member": "010_受约束DTW与XGBoost回归/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/create_video.py",
+    "source_member": "010_受约束DTW与XGBoost回归/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/demo.py",
+    "source_member": "010_受约束DTW与XGBoost回归/demo.py",
+    "sha256": "67cae93db61ec6a80b4b324980ebd899acbb9b391f6740164ae90a7cc11ab895",
+    "bytes": 2196
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/doc_data.json",
+    "source_member": "010_受约束DTW与XGBoost回归/doc_data.json",
+    "sha256": "015dc336726a0a59b1d8b9c3af696fa9699b9b0f77c043e3e98aa0787904ea6a",
+    "bytes": 15112
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/materials/article_extract.txt",
+    "source_member": "010_受约束DTW与XGBoost回归/materials/article_extract.txt",
+    "sha256": "b8c72859cee7754d9e61c1ba0c1fc0ffab00ab03b6912968c86510a537c1c14e",
+    "bytes": 77653
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/outputs/chapters.ffmeta",
+    "source_member": "010_受约束DTW与XGBoost回归/outputs/chapters.ffmeta",
+    "sha256": "13f6e41c68dfe3f5ba8a483996138541f313a63430cb8fa406e54b0ac9409cd4",
+    "bytes": 1173
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/outputs/demo_check.json",
+    "source_member": "010_受约束DTW与XGBoost回归/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/outputs/demo_result.json",
+    "source_member": "010_受约束DTW与XGBoost回归/outputs/demo_result.json",
+    "sha256": "b092bc8ce1031b827dacde47f08503abfc0b41df7f90d975d31ff6f397cfaca4",
+    "bytes": 1021
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/pipeline.py",
+    "source_member": "010_受约束DTW与XGBoost回归/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/preview.py",
+    "source_member": "010_受约束DTW与XGBoost回归/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/requirements.txt",
+    "source_member": "010_受约束DTW与XGBoost回归/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/samples/demo_expected.json",
+    "source_member": "010_受约束DTW与XGBoost回归/samples/demo_expected.json",
+    "sha256": "b092bc8ce1031b827dacde47f08503abfc0b41df7f90d975d31ff6f397cfaca4",
+    "bytes": 1021
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/setup_v2.ps1",
+    "source_member": "010_受约束DTW与XGBoost回归/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/study_profile.json",
+    "source_member": "010_受约束DTW与XGBoost回归/study_profile.json",
+    "sha256": "0f763f089e5dac7a14c7ee5f8b7eaf47ba1169553c80bcc4793f0c2793e09ddc",
+    "bytes": 21573
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/verify_package.py",
+    "source_member": "010_受约束DTW与XGBoost回归/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/visuals_v2.py",
+    "source_member": "010_受约束DTW与XGBoost回归/visuals_v2.py",
+    "sha256": "94a444ba9b7d00c447b159492c6fbfb1285201e9a17fc2a516a8df4fbc97b646",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/使用说明.txt",
+    "source_member": "010_受约束DTW与XGBoost回归/使用说明.txt",
+    "sha256": "cd434d41ac3a966772054156c83a61d511d50d9f9d066194409f216591cdf540",
+    "bytes": 5627
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/动作识别与评估/受约束DTW与XGBoost回归/代码/materials/academic_template.docx",
+    "source_member": "010_受约束DTW与XGBoost回归/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/说明文档.docx",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/outputs/音节约束单调匹配与观测加权汇聚_算法讲解与代码演示_学术版.docx",
+    "sha256": "e29af6d845862c7d9afc5b915a811bcfcaf361508897cf47b2320a756426d231",
+    "bytes": 50394
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/演示视频.mp4",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/outputs/音节约束单调匹配与观测加权汇聚_V2图解版.mp4",
+    "sha256": "057796c3b32d4c4ff068f70a5536f42ce1b8b796bc0f32acf0e336b562084ac0",
+    "bytes": 8217956
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/字幕.srt",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/outputs/音节约束单调匹配与观测加权汇聚_V2字幕.srt",
+    "sha256": "ae6da8d71a7df241dff5006c93d842b10d746570fe003c2ecda3eca3c61e7ceb",
+    "bytes": 7657
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/algorithm.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/algorithm.json",
+    "sha256": "ce8659ebb7ee7cd107d21c47d009e206e9eab9411720009b4fb57092b219a2eb",
+    "bytes": 48068
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/README.txt",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/README.txt",
+    "sha256": "ddbbb71ba90137b9c6141f718e75c2bfe1bdeba2ddeef5571bd2fca8e32108bf",
+    "bytes": 376
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/core.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/core.png",
+    "sha256": "d644a4eed2ddc644e11f029c185aa595d5d7fe083f892f8790038eebbac34897",
+    "bytes": 119192
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/error.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/error.png",
+    "sha256": "a94ff6d5742cdb5e22a148479cdd7ded151385429efe8fdd9d7e129ef08d7002",
+    "bytes": 121757
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/feature.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/feature.png",
+    "sha256": "eeeec06eea89a2acf03cfa754686e17c6451a87a8a8cb5133e3c0852d2a61acf",
+    "bytes": 375186
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/focus.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/focus.png",
+    "sha256": "750b8b62f2212a20b194112fd96e43a0e58f8ee9e9f95f10402bb22a3ea17979",
+    "bytes": 123737
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/input.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/input.png",
+    "sha256": "6c5e7c4892eafb3e534dc13d9330815e60013e2d781664c190ea4f53631c9cfc",
+    "bytes": 136953
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/output.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/output.png",
+    "sha256": "835e4afcbec4b1be8630882009019326486738614b740ba973328df4a98b854c",
+    "bytes": 109203
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/article_images/provenance.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/article_images/provenance.json",
+    "sha256": "1ea4d503be4189c5ea61cb331392f3d4775224555f0d347421d066aeffe2d6da",
+    "bytes": 18433
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/README.txt",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/README.txt",
+    "sha256": "3791066ace370b4079f1d64de78297aaa096bef689ab17dc802a8e942994f6e1",
+    "bytes": 484
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/core.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/core.png",
+    "sha256": "7a92319a2e8ca649b5c764826a1dde047f48edcfdacb597db44e58158184ab61",
+    "bytes": 118650
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/error.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/error.png",
+    "sha256": "5f1a7bef5b6aa30087cdc3c579be13c1c5b76302dd3132bc8a8337ad3f1a8299",
+    "bytes": 121309
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/feature.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/feature.png",
+    "sha256": "f13ac7636f6a09d942360cd0e649dbceabc02dbead613d611ea7c2ee8eb596de",
+    "bytes": 372843
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/focus.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/focus.png",
+    "sha256": "c3340867ee06db9cb200d88697757aaeecf6dbcb5e87da236e0cd4c848145624",
+    "bytes": 123577
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/input.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/input.png",
+    "sha256": "b86b03d64987b6c270212f09a03890d53cdb2399b295781d11a2c56056289816",
+    "bytes": 136189
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/output.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/output.png",
+    "sha256": "bf226c19017c113ff3c95bb418077831ecdac5017a59ba1d9914c33d9d8045f7",
+    "bytes": 107828
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/course_images/provenance.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/course_images/provenance.json",
+    "sha256": "816dda7b900183118f8c743362b9c1b5ed470626b32bf04ab1b78e43c67473b2",
+    "bytes": 17282
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/geometry.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/geometry.json",
+    "sha256": "5f7034e1738ac5c64538672cd19e0b178906f82f4e8e96d7720688e2d3e30603",
+    "bytes": 365
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/assets/mechanism.png",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/assets/mechanism.png",
+    "sha256": "961fba35bcb2d3143d2e6552fc5992b793a79f7c0a83f52ee2b2b0869f4e0821",
+    "bytes": 32962
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/bootstrap.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/bootstrap.py",
+    "sha256": "980c6a952c3a71248cccf7e1333cbc15c3f8c4982067033618d7711bfa3273f3",
+    "bytes": 487
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/build_document.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/build_document.py",
+    "sha256": "3a9e45edbe77e34eb4413ac10c7bb565e5c3e450e32830315d4eb7b36aa8f15a",
+    "bytes": 3284
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/course_case.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/course_case.py",
+    "sha256": "044171cf79b0685830aa630ef6c3c342920f9468350e08b901e2804bc7bfd7dd",
+    "bytes": 4104
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/create_video.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/create_video.py",
+    "sha256": "dcd6690d88a785c39736e407d87502f30446f4c615114183e9bff65a690de3f8",
+    "bytes": 137
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/demo.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/demo.py",
+    "sha256": "6e2cc27d9ceea6b5c337fec3af9b58a40a95274a7471e9fa9be69d33f622637f",
+    "bytes": 2126
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/doc_data.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/doc_data.json",
+    "sha256": "c26732d890313c3ff0fa80d5b49fdfd514193d604d29ce7f98586b134860cbc6",
+    "bytes": 15085
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/materials/article_extract.txt",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/materials/article_extract.txt",
+    "sha256": "868b21ffbc5301a853e34ee6af99364abb4a543aca6f460fbfe77e03aa571ac1",
+    "bytes": 79395
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/outputs/chapters.ffmeta",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/outputs/chapters.ffmeta",
+    "sha256": "906266de4ab2f24c18fff82e2c0c1c427324150e0ddaeb8b4663ab45e9783cd3",
+    "bytes": 1195
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/outputs/demo_check.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/outputs/demo_check.json",
+    "sha256": "26a7a1d9b95a84beccebbbc55452b02bc4fa97c425b0e8fb59e712bb098b43ed",
+    "bytes": 92
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/outputs/demo_result.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/outputs/demo_result.json",
+    "sha256": "e18e646a186e5bc539e0c64b12ae5da43e443a4c1067453b086d43aac665c210",
+    "bytes": 906
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/pipeline.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/pipeline.py",
+    "sha256": "114b84d5a027abb8780224710817bb74e7350a1a3938b9613aa7a09ac2b32e90",
+    "bytes": 12861
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/preview.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/preview.py",
+    "sha256": "de62509d2854ee994b8995034eca893a3fe8183989be4fb483719318003bcbc3",
+    "bytes": 162
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/requirements.txt",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/requirements.txt",
+    "sha256": "2b794ff7b4f4700cb8998e727a795de5e891d65580c719383189c80c2718fd79",
+    "bytes": 83
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/samples/demo_expected.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/samples/demo_expected.json",
+    "sha256": "e18e646a186e5bc539e0c64b12ae5da43e443a4c1067453b086d43aac665c210",
+    "bytes": 906
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/setup_v2.ps1",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/setup_v2.ps1",
+    "sha256": "06e2af742ac01bdf245374efc4e8a52bbde59ca1c08d10454b09bb307ec23df0",
+    "bytes": 515
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/study_profile.json",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/study_profile.json",
+    "sha256": "998b82f77d2655e908a54374a5f08284b078fb5e44dad2c9e4ab99fe112f74f0",
+    "bytes": 21498
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/verify_package.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/verify_package.py",
+    "sha256": "80cbe5f1de4543331adeae5103ff9ebd130f4596e2b8a726719980da8bba2ddd",
+    "bytes": 544
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/visuals_v2.py",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/visuals_v2.py",
+    "sha256": "94a444ba9b7d00c447b159492c6fbfb1285201e9a17fc2a516a8df4fbc97b646",
+    "bytes": 10719
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/使用说明.txt",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/使用说明.txt",
+    "sha256": "3de9d851161b49860f4566282d67e6600cd90a46ba43d5df27bdcb4f7e1dfbef",
+    "bytes": 5659
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚/代码/materials/academic_template.docx",
+    "source_member": "011_音节约束单调匹配与观测加权汇聚/materials/academic_template.docx",
+    "sha256": "36b68ab1922d5b0f19929d7769dc496a22dc1c891614650e14727f10252f5bb5",
+    "bytes": 46745
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/语义分割与空间量化/街景语义分割与空间量化/说明文档.docx",
+    "source_member": "╜╓╛░╙∩╥σ╖╓╕ε╙δ┐╒╝Σ┴┐╗»_╦π╖¿╬─╡╡╙δ╤▌╩╛╩╙╞╡/╜╓╛░╙∩╥σ╖╓╕ε╙δ┐╒╝Σ┴┐╗»_╦π╖¿╜▓╜Γ╙δ┤·┬δ╤▌╩╛.docx",
+    "sha256": "316b1cb60b3cb019ea46d7030b1c9680afc78509e6180a6acdb4668bf948d021",
+    "bytes": 55645
+  },
+  {
+    "path": "algorithm-library/学术研究算法与实验复现/计算机视觉/语义分割与空间量化/街景语义分割与空间量化/演示视频.mp4",
+    "source_member": "╜╓╛░╙∩╥σ╖╓╕ε╙δ┐╒╝Σ┴┐╗»_╦π╖¿╬─╡╡╙δ╤▌╩╛╩╙╞╡/╜╓╛░╙∩╥σ╖╓╕ε╙δ┐╒╝Σ┴┐╗»_╩╙╞╡.mp4",
+    "sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "bytes": 9357588
+  }
+]

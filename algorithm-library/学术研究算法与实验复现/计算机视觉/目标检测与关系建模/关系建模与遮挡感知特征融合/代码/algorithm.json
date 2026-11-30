@@ -1,0 +1,1600 @@
+{
+  "name": "关系建模与遮挡感知特征融合",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "施工图像",
+        "目标与关系",
+        "联合输出"
+      ],
+      "steps": [
+        "先找到人员和防护装备",
+        "装备位置与所属人员要一起判断",
+        "从独立目标得到带归属关系的检测结果"
+      ],
+      "code": [
+        [
+          "图像 → 多尺度特征 → 目标检测"
+        ],
+        [
+          "关系特征 = 人员视觉 ‖ 装备视觉 ‖ 几何"
+        ],
+        [
+          "返回(目标框, 类别, 置信度, 关系)"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是关系建模与遮挡感知特征融合。",
+        "给定施工图像，先定位人员、安全帽和背心。",
+        "随后把人员与装备组成候选对，结合局部外观和相对位置判断归属。",
+        "遮挡分支调节不同位置和尺度的特征，最终同时返回检测与装备归属。",
+        "下面沿输入到输出讲解。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从施工现场图像开始",
+          "path": "assets/course_images/input.png",
+          "takeaway": "先找到人员和防护装备",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "目标框之间还需要建立对应",
+          "nodes": [
+            "目标检测",
+            "候选配对",
+            "关系判定"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "装备位置与所属人员要一起判断",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "检测与关系共享遮挡调节特征",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "检测",
+              "value": "目标框与类别"
+            },
+            {
+              "label": "关系",
+              "value": "人员—帽、人员—背心"
+            },
+            {
+              "label": "遮挡",
+              "value": "调节位置与尺度信息"
+            },
+            {
+              "label": "输出",
+              "value": "置信度及配对记录"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "从独立目标得到带归属关系的检测结果",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：图像 标注与候选框",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "图像变换",
+        "保留标注",
+        "筛选目标"
+      ],
+      "steps": [
+        "裁剪或缩放同时更新目标坐标",
+        "先保留目标，再保留目标间关系",
+        "检测框和类别是关系候选的输入"
+      ],
+      "code": [
+        [
+          "图像、框 = 同步几何变换(图像、框)"
+        ],
+        [
+          "目标标签 → 检测监督；配对标签 → 关系监督"
+        ],
+        [
+          "候选输入 = 人员框、装备框、区域视觉特征"
+        ]
+      ],
+      "narration": [
+        "图像缩放或裁剪时，目标框坐标同步更新。",
+        "人员与装备标签始终对应变换后的同一幅图。",
+        "目标标注描述位置与类别，关系标注描述装备归属。",
+        "两种标签分别服务检测头和关系头。",
+        "检测后筛出人员和装备。",
+        "所有框统一到同一坐标系，再生成待判断的人员—装备候选。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "图像与框必须同步变换",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "裁剪或缩放同时更新目标坐标",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "检测与关系使用不同标签",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "目标类别",
+              "value": "人员、装备及其他施工目标"
+            },
+            {
+              "label": "目标框",
+              "value": "统一图像坐标"
+            },
+            {
+              "label": "关系标签",
+              "value": "人员—帽、人员—背心或无关系"
+            },
+            {
+              "label": "有效目标",
+              "value": "框面积大于零"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "先保留目标，再保留目标间关系",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "目标框是关系分支的输入",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "人员1框",
+              "value": "[0,0,100,200]"
+            },
+            {
+              "label": "人员2框",
+              "value": "[80,0,180,200]"
+            },
+            {
+              "label": "安全帽框",
+              "value": "[30,10,50,30]"
+            },
+            {
+              "label": "坐标约定",
+              "value": "同一图像像素坐标"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "检测框和类别是关系候选的输入",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：局部外观与相对几何",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "多尺度特征",
+        "区域视觉",
+        "六维几何"
+      ],
+      "steps": [
+        "多尺度编码同时保留细节与语义",
+        "两端视觉向量必须对应同一候选对",
+        "局部视觉与几何一起判定关系"
+      ],
+      "code": [
+        [
+          "F3、F4、F5 = 多尺度编码(图像)"
+        ],
+        [
+          "区域向量 = 池化(RoIAlign(特征, 目标框))"
+        ],
+        [
+          "r = softmax(分类器(人员‖装备‖几何))"
+        ]
+      ],
+      "narration": [
+        "安全帽较小，人员区域较大。",
+        "多尺度特征让局部细节与高层语义都可以进入后续计算。",
+        "对人员框和装备框分别做区域对齐与池化，得到固定长度的视觉向量。",
+        "再把相对偏移、尺度比、包含率和交并比组成几何向量，与两端视觉向量拼接。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "小装备与大人员需要不同尺度信息",
+          "path": "assets/course_images/input.png",
+          "takeaway": "多尺度编码同时保留细节与语义",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "从人员和装备区域分别取特征",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "两端视觉向量必须对应同一候选对",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "拼接候选对的视觉与几何",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "人员视觉",
+              "value": "RoIAlign后全局池化"
+            },
+            {
+              "label": "装备视觉",
+              "value": "RoIAlign后全局池化"
+            },
+            {
+              "label": "几何输入",
+              "value": "偏移、尺度比、包含率、IoU"
+            },
+            {
+              "label": "关系输出",
+              "value": "人员帽、人员背心、无关系"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "局部视觉与几何一起判定关系",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "关系：先筛候选 再判归属",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "距离包含",
+        "组合特征",
+        "关系分类"
+      ],
+      "steps": [
+        "人员1满足候选条件，人员2被排除",
+        "几何筛选后仍需结合区域外观",
+        "关系概率最高的是人员1—安全帽"
+      ],
+      "code": [
+        [
+          "候选 = (距离 ≤ 阈值d) 且 (包含率 ≥ 阈值q)"
+        ],
+        [
+          "r = softmax(分类器(人员 ‖ 装备 ‖ 几何))"
+        ],
+        [
+          "关系类别 = argmax(r)"
+        ]
+      ],
+      "narration": [
+        "距离和包含率先排除不合理配对。",
+        "当前安全帽在人员一框内，因此保留人员一并排除人员二。",
+        "筛选只减少候选，不直接产生最终关系。",
+        "保留下来的候选还要结合两端区域外观进行分类。",
+        "设三类关系概率为零点八五、零点零五和零点一。",
+        "取最大概率，对应人员与安全帽关系。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "几何条件先减少候选",
+          "rows": [
+            "人员1",
+            "人员2"
+          ],
+          "columns": [
+            "归一化距离",
+            "装备包含率",
+            "IoU"
+          ],
+          "values": [
+            [
+              0.4123,
+              1.0,
+              0.02
+            ],
+            [
+              0.9849,
+              0.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "digits": 4,
+          "notes": [],
+          "takeaway": "人员1满足候选条件，人员2被排除",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "保留下来的候选进入分类器",
+          "nodes": [
+            "人员向量",
+            "拼接装备与几何",
+            "关系分类器"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "几何筛选后仍需结合区域外观",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "沿关系类别取最大概率",
+          "labels": [
+            "人员帽",
+            "人员背心",
+            "无关系"
+          ],
+          "values": [
+            0.85,
+            0.05,
+            0.1
+          ],
+          "scale": 1,
+          "unit": "三类关系概率",
+          "highlight": 0,
+          "digits": 2,
+          "takeaway": "关系概率最高的是人员1—安全帽",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "遮挡：空间门控与尺度融合",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "估计遮挡",
+        "位置门控",
+        "尺度加权"
+      ],
+      "steps": [
+        "遮挡分支估计当前观测状态",
+        "每个尺度先逐元素门控，再跨尺度加权",
+        "0.4 + 0.6 + 1.0 = 2.0，再做输出投影"
+      ],
+      "code": [
+        [
+          "遮挡状态 = 遮挡分支(目标区域特征)"
+        ],
+        [
+          "门控特征[l] = M[l] ⊙ 投影(F[l])"
+        ],
+        [
+          "融合前加和 = Σ α[l] × 门控特征[l]"
+        ]
+      ],
+      "narration": [
+        "部分目标被遮挡时，各位置与尺度的可靠程度会变化。",
+        "遮挡分支先估计观测状态。",
+        "每个尺度先用单通道空间门控调节位置，并沿通道广播。",
+        "二、四、八乘对应门控后，都变成二。",
+        "再用归一化的尺度权重加和。",
+        "三路贡献为零点四、零点六和一，加和为二后，还需输出卷积投影。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "目标可见区域减少时信息发生变化",
+          "path": "assets/course_images/core.png",
+          "takeaway": "遮挡分支估计当前观测状态",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "同一尺度内先逐位置门控",
+          "rows": [
+            "投影特征",
+            "空间门控",
+            "门控后"
+          ],
+          "columns": [
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "values": [
+            [
+              2.0,
+              4.0,
+              8.0
+            ],
+            [
+              1.0,
+              0.5,
+              0.25
+            ],
+            [
+              2.0,
+              2.0,
+              2.0
+            ]
+          ],
+          "active_cells": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "每个尺度先逐元素门控，再跨尺度加权",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "跨尺度汇合后再投影",
+          "rows": [
+            "加权分量"
+          ],
+          "columns": [
+            "P3贡献",
+            "P4贡献",
+            "P5贡献"
+          ],
+          "values": [
+            [
+              0.4,
+              0.6,
+              1.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              2
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "0.4 + 0.6 + 1.0 = 2.0，再做输出投影",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：目标与装备关系共同返回",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "检测筛选",
+        "关系记录",
+        "联合训练"
+      ],
+      "steps": [
+        "位置 类别 置信度和配对共同保存",
+        "检测输出和装备归属都需保留",
+        "共享特征同时接收位置 关系与遮挡监督"
+      ],
+      "code": [
+        [
+          "目标记录 = 框、类别、置信度、关系索引"
+        ],
+        [
+          "返回(目标框, 类别, 置信度, 人员装备关系)"
+        ],
+        [
+          "L = L检测 + λ关系 L关系 + λ遮挡 L遮挡"
+        ]
+      ],
+      "narration": [
+        "检测输出经过置信度与重叠框筛选后，保存位置、类别和置信度，再关联对应的装备关系。",
+        "每条关系记录保存人员编号、装备编号和关系概率。",
+        "这样可以追溯一顶安全帽被分配给哪位人员。",
+        "训练将检测、关系和遮挡损失加权相加，共同更新共享特征。",
+        "推理则只返回预测结果。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "检测框与装备对应关系",
+          "path": "assets/course_images/output.png",
+          "takeaway": "位置 类别 置信度和配对共同保存",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "按目标编号保存关系",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "保留候选",
+              "value": "人员1—安全帽"
+            },
+            {
+              "label": "给定关系概率",
+              "value": "0.85：人员帽"
+            },
+            {
+              "label": "融合前给定值",
+              "value": "2.0，之后仍需卷积投影"
+            },
+            {
+              "label": "返回记录",
+              "value": "目标框、类别、置信度、关系"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "检测输出和装备归属都需保留",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "三个训练目标更新共享特征",
+          "nodes": [
+            "三类任务损失",
+            "加权相加",
+            "联合更新"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "共享特征同时接收位置 关系与遮挡监督",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：距离 包含率与交并比",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "中心偏移",
+        "归一距离",
+        "区域包含"
+      ],
+      "steps": [
+        "检测框和类别是关系候选的输入",
+        "人员1满足候选条件，人员2被排除",
+        "完整包含的小目标仍可能有很小的IoU"
+      ],
+      "code": [
+        [
+          "候选输入 = 人员框、装备框、区域视觉特征"
+        ],
+        [
+          "d = √[(Δx/人员宽)² + (Δy/人员高)²]"
+        ],
+        [
+          "q = 交叠 / 装备面积；IoU = 交叠 / 并集"
+        ]
+      ],
+      "narration": [
+        "从两个人员框和安全帽框开始，先求各框中心，再计算装备相对人员的水平和垂直偏移。",
+        "水平偏移除人员宽度，垂直偏移除人员高度，再取欧氏距离。",
+        "距离因此不再直接依赖图像像素尺度。",
+        "安全帽完全位于人员框内时，包含率可以是一，但交并比仍然很小。",
+        "两项不能混用。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "在同一坐标系计算中心偏移",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "人员1框",
+              "value": "[0,0,100,200]"
+            },
+            {
+              "label": "人员2框",
+              "value": "[80,0,180,200]"
+            },
+            {
+              "label": "安全帽框",
+              "value": "[30,10,50,30]"
+            },
+            {
+              "label": "坐标约定",
+              "value": "同一图像像素坐标"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "检测框和类别是关系候选的输入",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "用人员宽高归一化偏移",
+          "rows": [
+            "人员1",
+            "人员2"
+          ],
+          "columns": [
+            "归一化距离",
+            "装备包含率",
+            "IoU"
+          ],
+          "values": [
+            [
+              0.4123,
+              1.0,
+              0.02
+            ],
+            [
+              0.9849,
+              0.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "digits": 4,
+          "notes": [],
+          "takeaway": "人员1满足候选条件，人员2被排除",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "包含率和交并比的分母不同",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "装备包含率",
+              "value": "交叠面积 / 装备面积"
+            },
+            {
+              "label": "交并比",
+              "value": "交叠面积 / 并集面积"
+            },
+            {
+              "label": "当前人员1",
+              "value": "包含率1；IoU为0.02"
+            },
+            {
+              "label": "当前人员2",
+              "value": "包含率0；IoU为0"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "完整包含的小目标仍可能有很小的IoU",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "区域处理：先门控 再汇合",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "投影对齐",
+        "空间乘法",
+        "尺度求和"
+      ],
+      "steps": [
+        "跨尺度相加前先统一形状",
+        "每个尺度先逐元素门控，再跨尺度加权",
+        "三路权重0.2、0.3、0.5，总和为1"
+      ],
+      "code": [
+        [
+          "F对齐[l] = 投影(区域对齐(F[l]))"
+        ],
+        [
+          "门控特征[l] = M[l] ⊙ 投影(F[l])"
+        ],
+        [
+          "α = softmax(尺度门控(遮挡分数, 状态特征))"
+        ]
+      ],
+      "narration": [
+        "各尺度区域特征先对齐空间大小和通道数，后续逐元素运算才有明确对应。",
+        "空间门控逐元素相乘，同一位置的门控沿通道广播。",
+        "这里每一路得到二，没有提前跨尺度求和。",
+        "尺度权重通过Softmax归一化，总和为一。",
+        "加权求和后投影，融合结果同时送往检测头和关系头。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "将不同尺度对齐到可相加的表示",
+          "nodes": [
+            "区域对齐",
+            "通道投影",
+            "共同尺寸"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "跨尺度相加前先统一形状",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "每个尺度独立执行空间门控",
+          "rows": [
+            "投影特征",
+            "空间门控",
+            "门控后"
+          ],
+          "columns": [
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "values": [
+            [
+              2.0,
+              4.0,
+              8.0
+            ],
+            [
+              1.0,
+              0.5,
+              0.25
+            ],
+            [
+              2.0,
+              2.0,
+              2.0
+            ]
+          ],
+          "active_cells": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "每个尺度先逐元素门控，再跨尺度加权",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "归一化尺度权重后汇合",
+          "labels": [
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "values": [
+            0.2,
+            0.3,
+            0.5
+          ],
+          "scale": 1,
+          "unit": "尺度融合权重",
+          "highlight": 2,
+          "digits": 2,
+          "takeaway": "三路权重0.2、0.3、0.5，总和为1",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(图像, 框与关系, 遮挡标签) → 权重"
+        ],
+        [
+          "检测(图像, 权重) → 目标框与候选特征"
+        ],
+        [
+          "配对(人员, 装备, 区域特征) → 关系记录"
+        ]
+      ],
+      "narration": [
+        "训练入口接收图像、目标、关系和遮挡监督。",
+        "三个损失共同更新共享特征。",
+        "推理入口编码图像、估计遮挡并检测目标，再提取人员与装备候选区域。",
+        "关系入口组合视觉和几何，输出每个配对的类别、概率与目标编号。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "图像与标注",
+            "联合损失",
+            "保存权重"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "图像与权重",
+            "检测与融合",
+            "目标与候选"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "人员与装备",
+            "关系分类",
+            "带关系记录"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按施工场景分组"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "关系分支"
+            },
+            {
+              "label": "待检验2",
+              "value": "空间门控"
+            },
+            {
+              "label": "待检验3",
+              "value": "尺度权重"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "检测mAP"
+            },
+            {
+              "label": "指标2",
+              "value": "关系F1"
+            },
+            {
+              "label": "指标3",
+              "value": "装备错配率"
+            },
+            {
+              "label": "指标4",
+              "value": "真实与合成遮挡分组"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "人员不变 装备归属候选会变",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "原始位置",
+        "移动装备",
+        "候选变化"
+      ],
+      "steps": [
+        "先观察同一人员布局",
+        "只改变装备位置 会改变几何候选",
+        "关系候选必须随目标坐标一起更新"
+      ],
+      "code": [
+        [
+          "包含率 = 交叠面积 / 装备面积"
+        ],
+        [
+          "包含率 = 交叠面积 / 装备面积"
+        ],
+        [
+          "框坐标改变 → 重新计算候选"
+        ]
+      ],
+      "narration": [
+        "两个人员框保持不变。",
+        "安全帽最初位于人员一框内，人员一包含率为一。",
+        "将安全帽平移到人员二框内，人员二包含率变为一，人员一变为零。",
+        "因此位置变化后要重新构造关系候选，再结合视觉分类，不能沿用旧的装备归属。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "relation_boxes",
+          "caption": "安全帽位于人员1框内",
+          "persons": [
+            [
+              0.0,
+              0.0,
+              100.0,
+              200.0
+            ],
+            [
+              80.0,
+              0.0,
+              180.0,
+              200.0
+            ]
+          ],
+          "equipment": [
+            30.0,
+            10.0,
+            50.0,
+            30.0
+          ],
+          "selected": 0,
+          "takeaway": "先观察同一人员布局",
+          "source": "computed box geometry",
+          "source_display": ""
+        },
+        {
+          "type": "relation_boxes",
+          "caption": "将安全帽水平移动到人员2内部",
+          "persons": [
+            [
+              0.0,
+              0.0,
+              100.0,
+              200.0
+            ],
+            [
+              80.0,
+              0.0,
+              180.0,
+              200.0
+            ]
+          ],
+          "equipment": [
+            130,
+            10,
+            150,
+            30
+          ],
+          "selected": 1,
+          "takeaway": "只改变装备位置 会改变几何候选",
+          "source": "computed box geometry",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "移动前后几何包含关系",
+          "rows": [
+            "移动前",
+            "移动后"
+          ],
+          "columns": [
+            "人员1包含率",
+            "人员2包含率"
+          ],
+          "values": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 0,
+          "takeaway": "关系候选必须随目标坐标一起更新",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "面积分母",
+        "广播方向",
+        "关系冲突"
+      ],
+      "steps": [
+        "面积分母",
+        "广播方向",
+        "关系冲突"
+      ],
+      "code": [
+        [
+          "宽高与面积为正 → 计算几何"
+        ],
+        [
+          "融合 = Σ尺度权重 × 空间门控 × 特征"
+        ],
+        [
+          "返回(类别概率, 候选索引, 冲突标记)"
+        ]
+      ],
+      "narration": [
+        "距离和包含率计算前先检查框宽高和面积。",
+        "退化框不进入候选。",
+        "空间门控沿通道广播；尺度权重沿尺度归一化，两种轴不能混用。",
+        "同一装备出现多个候选时，保存概率与冲突依据，不能只用最近距离强行归属。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "面积分母",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "框宽或框高为零"
+            },
+            {
+              "label": "预期行为",
+              "value": "退出几何计算"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "面积分母",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "广播方向",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "单通道空间门控"
+            },
+            {
+              "label": "预期行为",
+              "value": "沿通道广播"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "广播方向",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "关系冲突",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "同装备存在多候选"
+            },
+            {
+              "label": "预期行为",
+              "value": "保留无关系与冲突记录"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "关系冲突",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "图像与目标",
+        "遮挡关系建模",
+        "归属结果"
+      ],
+      "steps": [
+        "图像与目标",
+        "遮挡关系建模",
+        "归属结果"
+      ],
+      "code": [
+        [
+          "训练(图像, 框与关系, 遮挡标签) → 权重"
+        ],
+        [
+          "检测(图像, 权重) → 目标框与候选特征"
+        ],
+        [
+          "配对(人员, 装备, 区域特征) → 关系记录"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "图像与目标",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "图像与目标",
+            "遮挡关系建模",
+            "归属结果"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "遮挡关系建模",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "归属结果",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "e1f3243fc2893f8bad5f310651ef991deae60a4ec4e3d07de173ac7104131fca",
+  "synthetic_example": {
+    "persons": [
+      [
+        0.0,
+        0.0,
+        100.0,
+        200.0
+      ],
+      [
+        80.0,
+        0.0,
+        180.0,
+        200.0
+      ]
+    ],
+    "equipment": [
+      30.0,
+      10.0,
+      50.0,
+      30.0
+    ],
+    "geometry": [
+      {
+        "distance": 0.4123105625617661,
+        "containment": 1.0,
+        "iou": 0.02,
+        "candidate": true
+      },
+      {
+        "distance": 0.9848857801796105,
+        "containment": 0.0,
+        "iou": 0.0,
+        "candidate": false
+      }
+    ],
+    "alpha": [
+      0.2,
+      0.3,
+      0.5
+    ],
+    "gate": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "features": [
+      2,
+      4,
+      8
+    ],
+    "preprojection_fusion": 2.0,
+    "relation_probabilities": [
+      0.85,
+      0.05,
+      0.1
+    ],
+    "relation": "人员1—安全帽"
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "基于人员—防护装备关系建模与遮挡感知特征融合的施工现场安全要素检测方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "关系建模与遮挡感知特征融合"
+  },
+  "image_enhancement": {
+    "course_picture_states": 7,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "003",
+    "title": "人员不变 装备归属候选会变",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

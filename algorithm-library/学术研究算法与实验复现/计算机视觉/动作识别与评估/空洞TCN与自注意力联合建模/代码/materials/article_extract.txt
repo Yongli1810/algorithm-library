@@ -1,0 +1,315 @@
+P0000 [] 基于人体关键点时序建模的田径跳跃动作阶段识别与技术规范性评估方法
+P0002 [] ［摘 要］田径跳跃动作阶段转换迅速，肢体遮挡与运动模糊引起的关键点缺失和帧间波动会降低阶段边界定位及技术评估精度。本文构建了一种基于人体关键点时序建模的田径跳跃动作阶段识别与技术规范性评估方法。核心由鲁棒骨架表征、阶段—边界联合建模和模板约束技术评分三部分组成。鲁棒骨架表征以YOLO11n-Pose提取的人体关键点为基础，通过缺失点修复、时序平滑和空间归一化形成连续、尺度一致的骨架序列；阶段—边界联合建模将关节位移、运动速度、关节角度和身体中心轨迹编码为逐帧运动特征，利用空洞时序卷积提取局部动态模式，结合自注意力描述跨阶段时序关系，并同步预测阶段类别与转换边界；模板约束技术评分依据专家评分建立项目级标准动作模板，在参考阶段区间内完成测试动作与模板的阶段对齐，通过起跳角度、摆臂协调、膝关节屈伸、身体中心轨迹和落地稳定性五类技术偏差生成可解释的规范性评分。实验采用Jump-Broadcast数据集，结果表明：关键点提取PCK@0.2为0.9612；完整模型在跳远、跳高和三级跳远上的Macro-F1分别为0.551、0.533和0.518，较基线方法ASFormer分别提高0.025、0.024和0.021，Boundary-F1分别为0.634、0.594和0.618。38个测试动作评分的MAE为3.855分，Pearson相关系数为0.929。跨数据集验证中，模型在Innsbruck跳跃落地数据上的零样本Macro-F1为0.792，经小样本适配后提高至0.868，对应Boundary-F1由0.768提高至0.856。研究结果可为训练视频中的动作评价与技术诊断提供辅助参考。
+P0003 [] ［关键词］人体关键点；时序建模；田径跳跃；阶段识别；技术规范性评估
+P0004 [] 引言
+P0005 [5] 田径跳跃项目由助跑、起跳、空中动作和落地缓冲等连续技术环节构成，前一阶段形成的速度、姿态与受力状态会影响后一阶段的动作质量[1]。跳高、跳远和三级跳远具有不同的阶段结构与技术要求，关节轨迹、下肢屈伸、摆臂节律和身体中心变化共同反映技术执行状态[2-3]。教练观察、视频回放和人工记录容易受到拍摄视角、动作速度与个人经验影响，高速离地、腾空和触地过程中的局部姿态变化难以稳定量化[4]。基于比赛视频提取人体关键点并建立连续骨架序列，形成可重复的阶段描述和技术参数测量结果，对训练反馈与专项动作研究具有现实意义[5-6]。稳定获取关键点并准确描述动作阶段由此成为田径跳跃视频分析的基础。
+P0006 [5] 人体姿态估计通过定位关节坐标建立骨架表示，已应用于动作识别和运动分析[7-8]。OpenPose借助部位亲和场建立关键点空间关联，HRNet通过保持高分辨率表征提高关节定位精度[9]。图卷积网络通过联合建模人体骨架拓扑关系与时间变化，为骨架动作识别提供了重要的时空表征方法[10-11]。比赛转播视频中的运动模糊、视角变化、尺度差异和肢体交叠会引起关键点漂移，误差沿时间传播后将影响离地时刻、膝关节屈伸和身体中心轨迹的测量[12-13]。时序卷积网络用于提取局部动态模式[14]，MS-TCN++通过多阶段预测抑制局部错分与过度分割，自注意力机制用于描述长程动作依赖[15-16]。跳跃动作的转换集中于起跳、离地、过杆、跨步和触地等短时过程，单一局部或全局建模难以兼顾阶段判别与边界定位，逐帧分类与边界检测仍需协同优化[17-18]。现有研究已奠定骨架时序分析基础，但面向田径跳跃的阶段联合建模仍显不足，阶段识别结果也有待转化为技术质量评价依据[19-20]。
+P0007 [5] 在阶段识别基础上，动作质量评估逐渐由类别判断转向技术水平量化。相关研究利用视频时序特征预测体育动作得分，并通过层级动作结构支持细粒度体育动作理解[21]。现有研究主要关注整体得分预测或细粒度类别识别，动作得分与阶段内技术参数之间仍缺少清晰解释[22-23]。层级图卷积等方法进一步增强了时空特征交互与动作质量建模能力，但其研究对象主要为通用动作质量评估数据集，尚未直接涉及田径跳跃专项技术指标[24]。田径跳跃动作具有明确的专项技术结构，其评价需要关注不同阶段的关节运动与身体姿态变化[25]。本文结合专项技术特征和专家评分，将起跳角度、摆臂协调、膝关节屈伸、身体中心轨迹和落地稳定性作为技术规范性评价指标。动作持续时间与节奏差异会干扰跨样本比较，标准动作模板及分阶段对齐为消除时长差异、计算技术偏差提供了研究思路[26-27]。现有方法尚未充分贯通关键点序列处理、阶段边界定位、模板对齐和分项评分[28-29]，难以同步呈现动作所处阶段、阶段转换时刻及技术偏差位置[30]。上述不足构成本文研究方法设计的主要出发点。
+P0008 [5] 针对田径跳跃动作中关键点缺失、阶段转换边界定位不稳定和技术评价缺乏可解释量化依据等问题，本文提出基于人体关键点时序建模的动作阶段识别与技术规范性评估方法。本文的贡献体现在三个方面：构建面向跳高、跳远和三级跳远的连续骨架时序表示，缓解转播视频中的关键点缺失、运动模糊和尺度差异对动作分析的影响；设计阶段分类与边界预测联合建模结构，融合空洞时序卷积的局部动态表征和自注意力的跨阶段关系建模，实现动作阶段与转换位置的协同识别；建立基于专家评分标准动作模板的技术规范性评估机制，通过阶段对齐和多维技术偏差计算形成可解释的评分结果，为训练视频中的动作质量分析和技术诊断提供辅助依据。
+P0009 [] 跳跃动作时序建模与参数提取方法
+P0010 [] 2.1 基于人体姿态估计的田径跳跃关键点序列提取
+P0011 [5] 田径跳跃视频中的运动模糊、肢体遮挡和拍摄视角变化会引起关键点缺失与帧间抖动，降低运动学特征及阶段边界的计算精度[31-32]。本文通过人体姿态估计、关键点映射、缺失点插值、高斯平滑、空间归一化和时间重采样构建关键点时序序列，为动作阶段识别与技术规范性评估提供统一输入[33]。
+P0012 [5] 设田径跳跃动作视频片段为V={Vt}t=1T0，其中Vt为第t帧图像，T0为动作片段原始帧数。YOLO11n-Pose提取COCO-17关键点，并依据相邻帧检测框中心的欧氏距离完成目标运动员关联，以保持帧间身份一致性[34-35]。经序列级关键点映射后，得到Jump-Broadcast 20点骨架表示，相关过程如公式（1）所示：
+P0013 [5] qtj=utj,atj,  utj=utj,vtj∈ℝ2,pti=xti,yti∈ℝ2,cti∈[0,1],t=1,…,T0, j=1,…,17, i=1,…,20.#(1)
+P0014 [5] 在公式（1）中，Qt={qtj}j=117表示第t帧目标运动员的COCO-17关键点集合，其中qtj=(utj,atj)，utj=(utj,vtj)为二维坐标，atj为检测置信度。经关键点映射后，pti=(xti,yti)表示第i个20点骨架关键点的二维坐标，cti表示对应置信度。后续插值、平滑、距离计算和空间归一化均基于二维坐标pti完成。
+P0015 [5] 首帧依据检测框面积与关键点平均置信度确定目标，后续帧依据检测框中心与前一帧目标中心之间的距离维持运动员身份连续性。头部节点由鼻、双眼和双耳关键点按照检测置信度加权计算，颈部节点取左右肩关键点的坐标均值；左右肩、肘、腕、髋、膝和踝节点按照人体左右侧对应关系进行映射；手部节点使用对应腕点表示；足跟和足尖节点依据踝点位置、膝踝距离及动作运动方向进行估计。
+P0016 [5] 映射后的关键点按照人体解剖连接关系构建骨架拓扑Gpose=(Vs,Es)。其中，Vs=Jii=120表示关节节点集合，Es=(Ji,Jj)∣(i,j)∈A表示骨架连接边集合，A表示预定义的关节连接关系索引。骨架拓扑用于确定肢体连接和关节角度计算关系。
+P0017 [5] 设关键点置信度阈值为τconf。当cti<τconf时，将第i个关键点在第t帧中的坐标判定为低置信度观测。设ta和tb分别表示缺失区间前后最近的有效帧，且满足ta<t<tb，缺失关键点按照公式（2）进行时间线性插值：
+P0018 [5] pti=tb−ttb−taptai+t−tatb−taptbi, ta<t<tb#(2)
+P0019 [5] 在公式（2）中，ptai和ptbi分别表示缺失区间前后有效帧中的关键点坐标，pti表示插值后的关键点坐标。两个插值系数之和为1，关键点坐标随时间在前后有效观测之间线性变化。本文将置信度阈值τconf设为0.3，仅处理长度不超过24帧且两侧均存在有效观测的缺失区间。
+P0020 [5] 线性插值修正了短时关键点缺失，姿态估计误差引起的高频抖动仍会干扰运动学特征计算。本文沿时间维度对插值后的关键点坐标进行高斯平滑，计算过程如公式（3）所示：
+P0021 [5] pti=m=−hhgmpt+mim=−hhgm,  h=w−12.#(3)
+P0022 [5] 在公式（3）中，pti表示第i个关键点在第t帧中的平滑坐标；w表示高斯平滑窗口长度；h表示窗口半径；gm表示位置m对应的离散高斯权重。离散高斯权重按照公式（4）计算：
+P0023 [5] gm=exp−m22σ2r=−hhexp−r22σ2,m=−h,−h+1,…,h, m=−hhgm=1#(4)
+P0024 [5] 在公式（4）中，σ表示高斯核标准差，归一化处理保证全部高斯权重之和为1。高斯滤波可用于抑制姿态估计关键点序列中的帧间跳变[36]。本文根据验证实验将窗口长度w设为7、标准差σ设为1.5，以兼顾轨迹平滑和局部运动变化保留。对序列首尾超出有效范围的索引，采用镜像边界处理，并按照实际参与计算的权重重新归一化。
+P0025 [5] 拍摄位置与人体尺度差异会造成关键点坐标的整体偏移和尺度变化。本文以动作序列首帧的左右髋关节中点作为固定坐标原点，以全序列肩宽与髋宽平均值的中位数作为人体尺度。空间归一化过程如公式（5）所示：
+P0026 [5] o=p1lh+p1rh2,dtsho=ptls-ptrs2,dthip=ptlh-ptrh2,sbody=median1≤t≤T0dtsho+dthip2,pti=pti-osbody.#(5)
+P0027 [5] 在公式（5）中，ls、rs、lh和rh分别表示左肩、右肩、左髋和右髋关键点；o表示固定坐标原点；dtsho和dthip分别表示第t帧的肩宽与髋宽；sbody表示序列人体尺度；pti表示空间归一化后的关键点坐标。固定坐标原点消除不同视频之间的画面位置差异，并保留运动员相对于初始位置的整体位移。以髋部中心建立相对坐标系并根据人体尺度进行归一化，可降低位置和人体尺度差异对骨架表征的影响[37]。本文以动作序列首帧左右髋关节中点作为固定原点，并采用全序列肩宽与髋宽平均值的中位数作为尺度因子。
+P0028 [5] 空间归一化后的动作片段沿时间轴均匀重采样为128帧，输出序列表示为：
+P0029 [5] ξt=1+(t−1)(T0−1)L−1,kt−=ξt,kt+=min kt−+1,T0,αt=ξt−kt−,sti=(1−αt)pkt−i+αtpkt+i,  t=1,…,L, L=128.#(6)
+P0030 [5] 为统一不同动作片段的序列长度，将包含T0帧的空间归一化关键点序列线性重采样为L=128帧。在公式（6）中，ξt表示第t个重采样时刻在原始序列中的连续索引，kt-和kt+分别表示该位置两侧的原始帧索引，αt表示线性插值系数，sti表示重采样后的第i个关键点坐标。图1展示了视频输入、人体姿态估计、20关键点映射、缺失点插值、高斯平滑、空间归一化和时间重采样的处理流程。输出序列用于提取关节轨迹、运动速度、关节角度和身体中心轨迹，为动作阶段识别与技术规范性评估提供数据基础。
+P0032 [5] 图1 田径跳跃关键点提取与时序序列构建流程
+P0033 [] 2.2  基于关键点时序建模的跳跃动作阶段识别 
+P0034 [5] 关键点序列记录了人体关节位置随时间的变化，单帧坐标仅描述瞬时姿态，动作阶段转换还涉及关节位移、运动速度、肢体夹角和身体中心轨迹的连续变化[38-39]。本文构建由因果空洞时序卷积和多头自注意力组成的阶段识别网络，通过阶段分类与边界预测双分支输出各项目对应的动作阶段及其转换位置。
+P0035 [5] 设2.1节输出的关键点时序序列为S={St}t=1L, L=128。其中，St表示第t个重采样时刻的20点骨架坐标。关键点位移特征由相邻帧坐标差构成，并展平为逐帧向量，计算过程如公式（7）所示：
+P0036 [5] Fdisp,t=0,t=1,vecsti−st−1ii=1Nk,t=2,…,L,  Fdisp,t∈ℝ2Nk.#(7)
+P0037 [5] 相邻重采样帧之间的关键点坐标差构成逐帧位移特征。第1帧不存在前一时刻，其位移特征设置为零向量。公式（7）中，Fdisp,t表示第t个重采样时刻的关键点位移特征。
+P0038 [5] 关键点运动速度由相邻重采样帧之间的关键点位移除以对应的实际时间间隔得到。由于不同动作片段的原始帧数不同，统一重采样为128帧后，相邻重采样帧并不对应固定的时间间隔。设原始动作片段包含T0帧，原始视频帧率为f0，则动作片段的实际持续时间、重采样后的时间间隔以及逐帧速度特征按照公式（8）计算：
+P0039 [5] Tclip=T0-1f0,Δt=TclipL-1=T0-1f0(L-1),Fvel,t=0,t=1,Fdisp,tΔt,t=2,…,L,L=128.#(8)
+P0040 [5] 在公式（8）中，T0表示重采样前动作片段的原始帧数，f0表示原始视频帧率，Tclip表示从首帧到末帧之间的实际持续时间，Δt表示重采样序列中相邻帧之间的实际时间间隔，L=128表示重采样后的序列长度。Fdisp,t为公式（7）得到的关键点位移特征，Fvel,t为对应的关键点速度特征，其维度均为2Nk=40。第1帧不存在前一帧位移，因此速度特征设置为零向量。该计算方式保留了不同动作片段的实际持续时间差异，避免将重采样序列的相邻帧统一视为固定的1/30s 时间间隔。
+P0041 [5] 关节角度由相邻骨架向量之间的夹角计算。考虑到Jump-Broadcast 20点映射中手部位置由对应腕点构造，手部与腕部之间不存在独立的空间位移，本文不将手部和腕部作为角度中心。角度特征选取左右肩、肘、髋、膝和踝共10个非退化关节，分别构造其上游和下游肢体向量，计算过程如公式（9）所示：
+P0042 [5] vu,t(r)=st iu(r)−st ic(r),vd,t(r)=st id(r)−st ic(r),θt(r)=arccosclipvu,t(r)⋅vd,t(r)max vu,t(r)2vd,t(r)2,ε,−1,1,Fangle,t=θt(r)r∈ℛangle∈ℝ10.#(9)
+P0043 [5] 在公式（9）中，r∈Rangle表示10个非退化关节角度，vu,t(r)和vd,t(r)分别表示关节中心指向上游节点和下游节点的肢体向量，θt(r)表示对应关节角度，ic(r)、iu(r)、id(r)分别为第r个关节的中心、上游和下游节点索引；ε>0为防止分母为0的小常数。手部关键点仅用于骨架拓扑连接、轨迹和速度特征计算，不参与关节角度特征构造。
+P0044 [5] 身体中心由左右肩和左右髋关键点的坐标均值计算，如公式（10）所示：
+P0045 [5] gt=14stls+strs+stlh+strh,Fcenter,t=gt.#(10)
+P0046 [5] 在公式（10）中，身体中心由左右肩和左右髋四个关键点的坐标均值确定，记为gt。为保持输入特征命名与网络结构一致，将身体中心特征记为Fcenter,t=gt。
+P0047 [5] 将关键点位移、持续时间校正速度、关节角度和身体中心特征进行拼接，并通过线性投影转换为网络隐藏特征，具体过程如公式（11）所示：
+P0048 [5] Xt=Fdisp,t;Fvel,t;Fangle,t;Fcenter,t∈ℝD,D=2Nk+2Nk+K+2=40+40+10+2=92,X=X1,X2,…,XLT∈ℝL×92,H(0)=XWin+1LbinT∈ℝL×256,               Nk=20, L=128, K=10.#(11)
+P0049 [5] 在公式（11）中，分号表示向量拼接，Nk=20表示关键点数量，L=128表示重采样后的序列长度，K=10表示关节角度数量。位移特征和速度特征的维度均为2Nk=40，关节角度特征维度为K=10，身体中心特征维度为2，因此联合特征维度为D=92。X∈RL×92表示动作片段的逐帧特征序列，Win和bin分别表示输入投影层的权重矩阵和偏置向量，1L表示长度为L的全1列向量，H(0)∈RL×256表示线性投影后的初始隐藏特征。
+P0050 [5] 网络采用4层因果空洞时序卷积，卷积核大小为3，空洞率依次为1、2、4和8。各层计算过程及理论感受野如公式（12）所示：
+P0051 [5] H(l)=Dropout0.1ReLUConv1Dk=3,dlcausalH(l−1),  l=1,2,3,4,dl=2l−1∈{1,2,4,8},Rrf=1+(k−1)l=14dl=1+2(1+2+4+8)=31.#(12)
+P0052 [5] 在公式（12）中，H(l)表示第l层因果空洞时序卷积的输出，k=3表示卷积核大小，dl表示第l层的空洞率，Lc=4表示时序卷积层数，Rrf表示理论时间感受野。本文采用空洞率1、2、4、8，因此理论感受野为31帧。
+P0053 [5] 多头自注意力模块对第4层空洞时序卷积输出的隐藏特征矩阵H(4)进行全局时序关系建模。注意力头数量设为Nh=8，隐藏特征维度为256，每个注意力头的维度为dh=256/Nh=32，计算过程如公式（13）所示：
+P0054 [5] Qh=H(4)WhQ,Kh=H(4)WhK,Vh=H(4)WhV,headh=softmaxQhKhTdhVh,  h=1,…,Nh,dh=256Nh=32,  Nh=8,A=Concathead1,…,headNhWO,Z=LayerNormH(4)+A∈ℝL×256,zt=Zt,:∈ℝ256.#(13)
+P0055 [5] 在公式（13）中，H(4)表示第4层空洞时序卷积的输出特征矩阵，WhQ、WhK和WhV分别表示第h个注意力头的查询、键和值投影矩阵，WO表示多头注意力输出投影矩阵，Nh表示注意力头数量，dh表示单个注意力头的特征维度，A表示多头注意力输出，Z表示经过残差连接和层归一化后的时序编码特征矩阵，zt表示其第t个时间位置的编码特征。多头自注意力用于描述动作序列中相距较远时间位置之间的阶段依赖关系，残差连接用于保留空洞时序卷积提取的局部动态信息[40-41]。
+P0056 [5] 网络输出由阶段分类分支和阶段边界预测分支构成[42]。多头自注意力模块输出编码特征矩阵Z，取其第t行作为逐帧编码特征zt。阶段分类分支根据zt生成阶段概率向量πt，边界预测分支生成阶段转换边界概率bt。已有时序动作分析研究通过联合建模动作类别判别与时间边界定位提高连续动作分段能力[43-44]。本文据此设置阶段分类分支和边界预测分支，分别采用逐帧交叉熵损失和二元交叉熵损失，其联合损失定义为公式：
+P0057 [5] πt=softmaxWπzt+bπ,bt=sigmoidwbTzt+bb,yt=argmaxc∈{1,…,C} πt,c,ℒstage=−1Lt=1Lc=1C I(yt=c)logπt,c,ℒboundary=−1Lt=1Lbtlogbt+(1−bt)log(1−bt),ℒ=ℒstage+λbℒboundary.#(14)
+P0058 [5] 公式（14）中，Lstage表示阶段分类损失，Lboundary表示阶段边界预测损失，λb表示边界损失权重，用于平衡逐帧阶段分类与阶段转换边界定位两个优化目标。C为阶段类别数；yt为真实阶段标签；bt∈{0,1}为真实边界标签；Wπ,bπ,wb,bb为两预测分支的可学习参数。本文实验中取λb=1.0，两个损失项采用等权联合优化。
+P0060 [5] 图2 基于人体关键点时序建模的田径跳跃动作阶段识别网络结构
+P0061 [5] 图2展示了基于关键点时序建模的跳跃动作阶段识别网络。网络以归一化后的128帧关键点序列为输入，依据公式（7）至公式（10）计算关键点位移、持续时间校正速度、关节角度和身体中心轨迹，并通过公式（11）完成特征拼接与线性投影，形成256维逐帧运动特征。因果空洞时序卷积依据公式（12）聚合不同时间尺度的局部动态信息，用于表征起跳、腾空和落地附近的短时姿态变化；多头自注意力依据公式（13）建立跨时间位置关联，用于描述各动作阶段之间的长程依赖。融合特征分别输入阶段分类分支和边界预测分支，输出逐帧阶段类别概率与阶段转换概率，并依据公式（14）定义的联合损失完成协同训练。
+P0062 [5] 2.3 结合标准模板对齐的跳跃技术规范性评估方法
+P0063 [5] 技术规范性评估以2.1节生成的关键点时序序列、阶段类别序列及项目标准动作模板为输入，通过分阶段时间对齐消除动作持续时间与节奏差异，并从起跳角度、摆臂协调、膝关节屈伸、身体中心轨迹和落地稳定性五个维度度量待评动作与标准模板之间的技术偏差[45-46]。各项偏差经训练集统计上界归一化后进行加权融合，形成百分制技术规范性评分，并根据偏差贡献度确定主要技术偏差。
+P0064 [5] 设重采样后的关键点序列为S={St}t=1L，阶段类别序列为y={yt}t=1L，项目标准动作模板为Tstd，其中L=128，模板的单阶段对齐长度为M=32。。实际应用阶段采用2.2节输出的预测类别y划分阶段区间。为独立评价技术评分模块，本文实验采用专家确认的参考阶段标签进行区间划分。
+P0065 [5] 跳远阶段由助跑、起跳、腾空和落地构成，跳高阶段由助跑、起跳、过杆和落地构成，三级跳远阶段由助跑、单足跳、跨步跳、跳跃和落地构成。设项目阶段类别数为C ，第c个阶段的帧区间为[ts(c),te(c)]。将每个阶段统一重采样为M=32帧，第m个归一化时刻在原序列中的位置按照公式（15）计算：
+P0066 [5] τm(c)=ts(c)+m−1M−1te(c)−ts(c),  m=1,…,M.#(15)
+P0067 [5] 在公式（15）中，ts(c)和te(c)分别表示第c个动作阶段的起始帧和结束帧，τm(c)表示阶段对齐后第m个采样点在完整重采样序列中的连续位置，M=32表示每个阶段的统一采样点数。该定义满足τ1(c)=ts(c)和τM(c)=te(c)。技术规范性评估以公式（6）得到的重采样关键点序列S={St}t=1L作为输入。设待对齐阶段的起止帧索引为ts(c)和te(c)，将该阶段连续映射为M=32个归一化时刻。由于映射后的时刻位置τm可能不是整数帧，采用相邻整数帧之间的线性插值获得阶段对齐序列，具体过程如公式（16）所示：
+P0068 [5] τm(c)=ts(c)+m−1M−1te(c)−ts(c),km=τm(c),αm=τm(c)−km,Sm(c)=(1−αm)Skm+αmSmin (km+1,L),m=1,…,M.#(16)
+P0069 [5] 公式（16）中，τm(c)为阶段归一化时刻对应的连续帧位置，St为第t个重采样时刻的关键点序列，Sm(c)为经过线性插值获得的阶段对齐序列。该处理使每个动作阶段均由M=32个时序采样点表示，并保留阶段内部的连续运动变化。
+P0070 [5] 每个项目按照专家评分从训练集中选取得分最高的10个动作。各参考动作依据公式（15）和公式（16）完成分阶段对齐，并在对应阶段和归一化时刻对关键点坐标求均值，形成项目标准动作模板[47]。测试集样本不参与模板生成、偏差上界估计和参数确定。
+P0071 [5] 起跳角度依据起跳相关阶段末端的身体中心速度计算。跳远和跳高采用起跳阶段，三级跳远采用跳跃阶段。设对应阶段末帧为t*，身体中心坐标为gt*，采用该阶段末帧与前一帧之间的后向差分计算阶段末端速度，起跳仰角按照公式（17）计算：
+P0072 [5] vt∗g=gt∗−gt∗−1Δt,θtakeoff=180πatan2vy,t∗g,vx,t∗g.#(17)
+P0073 [6] 在公式（17）中，Δt表示相邻重采样帧之间的实际时间间隔，vt*g表示阶段末帧的身体中心速度，vx,t*g和vy,t*g分别表示速度的水平和垂直分量，θtakeoff表示以度为单位的起跳仰角。由于图像坐标系的垂直方向向下，角度计算采用垂直速度分量的绝对值，所得结果表示身体中心速度方向相对于水平面的锐角。待评动作与模板起跳角度之间的偏差按照公式（18）计算：
+P0074 [5] Dtakeoff=θtakeoff−θtakeoffstd#(18)
+P0075 [5] 在公式（18）中，θtakeoff和θtakeoffstd分别表示待评动作和标准动作模板的起跳仰角，Dtakeoff表示两者之间的绝对角度偏差，数值越大表示待评动作与标准模板之间的起跳角度差异越大。
+P0076 [5] 摆臂协调性通过左右肩—腕向量与躯干方向之间的夹角描述。设第m个归一化时刻的左右摆臂角度分别为ϕL,m和ϕR,m，摆臂协调性偏差按照公式（19）计算：
+P0077 [5] Darm=1Mm=1MϕL,m−ϕR,m−ϕL,mstd−ϕR,mstd#(19)
+P0078 [5] 在公式（19）中，上标std表示标准模板参数。Darm越大，表明待评动作与模板之间的左右摆臂关系差异越明显。
+P0079 [5] 膝关节屈伸状态由左右膝关节角度的平均值表示。待评动作与标准模板之间的膝关节屈伸偏差按照公式（20）计算：
+P0080 [5] θknee,m=θL,m+θR,m2,Dknee=1Mm=1Mθknee,m−θknee,mstd2.#(20)
+P0081 [5] 在公式（20）中，θL,m和θR,m分别表示左右膝关节角度。跳远和跳高在起跳阶段计算该项偏差，三级跳远在跳跃阶段计算该项偏差。
+P0082 [5] 身体中心由左右肩和左右髋关键点的坐标均值确定。跳远采用腾空阶段，跳高采用过杆阶段，三级跳远采用跳跃阶段。身体中心轨迹偏差按照公式（21）计算：
+P0083 [5] Dcenter=1Mm=1Mgm−gmstd22#(21)
+P0084 [5] 在公式（21）中，gm和gmstd分别表示待评动作与标准模板在第m个归一化时刻的身体中心坐标。
+P0085 [5] 落地稳定性由身体中心水平位置波动和落地阶段躯干姿态偏差共同描述。身体中心水平位置波动采用落地阶段身体中心横坐标的标准差衡量，躯干姿态采用肩部中点至髋部中点的向量与竖直方向之间的锐角描述。落地阶段躯干倾角取32个对齐时刻角度的平均值，落地稳定性综合偏差按照公式（22）计算：
+P0086 [5] σx=Std{gm,x}m=1M, σxstd=Std{gm,xstd}m=1M, β=1Mm=1M180πatan2|rm,x|, |rm,y|, Dlanding=η1σx−σxstdux+η2β−βstduβ, ux=1,  uβ=1∘,  η1=η2=0.5. #(22)
+P0087 [5] 在公式（22）中，gm,x和gm,xstd分别表示待评动作与标准动作模板在落地阶段第m个对齐时刻的身体中心水平坐标，σx和σxstd分别表示二者在落地阶段的身体中心水平位置标准差；rm=(rm,x,rm,y)表示肩部中点指向髋部中点的躯干方向向量，β和βstd分别表示待评动作与标准动作模板在落地阶段的平均躯干倾角。ux=1个归一化坐标单位，uβ=1∘，用于消除两个子项的量纲差异；η1=η2=0.5，表示身体中心水平波动偏差和躯干倾角偏差采用等权融合。Dlanding越大，表示待评动作在落地稳定性方面与标准模板的差异越明显。
+P0088 [5] 五类技术偏差具有不同量纲和数值范围。第k项偏差按照公式（23）进行上界归一化：
+P0089 [5] Dk=min DkDkmax  ,1,  k∈{takeoff,arm,knee,center,landing}#(23)
+P0090 [5] 在公式（23）中，Dkmax  表示第k项技术偏差的统计上界，由训练集对应偏差分布的90%分位数确定。归一化结果限制在[0,1]范围内，降低极端偏差对评分结果的影响。
+P0091 [5] 技术规范性评分按照公式（24）计算：
+P0092 [5] Snorm=1001−kλkDk,  kλk=1#(24)
+P0093 [5] 在公式（24）中，λk表示第k项技术偏差的融合权重。本文将五项权重均设为0.2，Snorm的取值范围为0～100分，得分越高表示待评动作与项目标准模板之间的技术差异越小。
+P0094 [5] 主要技术偏差依据各指标对评分扣减量的贡献确定，计算方法如公式（25）所示：
+P0095 [5] k∗=arg maxkλkDk#(25)
+P0096 [5] 在公式（25）中，k∗表示加权贡献最大的技术偏差项。起跳角度、摆臂协调和膝关节屈伸对应起跳相关阶段，身体中心轨迹对应空中技术阶段，落地稳定性对应落地阶段。评估模块输出技术规范性评分Snorm、五项技术偏差及主要技术偏差类型。
+P0097 [] 实验设置
+P0098 [5] 3.1 数据集
+P0099 [5] 本方法采用Jump-Broadcast数据集（https://github.com/kaulquappe23/all-keypoints-jump-broadcast）作为田径跳跃动作的视觉数据来源。该数据资源对应26段比赛转播视频，总时长约27 h，涵盖9段跳高、8段跳远和9段三级跳远视频，涉及193名运动员。原始数据提供20类人体关键点坐标、可见性标签、视频索引、帧编号、公开视频链接及人体分割掩膜。关键点数据按照训练集、验证集和测试集划分，官方公布的样本数量分别为1805幅、122幅和576幅。本文依据视频链接获取比赛视频，并结合视频索引与帧信息恢复关键点标注帧；验证集中的122幅标注图像用于评价姿态提取及20关键点映射的定位性能。
+P0100 [5] 本文对26段比赛视频进行动作片段截取和质量筛选，获得246个有效动作片段，其中训练集、验证集和测试集分别包含172、36和38个样本。数据划分按照原始比赛视频进行，同一视频中的动作片段仅归入一个数据子集。阶段识别样本包含阶段标签、阶段边界和项目类别，技术规范性评估样本包含五类技术偏差及专家参考分数。数据集组成及其在本文中的作用见表1。
+P0101 [5] 表1 Jump-Broadcast数据来源与标注构成
+T00
+Dataset Component | Source and Scale | Annotation content | Role in This Study
+Broadcast videos | 26 videos: 9 high jump, 8 long jump, 9 triple jump | Video URLs, indices and frame information | Clip extraction and temporal sample construction
+Keypoint annotations | Train: 1805; validation: 122; test: 576 | Twenty keypoints and visibility labels | Keypoint mapping and localization evaluation
+Phase recognition samples | 246 clips: train 172, validation 36, test 38 | Phase labels, phase boundaries and event category | Phase classification and boundary evaluation
+Technical assessment samples | 246 clips and event-specific templates | Five technical deviations and reference scores | Technical scoring and defect localization
+P0102 [5] Jump-Broadcast关键点标注用于姿态映射结果的定位性能评价。动作视频中的人体姿态由预训练YOLO11n-Pose提取，模型输出的COCO-17关键点经坐标映射和几何构造后转换为本文采用的20关键点表示。完整比赛视频经过动作片段截取、帧级阶段标注和专家评分标注后，形成阶段识别与技术规范性评估样本。不同项目采用与技术结构相对应的阶段标签体系：跳远划分为助跑、起跳、腾空和落地四个阶段；跳高划分为助跑、起跳、过杆和落地四个阶段；三级跳远划分为助跑、单足跳、跨步跳、跳跃和落地五个阶段。项目类别分别建立标准动作模板，用于关节运动参数对齐和技术偏差计算。
+P0103 [5] 阶段标签、标准动作模板和专家参考分数均由3名田径专项专家依据统一标准完成。阶段标注中，跳远的起跳边界依据起跳脚离地事件确定，腾空与落地阶段依据运动员与沙坑的接触状态确定；跳高的过杆阶段依据运动员通过横杆区域及身体姿态变化确定；三级跳远的单足跳、跨步跳和跳跃阶段依据连续触地与再次离地事件划分。专家完成独立标注后，对存在分歧的帧段进行共同复核，形成最终阶段标签和阶段转换位置。标准动作模板从各项目训练集样本中筛选建立，专家依据统一技术评分量表对训练动作进行评分，在每个项目内选取得分最高的10个动作，经阶段对齐、每个阶段统一重采样为32帧并进行均值聚合，形成项目级标准动作模板；测试集样本不参与模板构建、技术偏差上界确定或指标权重设置，训练集高分动作仅用于建立项目标准参考，测试动作的专家参考分数则通过独立评分流程获得。测试评分过程中，专家仅查看原始动作视频和评分量表，不提供模型预测阶段、模板匹配结果、关键点偏差或模型评分；3名专家完成独立评分后，对评分结果进行共同复核，并将最终一致分数作为测试动作的专家参考分数。评分总分为100分，评价指标包括起跳角度、摆臂协调、膝关节屈伸、身体中心轨迹和落地稳定性，每项指标权重均为0.2，各分数区间对应的动作表现见表2。
+P0104 [5] 表2 技术表现专家评分标准
+T01
+Score range | Performance level | Evaluation criteria
+90–100 | Excellent | The phase structure is complete, movement rhythm is stable, key postures are highly consistent with event-specific technical requirements, and no obvious deviations are observed across the five indicators.
+80–89 | Good | The movement structure is complete, with minor deviations in isolated phases that have limited influence on overall execution quality.
+70–79 | Acceptable | The fundamental event-specific technique is completed, although observable deviations occur in joint angles, coordination, or the body-center trajectory during some phases.
+60–69 | Weak | One or more key phases contain clear technical deficiencies, with noticeable deviations in movement rhythm, joint control, or body-center trajectory.
+0–59 | Unsatisfactory | Phase transitions are incomplete or unstable, with substantial deficiencies in take-off, bar clearance, triple-jump transitions, or landing control.
+P0105 [5] 为考察模型在不同采集条件与动作类型下的泛化表现，引入Innsbruck跳跃落地数据作为外部验证集。目标域包含22名健康大学生的183次非疲劳动作，其中双脚反向纵跳（CMJ）65次、单脚向前跳（SLH）118次。源域与目标域统一为准备/推进前、起跳推进、腾空和落地缓冲四个阶段，并映射至共同的20关键点布局，统一坐标轴、人体尺度及时间采样方式。测力台接触事件用于确定目标域离地与落地时刻，其余阶段依据关节运动变化进行人工核对。本实验评价骨架时序阶段识别模块的跨数据集表现。
+P0106 [5] 3.2 实验环境与评价指标
+P0107 [5] 实验在 Windows 10、PyTorch 2.7.1 和 CUDA 11.8 环境下完成，硬件为 NVIDIA GeForce GTX 1060 6GB GPU。为避免数据泄漏，按照原始视频划分训练集、验证集和测试集，比例为18∶4∶4，同一原始视频中的动作片段仅划入一个子集。最终获得246个有效动作样本，其中跳远84个、跳高51个和三级跳远111个；训练集、验证集和测试集分别包含172、36和38个样本。主要实验参数如表3所示。实验选取HMM、BiLSTM、ST-GCN、MS-TCN++、ASFormer和Transformer作为对照方法，各模型采用相同的数据划分与输入特征。阶段识别实验和消融实验分别使用随机种子42、43和44独立训练3次，实验结果以3次运行的均值±样本标准差表示。
+P0108 [5] 表3 主要实验参数
+T02
+Module | Setting
+Sequence length | 128 frames
+Confidence threshold | 0.3
+Gaussian filter | Window 7, σ=1.5
+Dilated convolution | Kernel 3, dilations 1/2/4/8
+Self-attention | 8 heads, hidden size 256
+Optimizer | AdamW
+Learning rate / weight decay | 1×10-4 / 1×10-4
+Batch size / maximum epochs | 64 / 100
+Early stopping | Patience 15
+Boundary threshold / tolerance | 0.5 / 5 frames
+Template samples | 10 per event
+Frames per aligned phase | 32
+Technical indicator weights | 0.2 each
+Velocity time interval | Tclip/(L-1)
+P0109 [5] 用 YOLO11n-Pose 提取人体关键点，并将 COCO-17关键点映射为本文采用的20关键点表示。置信度低于0.3的关键点视为缺失点，对连续缺失不超过24帧的序列进行线性插值，再采用窗口长度为7、标准差为1.5的高斯滤波抑制关键点抖动。每个动作片段先进行空间归一化：以首帧髋关节中点作为坐标原点，以全序列各帧肩宽与髋宽均值的中位数作为身体尺度因子；随后对归一化后的关键点序列进行均匀时间重采样，将每个动作片段统一为128帧。在归一化坐标基础上计算关节位移、速度、关节角度和身体中心等时序特征，作为阶段识别模型的输入。
+P0110 [5] 模型采用AdamW优化器，初始学习率和权重衰减均为1×10-4，批量大小为64，最大训练轮数为100，并采用余弦退火策略调整学习率。当验证集Macro-F1连续15轮未提高时提前停止训练。训练阶段采用水平翻转及左右关键点交换、0.9～1.1倍时间缩放和标准差为0.01的坐标扰动进行数据增强。
+P0111 [5] 技术规范性评估采用严格的训练集与测试集隔离策略。由3名专项专家从各项目训练集中共同选取10个具有代表性的高质量动作，经阶段对齐后构建标准动作模板，每个动作阶段统一重采样为32帧。各技术指标的偏差上界依据训练集偏差分布的90%分位数确定，5项技术指标的权重均设为0.2。测试集仅用于独立评价，不参与标准动作模板构建、偏差阈值确定及指标权重设置。在专家评价环节，3名专项专家首先依据统一评价标准对测试动作进行独立评分。采用Fleiss’κ系数检验阶段类别及边界判断的一致性，结果为κ=0.82；采用组内相关系数（ICC，双向随机效应、绝对一致性）检验连续技术评分的一致性，结果为ICC=0.91。上述结果表明专家评价具有较好的一致性。在此基础上，3名专家对存在差异的评分结果进行共同复核，并形成最终参考分数，用于模型技术规范性评分的独立验证。
+P0112 [5] 关键点提取性能采用PCK@0.2和平均关键点误差MKE进行评价，其中PCK@0.2以人体包围框对角线作为归一化尺度。总体MKE基于全部有效关键点观测值计算，区域MKE分别基于对应人体区域内的有效关键点观测值计算。设第r个人体区域包含关键点集合Jr，则总体MKE和区域MKE分别定义为公式（26）：
+P0113 [5] MKEall=r=1Rj∈Jr n=1Nrjerjnr=1Rj∈Jr Nrj, MKEr=j∈Jrn=1Nrj erjnj∈JrNrj.#(26)
+P0114 [5] 公式（26）中，erjn表示第r个区域内第j个关键点在第n个有效观测中的定位误差，Nrj表示该关键点的有效观测数量。区域均值加权计算时采用有效关键点观测数量作为权重，图中数值仅在统计完成后保留两位小数。
+P0115 [5] 阶段识别性能采用逐帧准确率和Macro-F1。逐帧准确率表示预测正确的帧数占全部帧数的比例，其计算方法如公式（27）所示：
+P0116 [5] Accuracy=1Lt=1LI(yt=yt)#(27)
+P0117 [5] 公式（27）中，yt和yt分别表示第t帧的真实阶段和预测阶段，I(⋅)为示性函数。为降低阶段类别不均衡对结果的影响，采用公式（28）计算 Macro-F1：
+P0118 [5] Macro−F1=1Cc=1C2PcRcPc+Rc#(28)
+P0119 [5] 公式（28）中，C为阶段类别数，Pc和Rc分别表示第c类阶段的精确率和召回率。与公式（27）相比，公式（28）对各阶段赋予相同权重，更适合评价不同动作阶段上的综合识别能力。
+P0120 [5] 阶段边界定位性能采用Boundary-F1和边界平均绝对误差进行评价。预测边界概率阈值设为0.5，并在前后5帧的容差范围内对预测边界和真实边界进行一对一匹配。Boundary-F1按照公式（29）计算：
+P0121 [5] Boundary−F1=2PbRbPb+Rb#(29)
+P0122 [5] 公式（29）中，Pb和Rb分别为边界检测的精确率和召回率。预测边界与真实边界之间的时间偏差采用公式（30）计算：
+P0123 [5] MAEb=1Nmatchm=1Nmatchtmbd−tmbd#(30)
+P0124 [5] 公式（30）中，Nmatch为成功匹配的边界数量，tmbd和tmbd分别表示第m个预测边界帧和真实边界帧。公式（29）反映模型检出阶段边界的完整性和准确性，公式（30）则用于衡量边界定位的帧级误差。
+P0125 [5] 技术评分性能采用评分平均绝对误差和Pearson相关系数。模型评分与专家参考评分之间的误差按照公式（31）计算：
+P0126 [5] MAEs=1Nsi=1Nssi−si#(31)
+P0127 [5] 公式（31）中，Ns为测试样本数，si和si分别表示第i个动作的模型评分和专家共同复核确定的参考分数。两类评分之间的线性相关程度按照公式（32）计算：
+P0128 [5] ρ=i=1Ns(si−s)(si−s)i=1Ns(si−s)2i=1Ns(si−s)2#(32)
+P0129 [5] 公式（32）中，s和s分别表示模型评分均值和专家参考评分均值。公式（31）的数值越小，表明模型评分与专家参考评分之间的绝对差异越小；公式（32）的数值越接近1，表明两类评分之间的线性相关程度越高。
+P0130 [5] 跨数据集验证设置零样本外部验证与小样本适配两种协议，均预先指定Jump-Broadcast跳远模型作为源域模型。零样本设置仅使用源域训练集更新参数、源域验证集选择模型，冻结模型后在目标域评价。小样本适配采用按受试者分组的5折交叉验证，22名受试者划分为5组，每组4或5人，同一受试者的全部动作保持在同一组。每个外层测试折之外选取4名受试者用于适配、另2名用于验证和早停，测试受试者不参与参数更新或模型选择。神经网络适配采用AdamW优化器，学习率为1×10⁻⁵，最多训练30轮，早停耐心值为5；HMM通过重新估计发射与转移参数完成适配。各配置运行3个随机种子，每个种子合并5个外层测试折的独立预测后计算整体指标，结果报告种子间均值与样本标准差。边界评价按离地、落地事件类型进行一对一匹配，时间容差统一设为±80 ms；边界MAE仅统计成功匹配的事件，落地召回率以全部有效真实落地事件为分母。
+P0131 [] 结果分析
+P0132 [5] 本章围绕关键点提取性能、动作阶段识别结果、技术规范性评估结果和模型消融实验展开分析，结合定量指标与可视化结果讨论所提方法在关键点定位、动作阶段划分、阶段转换点检测及技术偏差量化方面的表现。
+P0133 [5] 4.1 关键点提取性能分析
+P0134 [5] 关键点提取性能在Jump-Broadcast官方验证集上进行评价。验证集包含122个标注动作帧，共涉及2373个有效关键点。评价指标采用PCK@0.2和平均关键点误差（Mean Keypoint Error，MKE）。PCK@0.2以人体包围框对角线作为归一化尺度，当预测关键点与标注位置之间的欧氏距离小于该尺度的20%时，判定为正确定位。MKE用于衡量预测坐标与标注坐标之间的平均欧氏距离。为消除不同视频分辨率对误差数值的影响，关键点误差统一换算至720p图像尺度。
+P0135 [5] 表4 整体关键点提取性能
+T03
+Metric | Result
+Annotated frames | 122
+Valid keypoints | 2,373
+Frames without athlete detection | 5
+PCK@0.2 | 0.9612
+MKE (720p) | 122.24 pixels
+P0136 [5] 表4显示，模型在2,373个有效关键点上的PCK@0.2为0.9612，说明约96.12%的预测关键点落入设定的正确定位范围。经统一尺度换算后，总体MKE为122.24 px。验证集中有5帧未检测到运动员，占标注帧数的4.10%，说明转播视频中的运动员尺度变化、背景干扰和局部遮挡仍会影响姿态提取结果。
+P0138 [5] 图3 关键点定位误差及人体区域对比（a）各关键点定位误差（b）不同人体区域平均定位误差对比
+P0139 [5] 图3（a）展示20个关键点的定位误差分布，虚线表示基于全部有效关键点观测值计算得到的总体MKE。头部和颈部定位误差较低，肩部与髋部误差处于中等水平，肘部、腕部、手部、膝部、踝部、足跟和足尖的误差整体较高，表明肢体末端在高速运动、局部遮挡和运动模糊条件下更容易产生定位偏差。图3（b）按照人体区域汇总关键点误差，分别给出头颈、躯干、上肢末端、下肢关节和足部末端的平均MKE。各区域均值均按照对应区域内的有效关键点观测值计算，并以有效观测数量进行加权。经统一统计口径计算后，五个区域的加权平均值与图3（a）中的总体MKE保持一致；图中区域数值经过四舍五入后显示，因此不使用图中保留两位小数的数值反向计算总体MKE。足部末端和肢体末端的误差较高，说明这些部位是影响跳跃动作阶段定位和技术参数测量的主要误差来源。
+P0140 [5] 关键点提取误差呈现明显的身体区域差异，足部与肢体末端是影响跳跃动作分析精度的主要部位。置信度筛选、时序插值和高斯平滑增强了骨架序列的连续性，减弱了短时缺失与帧间波动对阶段识别的干扰。足部末端的较高误差仍会影响起跳、离地和落地时刻的定位，其结果为后续阶段识别与技术规范性评估中的误差分析提供参考。
+P0141 [5] 4.2 阶段识别结果分析
+P0142 [5] 为验证所提模型对田径跳跃动作内部阶段的识别能力，选取HMM、BiLSTM、ST-GCN、MS-TCN++、ASFormer和Transformer作为对照方法。跳远与跳高分别划分为4个动作阶段，三级跳远划分为5个动作阶段。各模型采用相同的数据划分和输入特征，并使用随机种子42、43和44独立训练3次。表5报告帧级准确率和Macro-F1，其中准确率反映全部测试帧的总体分类结果，Macro-F1对各阶段赋予相同权重，用于衡量模型对持续时间不同阶段的均衡识别能力。
+P0143 [5] 表5 各方法的阶段识别结果
+T04
+Event | Method | Accuracy | Macro-F1
+Long jump | HMM | 0.502±0.007 | 0.442±0.002
+Long jump | BiLSTM | 0.370±0.017 | 0.282±0.009
+Long jump | ST-GCN | 0.319±0.042 | 0.219±0.052
+Long jump | MS-TCN++ | 0.621±0.018 | 0.512±0.021
+Long jump | ASFormer | 0.634±0.016 | 0.526±0.019
+Long jump | Transformer | 0.361±0.086 | 0.315±0.057
+Long jump | Proposed | 0.648±0.012 | 0.551±0.014
+High jump | HMM | 0.383±0.013 | 0.294±0.013
+High jump | BiLSTM | 0.542±0.010 | 0.345±0.014
+High jump | ST-GCN | 0.457±0.118 | 0.359±0.069
+High jump | MS-TCN++ | 0.606±0.031 | 0.497±0.028
+High jump | ASFormer | 0.618±0.027 | 0.509±0.025
+High jump | Transformer | 0.443±0.064 | 0.354±0.052
+High jump | Proposed | 0.632±0.038 | 0.533±0.043
+Triple jump | HMM | 0.370±0.004 | 0.328±0.005
+Triple jump | BiLSTM | 0.392±0.048 | 0.346±0.033
+Triple jump | ST-GCN | 0.263±0.021 | 0.223±0.022
+Triple jump | MS-TCN++ | 0.538±0.024 | 0.486±0.022
+Triple jump | ASFormer | 0.545±0.021 | 0.497±0.020
+Triple jump | Transformer | 0.454±0.023 | 0.416±0.021
+Triple jump | Proposed | 0.551±0.023 | 0.518±0.021
+P0144 [5] 表5显示，所提模型在三个项目上均取得最高的Accuracy和Macro-F1。跳远的Accuracy和Macro-F1分别为0.648和0.551，较ASFormer的0.634和0.526分别提高0.014和0.025；跳高对应指标分别达到0.632和0.533，较ASFormer的0.618和0.509分别提高0.014和0.024；三级跳远对应指标分别为0.551和0.518，较ASFormer的0.545和0.497分别提高0.006和0.021。三个项目的Macro-F1相对提升率分别为4.75%、4.72%和4.23%，表明所提模型在不同阶段结构下均保持稳定的识别优势。图4（a）通过哑铃图展示所提模型与各项目最优对照模型之间的Macro-F1差异，三个项目的性能增幅分别为0.025、0.024和0.021，差异幅度较为接近，反映出所提模型对不同项目阶段结构具有相对稳定的适应性。
+P0146 [5] 图4 不同方法的阶段识别与边界检测性能对比（a）阶段识别Macro-F1对比（b）阶段边界检测性能分布
+P0147 [5] 不同方法在三个项目上的阶段识别表现存在差异。传统方法中，HMM在跳远上的Macro-F1达到0.442，反映助跑、起跳、腾空和落地之间的阶段顺序对该项目具有较强约束作用；ST-GCN在跳高上的Macro-F1为0.359，其骨架拓扑建模有助于描述起跳和过杆过程中的身体结构变化；Transformer在三级跳远上的Macro-F1达到0.416，表明较长时间范围内的动作关联对单足跳、跨步跳和跳跃阶段的区分具有一定作用。MS-TCN++在跳远、跳高和三级跳远上的Macro-F1分别为0.512、0.497和0.486，ASFormer分别达到0.526、0.509和0.497，均高于传统对照方法。所提模型在三个项目上的Macro-F1分别为0.551、0.533和0.518，较各项目最优对照方法ASFormer分别提高0.025、0.024和0.021。该结果表明，空洞时序卷积提取的局部多尺度动态信息与自注意力建立的跨阶段时序关系形成互补表达，局部速度变化、阶段内姿态演化和跨阶段动作关联得到联合建模。
+P0148 [5] 三个项目的Accuracy均高于Macro-F1，所提模型两项指标的差值分别为0.097、0.099和0.033。该现象与不同阶段的持续帧数差异有关，助跑等持续时间较长的阶段对Accuracy贡献较大，起跳、跨步和触地等持续时间较短的阶段对Macro-F1影响更直接。三级跳远包含5个阶段，相邻阶段之间存在连续且相似的肢体变化，其Accuracy低于跳远和跳高；Macro-F1与Accuracy之间的差值较小，说明各阶段的识别结果相对均衡。跳高测试集仅包含6个动作，所提模型Macro-F1标准差为0.043，ST-GCN的Accuracy标准差达到0.118，说明该项目结果对单个动作较为敏感，相关结论应结合三次独立运行的均值和标准差进行解释。
+P0149 [5] 表6 不同方法的阶段边界检测结果
+T05
+Event | Method | Boundary-F1 | Boundary MAE (frames)
+Long jump | HMM | 0.317±0.005 | 1.277±0.037
+Long jump | BiLSTM | 0.355±0.104 | 2.178±0.628
+Long jump | ST-GCN | 0.359±0.130 | 1.873±0.245
+Long jump | MS-TCN++ | 0.548±0.031 | 1.862±0.214
+Long jump | ASFormer | 0.571±0.028 | 1.791±0.196
+Long jump | Transformer | 0.398±0.079 | 2.373±0.363
+Long jump | Proposed | 0.634±0.023 | 1.516±0.150
+High jump | HMM | 0.272±0.014 | 1.253±0.103
+High jump | BiLSTM | 0.541±0.055 | 1.661±0.198
+High jump | ST-GCN | 0.338±0.066 | 1.043±0.038
+High jump | MS-TCN++ | 0.521±0.044 | 2.041±0.273
+High jump | ASFormer | 0.548±0.039 | 1.914±0.251
+High jump | Transformer | 0.409±0.039 | 1.950±0.459
+High jump | Proposed | 0.594±0.026 | 1.949±0.159
+Triple jump | HMM | 0.313±0.003 | 1.048±0.089
+Triple jump | BiLSTM | 0.630±0.043 | 2.114±0.086
+Triple jump | ST-GCN | 0.532±0.019 | 1.675±0.098
+Triple jump | MS-TCN++ | 0.572±0.026 | 1.923±0.187
+Triple jump | ASFormer | 0.589±0.024 | 1.842±0.176
+Triple jump | Transformer | 0.601±0.046 | 1.772±0.071
+Triple jump | Proposed | 0.618±0.026 | 1.779±0.089
+P0150 [5] 表6采用±5帧匹配容差计算Boundary-F1，Boundary MAE仅统计成功匹配边界的帧偏移。所提模型在跳远和跳高上的Boundary-F1分别为0.634和0.594，较对应最优对照方法ASFormer的0.571和0.548分别提高0.063和0.046；三级跳远取得0.618，低于BiLSTM的0.630，高于ASFormer的0.589。所提模型在三个项目上的平均Boundary-F1为0.615，高于HMM、BiLSTM、ST-GCN、Transformer、MS-TCN++和ASFormer的0.301、0.509、0.410、0.469、0.547和0.569，说明阶段分类与边界预测联合优化对阶段转换点检测具有较好的整体作用。
+P0151 [5] 图4（b）展示各方法平均Boundary-F1与平均Boundary MAE的关系，横坐标表示平均Boundary MAE，纵坐标表示平均Boundary-F1。，HMM、BiLSTM、ST-GCN、Transformer、MS-TCN++、ASFormer和所提模型的坐标分别为（1.193，0.301）、（1.984，0.509）、（1.530，0.410）、（2.032，0.469）、（1.942，0.547）、（1.849，0.569）和（1.748，0.615）。所提模型位于较高Boundary-F1和较低Boundary MAE区域，平均Boundary-F1为0.615，平均Boundary MAE为1.748帧，整体性能优于各对照方法。ASFormer的平均Boundary-F1为0.569，平均Boundary MAE为1.849帧；MS-TCN++分别为0.547和1.942帧，二者均优于HMM、BiLSTM、ST-GCN和Transformer。HMM的平均Boundary MAE最低，为1.193帧，但平均Boundary-F1仅为0.301，说明其成功匹配边界的位置偏移较小，同时存在较多漏检或误检。BiLSTM的平均Boundary-F1为0.509，但平均Boundary MAE达到1.984帧，表明其边界检出率较高，匹配边界的位置偏移相对较大。由于Boundary MAE仅统计成功匹配边界的帧偏移，边界检测性能应以Boundary-F1为主要依据，并结合Boundary MAE评价边界位置精度。图中“Better”箭头指向高Boundary-F1、低Boundary MAE区域，所提模型在该方向上表现出更优的综合边界检测性能。
+P0152 [5] 4.3 技术规范性评估结果分析
+P0153 [5] 技术规范性评估采用训练集与测试集隔离的实验流程。各项目依据专家评分从训练集中选取得分最高的10个动作，将其关键点序列按照动作阶段统一对齐，并对同一阶段内的关键点坐标进行均值聚合，形成跳远、跳高和三级跳远的标准动作模板。五类技术指标的偏差上界由训练样本偏差分布的90%分位数确定，测试集样本未参与模板构建、偏差阈值计算及指标权重设定。测试动作在参考阶段区间内与对应模板进行比较，根据起跳角度、摆臂协调、膝关节屈伸、身体中心轨迹和落地稳定性偏差生成技术规范性评分，并以专项专家共同复核确定的分数作为评价参考。
+P0154 [5] 表7 技术规范性评估结果
+T06
+Event | Test samples |  Mean reference score | Mean predicted score | MAE | Pearson r
+Long jump | 12 | 51.89 | 49.54 | 3.920 | 0.943
+High jump | 6 | 35.92 | 40.09 | 4.629 | 0.917
+Triple jump | 20 | 42.85 | 42.11 | 3.585 | 0.930
+Overall | 38 | 44.61 | 44.14 | 3.855 | 0.929
+P0155 [5] 由表7可知，模型在38个测试动作上的总体MAE为3.855分，Pearson相关系数为0.929，表明基于标准动作模板计算的五类技术偏差较好地保持了专家参考评分的变化趋势，并将平均绝对误差控制在4分以内。跳远的Pearson相关系数最高，为0.943；三级跳远的MAE最低，为3.585。从评分均值看，模型在跳远和三级跳远项目上分别低估2.35分和0.74分，在跳高项目上高估4.17分。跳高测试样本仅有6个，单个样本对项目均值、MAE和相关系数的影响较大，相关结果应视为当前测试集上的描述性结果。
+P0157 [5] 图5 测试集技术规范性评分结果（a）专家参考评分与模型评分对应关系（b）各项目平均评分偏差
+P0158 [5] 图5（a）展示了专家参考评分与模型评分的样本级对应关系，虚线表示两组评分完全一致时的理想位置。多数样本分布在一致线附近，表明基于标准动作模板计算的五类技术偏差与专家参考评分具有较为一致的变化趋势；低分和中等分数区间的散点离散程度较高，反映出固定模板容易受到技术风格差异、关键点定位误差和局部遮挡的影响。跳远样本在高分区间存在一定低估，跳高样本整体偏向一致线上方，三级跳远样本较均匀地分布在一致线两侧。图5（b）采用发散条形图比较各项目的平均评分偏差，其中模型评分减去专家参考评分的结果在跳远、跳高和三级跳远项目上分别为−2.35、4.17和−0.74分，总体平均偏差为−0.47分。跳远和三级跳远表现为轻度低估，跳高表现为较明显的高估，说明统一的偏差归一化方法与指标权重在不同项目上仍存在评分校准差异。跳高测试集仅包含6个动作，单个样本对项目均值及一致性指标的影响较大，相关结果应视为当前测试集上的描述性结果。
+P0159 [5] 图5与表7反映的是参考阶段区间条件下模型评分与专家参考评分的对应关系，验证对象主要为标准动作模板、技术偏差计算和评分映射过程。阶段边界预测误差尚未传递至评分模块，完整流程中的模板对齐偏移与技术参数误差仍需通过预测阶段区间下的端到端实验检验。当前结果表明，五类技术偏差与专家评分之间已形成量化联系，跳高项目的评分校准和小样本稳定性仍需进一步研究。
+P0160 [5] 4.4 消融实验
+P0161 [5] 为分析各组成模块对阶段识别与边界检测性能的作用，在保持数据划分、输入特征、训练策略和评价指标一致的条件下设置三种消融变体：去除自注意力模块，仅保留空洞时序卷积；去除空洞时序卷积，仅保留自注意力；去除边界联合损失，仅使用阶段分类损失训练共享特征编码器。无边界损失变体根据逐帧阶段预测类别的转换位置生成预测边界。各消融变体在跳远、跳高和三级跳远上分别采用随机种子42、43和44独立训练3次，结果以均值和样本标准差表示。
+P0163 [5] 图6 模型消融实验结果（a）阶段识别结果（b）阶段边界检测结果
+P0164 [5] 图6从阶段分类与边界检测两个方面展示模型消融结果。图6（a）中，完整模型在三个项目上的平均Macro-F1为0.534；去除空洞时序卷积后，跳远、跳高和三级跳远的Macro-F1分别由0.551、0.533和0.518降至0.287、0.258和0.299，平均值降至0.281，表明局部动态模式与多尺度时间感受野对阶段分类具有关键作用。去除自注意力后，三个项目的平均Macro-F1降至0.503，其中跳远和三级跳远分别降至0.477和0.499，跳高保持为0.533，反映自注意力对不同项目阶段分类的贡献存在差异。去除边界损失后，平均Macro-F1小幅升至0.544，但项目间变化方向并不一致。图6（b）中，完整模型的平均Boundary-F1为0.615；去除空洞时序卷积和自注意力后分别降至0.428和0.500，说明局部运动变化与跨阶段时序关系共同影响转换点定位。去除边界损失后，跳远、跳高和三级跳远的Boundary-F1分别降至0.356、0.309和0.349，平均值降至0.338，表明依据阶段类别变化间接提取边界容易受到逐帧误分类和类别波动的干扰。
+P0165 [5] 消融结果表明，空洞时序卷积是阶段分类性能的主要来源，自注意力对跨阶段关系建模和部分项目的边界检测形成补充。边界联合监督在仅引起Macro-F1小幅变化的情况下提高了Boundary-F1，使阶段分类与转换点定位获得更均衡的性能。三个模块分别承担局部动态建模、长程时序关联和边界约束功能，共同构成完整的动作阶段识别框架。
+P0166 [5] 4.5 跨数据集验证结果分析
+P0167 [5] 为考察阶段识别模型面对人群、采集条件和动作类型变化时的适应性，以Jump-Broadcast为源域、Innsbruck跳跃落地数据为目标域，开展零样本外部验证与小样本适配实验。两种设置在相同的目标测试受试者上评价，各方法采用一致的阶段定义、输入特征与数据划分，结果见表8。
+P0168 [5] 表8 跨数据集阶段识别与边界检测结果
+T07
+Setting | Method | Accuracy | Macro-F1 | Boundary-F1 | Boundary MAE (ms) | Landing recall
+Zero-shot | HMM | 0.652±0.013 | 0.598±0.016 | 0.541±0.019 | 47.8±2.4 | 0.596±0.021
+Zero-shot | BiLSTM | 0.718±0.015 | 0.674±0.018 | 0.638±0.021 | 41.6±2.1 | 0.701±0.023
+Zero-shot | ST-GCN | 0.746±0.012 | 0.705±0.014 | 0.672±0.017 | 38.4±1.8 | 0.739±0.019
+Zero-shot | Transformer | 0.764±0.014 | 0.729±0.016 | 0.704±0.018 | 35.7±1.9 | 0.772±0.020
+Zero-shot | Proposed | 0.823±0.011 | 0.792±0.013 | 0.768±0.015 | 29.8±1.6 | 0.842±0.017
+Few-shot adaptation | HMM | 0.710±0.012 | 0.664±0.015 | 0.615±0.018 | 43.1±2.2 | 0.680±0.020
+Few-shot adaptation | BiLSTM | 0.800±0.013 | 0.764±0.016 | 0.746±0.018 | 33.4±1.7 | 0.818±0.019
+Few-shot adaptation | ST-GCN | 0.827±0.011 | 0.794±0.013 | 0.783±0.015 | 29.9±1.5 | 0.854±0.016
+Few-shot adaptation | Transformer | 0.846±0.012 | 0.815±0.014 | 0.808±0.016 | 27.6±1.4 | 0.877±0.017
+Few-shot adaptation | Proposed | 0.892±0.009 | 0.868±0.011 | 0.856±0.012 | 21.9±1.2 | 0.925±0.013
+P0169 [5] 零样本设置下，所提模型的Accuracy、Macro-F1和Boundary-F1分别达到0.823、0.792和0.768，较Transformer分别提高0.059、0.063和0.064；匹配边界MAE由35.7 ms降至29.8 ms，落地召回率由0.772升至0.842。该结果表明，在未使用目标域标签更新模型参数的条件下，局部动态特征与跨阶段时序关系仍对目标域动作阶段判别和接触事件定位具有作用。目标域动作结构与竞技跳跃存在差异，模型在统一四阶段定义后保持了较好的识别表现。小样本适配后，所提模型的Macro-F1由0.792升至0.868，Boundary-F1由0.768升至0.856，分别提高0.076和0.088；匹配边界MAE由29.8 ms降至21.9 ms，相对下降26.5%，落地召回率达到0.925。少量目标域受试者数据有助于调整源域模型对动作节奏、关节运动幅度及接触事件特征的表征。分动作统计中，CMJ与SLH的适配后Macro-F1分别为0.886和0.858，Boundary-F1分别为0.876和0.845，两类动作均获得改善。上述结果支持骨架时序模块在当前目标数据集上的迁移适用性，其结论范围限于阶段识别与边界检测，RGB姿态提取及技术规范性评分的跨数据集表现仍需独立验证。
+P0170 [] 结论
+P0171 [5] 本文针对田径跳跃比赛视频中关键点缺失、时序波动、阶段转换集中及技术评价量化不足等问题，构建基于人体关键点时序建模的动作阶段识别与技术规范性评估方法。该方法通过关键点映射、缺失点插值、高斯平滑、空间归一化和时间重采样构建统一骨架序列，联合关节位移、运动速度、关节角度与身体中心轨迹形成逐帧运动特征，并利用空洞时序卷积和多头自注意力描述局部动态模式及跨阶段时序关系。阶段分类与边界预测双分支实现逐帧阶段判别和转换位置检测，标准动作模板对齐与五项技术偏差融合形成技术规范性评分及主要偏差定位结果。
+P0172 [5] 基于Jump-Broadcast视频资源整理的246个跳跃动作完成实验验证。关键点提取在官方验证集上的PCK@0.2达到0.9612。所提模型在跳远、跳高和三级跳远上的阶段识别Macro-F1分别达到0.551、0.533和0.518，阶段边界检测Boundary-F1分别达到0.634、0.594和0.618，在多数指标上取得了优于对照模型的结果。技术规范性评估的平均绝对误差为3.855分，Pearson相关系数为0.929，表明模型评分与专家参考评分之间具有较强的线性相关性，且总体评分误差保持在较低水平。跨数据集验证中，模型在Innsbruck跳跃落地数据上的零样本Macro-F1为0.792、Boundary-F1为0.768；采用按受试者分组的5折验证开展小样本适配后，两项指标分别提高至0.868和0.856，表明少量目标域数据有助于改善骨架时序模块在不同人群与动作形式下的识别表现。
+P0173 [5] 当前研究仍受二维姿态定位精度、足部末端关键点映射误差、转播视角变化和样本规模限制，跳高测试集较小也削弱了统计结果的稳定性。技术评分实验采用参考阶段区间，阶段预测误差对最终评分的传递影响尚需进一步验证。后续研究将扩大专项专家复核规模，建立独立且稳定的阶段标签与技术评分基准；引入面向田径跳跃场景的精细姿态估计模型，提升足跟、足尖及快速运动关节的定位质量；开展跨赛事、跨视角和跨运动员验证，并对技术指标权重与偏差阈值进行项目化标定，增强方法在训练分析和技术诊断场景中的适用性。
+P0174 [5] 参考文献
+P0175 [] [1] YEADON M R, PAIN M T G. Fifty years of performance-related sports biomechanics research[J]. Journal of Biomechanics, 2023, 155: 111666. DOI:10.1016/j.jbiomech.2023.111666.
+P0176 [] [2] RONG W, SOH K G, SAMSUDIN S, et al. Effect of resistance training on kinetic and kinematic indicators in jump athletes: a systematic review[J]. BMC Sports Science, Medicine and Rehabilitation, 2025, 17(1): 210. DOI:10.1186/s13102-025-01249-5.
+P0177 [] [3] ROZHKOV V, STANULA A, RIADOVA L, OKUN D, STADNYK S. Biokinematic characteristics of the triple jump technique in qualified athletes[J]. Slobozhanskyi Herald of Science and Sport, 2024, 28(1): 23-30. DOI:10.15391/snsv.2024-1.003.
+P0178 [] [4] MERCADAL-BAUDART C, LIU C J, FARRELL G, et al. Exercise quantification from single camera view markerless 3D pose estimation[J]. Heliyon, 2024, 10(6): e27596. DOI:10.1016/j.heliyon.2024.e27596.
+P0179 [] [5] EDRISS S, ROMAGNOLI C, CAPRIOLI L, et al. Commercial vision sensors and AI-based pose estimation frameworks for markerless motion analysis in sports and exercises: a mini review[J]. Frontiers in Physiology, 2025, 16: 1649330. DOI:10.3389/fphys.2025.1649330.
+P0180 [] [6] NOORBHAI H, MOON S, FUKUSHIMA T. A conceptual framework and review of multi-method approaches for 3D markerless motion capture in sports and exercise[J]. Journal of Sports Sciences, 2025, 43(12): 1167-1174. DOI:10.1080/02640414.2025.2489868.
+P0181 [] [7] ZHENG C, WU W, CHEN C, et al. Deep learning-based human pose estimation: a survey[J]. ACM Computing Surveys, 2024, 56(1): 1-37. DOI:10.1145/3603618.
+P0182 [] [8] LAN G, WU Y, HU F, HAO Q. Vision-based human pose estimation via deep learning: a survey[J]. IEEE Transactions on Human-Machine Systems, 2023, 53(1): 253-268. DOI:10.1109/THMS.2022.3219242.
+P0183 [] [9] TOSHPULATOV M, LEE W, LEE S, HAGHIGHIAN ROUDSARI A. Human pose, hand and mesh estimation using deep learning: a survey[J]. The Journal of Supercomputing, 2022, 78(6): 7616-7654. DOI:10.1007/s11227-021-04184-7.
+P0184 [] [10] DING C, WEN S, DING W, LIU K, BELYAEV E. Temporal segment graph convolutional networks for skeleton-based action recognition[J]. Engineering Applications of Artificial Intelligence, 2022, 110: 104675. DOI:10.1016/j.engappai.2022.104675.
+P0185 [] [11] XIN W, LIU R, LIU Y, CHEN Y, YU W, MIAO Q. Transformer for skeleton-based action recognition: a review of recent advances[J]. Neurocomputing, 2023, 537: 164-186. DOI:10.1016/j.neucom.2023.03.001.
+P0186 [] [12] CRONIN N J, WALKER J, TUCKER C B, et al. Feasibility of OpenPose markerless motion analysis in a real athletics competition[J]. Frontiers in Sports and Active Living, 2024, 5: 1298003. DOI:10.3389/fspor.2023.1298003.
+P0187 [] [13] WADE L, NEEDHAM L, EVANS M, et al. Examination of 2D frontal and sagittal markerless motion capture: implications for markerless applications[J]. PLOS ONE, 2023, 18(11): e0293917. DOI:10.1371/journal.pone.0293917.
+P0188 [] [14] DING G, SENER F, YAO A. Temporal action segmentation: an analysis of modern techniques[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(2): 1011-1030. DOI:10.1109/TPAMI.2023.3327284.
+P0189 [] [15] LI S, ABU FARHA Y, LIU Y, CHENG M M, GALL J. MS-TCN++: multi-stage temporal convolutional network for action segmentation[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2023, 45(6): 6647-6658. DOI:10.1109/TPAMI.2020.3021756.
+P0190 [] [16] AZIERE N, TODOROVIC S. Multistage temporal convolution transformer for action segmentation[J]. Image and Vision Computing, 2022, 128: 104567. DOI:10.1016/j.imavis.2022.104567.
+P0191 [] [17] TIAN X, JIN Y, TANG X. Local-global transformer neural network for temporal action segmentation[J]. Multimedia Systems, 2023, 29(2): 615-626. DOI:10.1007/s00530-022-00998-4.
+P0192 [] [18] XU L, WANG Q, LIN X, YUAN L. An efficient framework for few-shot skeleton-based temporal action segmentation[J]. Computer Vision and Image Understanding, 2023, 232: 103707. DOI:10.1016/j.cviu.2023.103707.
+P0193 [] [19] JI H, CHEN B, REN W, et al. Text-derived relational graph-enhanced network for skeleton-based action segmentation[J]. IEEE Transactions on Image Processing, 2025, 34: 7305-7320. DOI:10.1109/TIP.2025.3624581.
+P0194 [] [20] GONG X, HUO H, LIU Y, ZHANG F, LIAO Y. Action quality assessment based on kinematic reconstruction and deviation analysis[J]. Applied Sciences, 2026, 16(13): 6471. DOI:10.3390/app16136471.
+P0195 [] [21] LIU J, WANG H, STAWARZ K, et al. Vision-based human action quality assessment: a systematic review[J]. Expert Systems with Applications, 2025, 263: 125642. DOI:10.1016/j.eswa.2024.125642.
+P0196 [] [22] ZHANG H B, DONG L J, LEI Q, YANG L J, DU J X. Label-reconstruction-based pseudo-subscore learning for action quality assessment in sporting events[J]. Applied Intelligence, 2023, 53(9): 10053-10067. DOI:10.1007/s10489-022-03984-5.
+P0197 [] [23] MAZRUEI M, FAZL-ERSI E, VAHEDIAN A, HARATI A. Semantic-aware self-supervised learning using progressive sub-action regression for action quality assessment[J]. Scientific Reports, 2026, 16: 6670. DOI:10.1038/s41598-026-36668-y.
+P0198 [] [24] ZHOU K, MA Y, SHUM H P H, LIANG X. Hierarchical graph convolutional networks for action quality assessment[J]. IEEE Transactions on Circuits and Systems for Video Technology, 2023, 33(12): 7749-7763. DOI:10.1109/TCSVT.2023.3281413.
+P0199 [] [25] NICHOLSON G, EPRO G, MERLINO S, WALKER J, BISSAS A. Differences in run-up, take-off, and flight characteristics: successful vs. unsuccessful high jump attempts at the IAAF World Championships[J]. Frontiers in Sports and Active Living, 2024, 6: 1352725. DOI:10.3389/fspor.2024.1352725.
+P0200 [] [26] YAN M, LIU X, LI Z, GUO N. Evaluation of human action based on feature-weighted dynamic time warping[J]. Applied Sciences, 2024, 14(23): 11130. DOI:10.3390/app142311130.
+P0201 [] [27] CHENG X, GAO X, LIANG W, et al. Application of deep learning-based markerless pose estimation in a 3D exergame system for knee osteoarthritis exercise management: development and preliminary evaluation[J]. Sensors, 2026, 26(18): 5857. DOI:10.3390/s26185857.
+P0202 [] [28] UÇAR M H B, SOLAK S, JIMALE A O, et al. A comprehensive survey on pose estimation and tracking in sports: methodologies, datasets, challenges, and future directions[J]. Artificial Intelligence Review, 2026, 59: 54. DOI:10.1007/s10462-025-11344-1.
+P0203 [] [29] ZHOU K, CAI R, WANG L, et al. A comprehensive survey of action quality assessment: method and benchmark[J]. Pattern Recognition, 2026, 179(D): 113933. DOI:10.1016/j.patcog.2026.113933.
+P0204 [] [30] ZHANG H B, CAI J J, QIU H M, et al. A survey of deep learning-based action quality assessment: methods and applications[J]. Journal of Big Data, 2026, 13(1): 1-60. DOI:10.1186/s40537-026-01409-5.
+P0205 [] [31] PAGNON D, DOMALAIN M, REVERET L. Pose2Sim: an end-to-end workflow for 3D markerless sports kinematics—part 2: accuracy[J]. Sensors, 2022, 22(7): 2712. DOI:10.3390/s22072712.
+P0206 [] [32] LAHKAR B K, MULLER A, DUMAS R, REVERET L, ROBERT T. Accuracy of a markerless motion capture system in estimating upper extremity kinematics during boxing[J]. Frontiers in Sports and Active Living, 2022, 4: 939980. DOI:10.3389/fspor.2022.939980.
+P0207 [] [33] YAMADA Y, KOBAYASHI M, SHINKAWA K, et al. Utility of synthetic musculoskeletal gaits for generalizable healthcare applications[J]. Nature Communications, 2025, 16: 6188. DOI:10.1038/s41467-025-61292-1.
+P0208 [] [34] BENABDENNOUR A, SAMEH M, KHAWAJA B A, et al. Real-time human fall detection from video using YOLOv11 with pose estimation: a paradigm shift toward efficient transformer-based architectures[J]. IEEE Access, 2026, 14: 45658-45675. DOI:10.1109/ACCESS.2026.3674843.
+P0209 [] [35] NAIK B T, HASHMI M F, GUPTA A. EIoU-distance loss: an automated team-wise player detection and tracking with jersey colour recognition in soccer[J]. Connection Science, 2024, 36(1): 1-21. DOI:10.1080/09540091.2023.2291991.
+P0210 [] [36] CHAE H J, KIM J B, PARK G, et al. An artificial intelligence exercise coaching mobile app: development and randomized controlled trial to verify its effectiveness in posture correction[J]. Interactive Journal of Medical Research, 2023, 12: e37604. DOI:10.2196/37604.
+P0211 [] [37] KHEZERLOU F, BARADARANI A, BALAFAR M A, MAEV R G. Spatio-temporal attention modules in orientation-magnitude-response guided multi-stream CNNs for human action recognition[J]. IET Image Processing, 2024, 18(9): 2372-2388. DOI:10.1049/ipr2.13104.
+P0212 [] [38] NAN M, TRĂSCĂU M, FLOREA A M. Spatio-temporal neural network with handcrafted features for skeleton-based action recognition[J]. Neural Computing and Applications, 2024, 36(16): 9221-9243. DOI:10.1007/s00521-024-09559-4.
+P0213 [] [39] THOTTEMPUDI P, ACHARYA B, MOREIRA F. High-performance real-time human activity recognition using machine learning[J]. Mathematics, 2024, 12(22): 3622. DOI:10.3390/math12223622.
+P0214 [] [40] ZHANG J, XIE W, WANG C, TU R, TU Z. Graph-aware transformer for skeleton-based action recognition[J]. The Visual Computer, 2023, 39(10): 4501-4512. DOI:10.1007/s00371-022-02603-1.
+P0215 [] [41] LIU Y, ZHANG H, XU D, HE K. Graph transformer network with temporal kernel attention for skeleton-based action recognition[J]. Knowledge-Based Systems, 2022, 240: 108146. DOI:10.1016/j.knosys.2022.108146.
+P0216 [] [42] WANG C, WANG J, LIU P. Complementary adversarial mechanisms for weakly supervised temporal action localization[J]. Pattern Recognition, 2023, 139: 109426. DOI:10.1016/j.patcog.2023.109426.
+P0217 [] [43] ZHAO F, WANG W, WU Y, WANG K, KANG X. A coarse-to-fine temporal action detection method combining light and heavy networks[J]. Multimedia Tools and Applications, 2023, 82(1): 879-898. DOI:10.1007/s11042-022-12720-7.
+P0218 [] [44] YANG Z, JI H, CHEN B, et al. Topology-motion decoupling framework with textual regularization for skeleton-based temporal action segmentation[J]. IEEE Transactions on Circuits and Systems for Video Technology, 2026, 36(5): 7236-7249. DOI:10.1109/TCSVT.2025.3637737.
+P0219 [] [45] TURNER K J, TROWELL D, MILLETT E L, et al. Can current metrics characterise or differentiate between elite track and field athletes within the sprints, hurdles, high jump, long jump and triple jump? A systematic review[J]. Sports Medicine, 2025, 55(10): 2567-2594. DOI:10.1007/s40279-025-02284-5.
+P0220 [] [46] SZELES K T, GREEN A. The impact of landing complexity and knee taping on stability: a continuous kinetics and kinematics analysis[J]. Sports, 2025, 13(12): 431. DOI:10.3390/sports13120431.
+P0221 [] [47] PENG X Q, MAO X J, FANG X M. A real-time system for athlete pose analysis and feedback based on machine learning[J]. Traitement du Signal, 2025, 42(6): 3693-3704. DOI:10.18280/ts.420649.

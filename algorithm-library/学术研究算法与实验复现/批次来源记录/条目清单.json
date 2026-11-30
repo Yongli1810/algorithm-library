@@ -1,0 +1,110 @@
+[
+  {
+    "name": "农村居民金融韧性等级识别",
+    "category": "机器学习",
+    "subcategory": "有序分类",
+    "path": "机器学习/有序分类/农村居民金融韧性等级识别",
+    "source_root": "001_农村居民金融韧性等级识别_V2",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "空洞TCN与自注意力联合建模",
+    "category": "计算机视觉",
+    "subcategory": "动作识别与评估",
+    "path": "计算机视觉/动作识别与评估/空洞TCN与自注意力联合建模",
+    "source_root": "002_空洞TCN与自注意力联合建模",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "关系建模与遮挡感知特征融合",
+    "category": "计算机视觉",
+    "subcategory": "目标检测与关系建模",
+    "path": "计算机视觉/目标检测与关系建模/关系建模与遮挡感知特征融合",
+    "source_root": "003_关系建模与遮挡感知特征融合",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "属性解耦与部位感知条件扩散",
+    "category": "计算机视觉",
+    "subcategory": "条件图像生成",
+    "path": "计算机视觉/条件图像生成/属性解耦与部位感知条件扩散",
+    "source_root": "004_属性解耦与部位感知条件扩散",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "角色话轮Transformer有序多任务模型",
+    "category": "多模态学习",
+    "subcategory": "对话评估",
+    "path": "多模态学习/对话评估/角色话轮Transformer有序多任务模型",
+    "source_root": "005_角色话轮Transformer有序多任务模型",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "相对时间偏置局部双向交叉注意力",
+    "category": "多模态学习",
+    "subcategory": "视听事件定位",
+    "path": "多模态学习/视听事件定位/相对时间偏置局部双向交叉注意力",
+    "source_root": "006_相对时间偏置局部双向交叉注意力",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "音素条件局部注意力与可靠性门控",
+    "category": "多模态学习",
+    "subcategory": "发音评测",
+    "path": "多模态学习/发音评测/音素条件局部注意力与可靠性门控",
+    "source_root": "007_音素条件局部注意力与可靠性门控",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "自适应概率融合与风险分层检验",
+    "category": "机器学习",
+    "subcategory": "工业质量预测",
+    "path": "机器学习/工业质量预测/自适应概率融合与风险分层检验",
+    "source_root": "008_自适应概率融合与风险分层检验",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "音符节拍门控Transformer与Viterbi解码",
+    "category": "音乐信息处理",
+    "subcategory": "和弦识别",
+    "path": "音乐信息处理/和弦识别/音符节拍门控Transformer与Viterbi解码",
+    "source_root": "009_音符节拍门控Transformer与Viterbi解码",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "受约束DTW与XGBoost回归",
+    "category": "计算机视觉",
+    "subcategory": "动作识别与评估",
+    "path": "计算机视觉/动作识别与评估/受约束DTW与XGBoost回归",
+    "source_root": "010_受约束DTW与XGBoost回归",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "音节约束单调匹配与观测加权汇聚",
+    "category": "多模态学习",
+    "subcategory": "歌唱评估",
+    "path": "多模态学习/歌唱评估/音节约束单调匹配与观测加权汇聚",
+    "source_root": "011_音节约束单调匹配与观测加权汇聚",
+    "code": true,
+    "subtitle": true
+  },
+  {
+    "name": "街景语义分割与空间量化",
+    "category": "计算机视觉",
+    "subcategory": "语义分割与空间量化",
+    "path": "计算机视觉/语义分割与空间量化/街景语义分割与空间量化",
+    "source_root": "街景语义分割与空间量化_算法文档与演示视频",
+    "code": false,
+    "subtitle": false
+  }
+]

@@ -1,0 +1,1526 @@
+{
+  "name": "角色话轮Transformer有序多任务模型",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "任务对话",
+        "角色上下文",
+        "六维评分"
+      ],
+      "steps": [
+        "评分需要理解学习者如何回应",
+        "把相邻回应放在同一任务中理解",
+        "整体表现拥有独立监督目标"
+      ],
+      "code": [
+        [
+          "输入 = 角色、音频、正文、话轮时间"
+        ],
+        [
+          "话轮表示 → 角色上下文 → 学习者聚合"
+        ],
+        [
+          "共享表示 → 六个独立有序评分头"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解角色话轮Transformer有序多任务模型。",
+        "给定一段任务对话，保留考官与学习者的音频和转写。",
+        "声学、文本和时序证据融合后，通过角色话轮上下文理解相邻回应，只聚合学习者证据。",
+        "最后六个有序评分头分别输出分析分与整体分，整体表现不是其他维度的平均。",
+        "下面按话轮数据流展开。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从一段角色扮演对话开始",
+          "path": "assets/course_images/input.png",
+          "takeaway": "评分需要理解学习者如何回应",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "三类证据进入同一上下文",
+          "nodes": [
+            "声文时序融合",
+            "角色话轮编码",
+            "任务专属聚合"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "把相邻回应放在同一任务中理解",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "五维分析与整体表现分别输出",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "分析维度",
+              "value": "可懂度、流利度、准确性"
+            },
+            {
+              "label": "交际维度",
+              "value": "语用、互动管理"
+            },
+            {
+              "label": "整体表现",
+              "value": "独立评分头"
+            },
+            {
+              "label": "评分范围",
+              "value": "各项1—5分"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "整体表现拥有独立监督目标",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：角色 正文与话轮时间",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "角色标记",
+        "正文对应",
+        "时间记录"
+      ],
+      "steps": [
+        "考官话轮参与上下文 学习者进入评分",
+        "音频 正文与角色必须对应同一话轮",
+        "时延保留符号，停顿不预设越短越好"
+      ],
+      "code": [
+        [
+          "话轮记录 = 角色 + 正文 + 起止时间"
+        ],
+        [
+          "正文表示 = 正文有效位置的掩码池化"
+        ],
+        [
+          "时序 = [时长, 语速, 停顿比, 停顿频率, 时延, 重叠比]"
+        ]
+      ],
+      "narration": [
+        "先为每个话轮标记角色。",
+        "考官提问和追问提供上下文，学习者的话轮提供评分证据。",
+        "音频和转写按话轮配对。",
+        "文本池化只使用正文位置，音频则保留有意义的停顿。",
+        "起止时间提供时长，停顿和相邻话轮提供回应时延与重叠。",
+        "全部时序量先明确单位和方向。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "相邻回应决定话轮的语境",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "考官话轮参与上下文 学习者进入评分",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "音频与正文使用同一个话轮索引",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "音频",
+              "value": "保留话轮内有效静默"
+            },
+            {
+              "label": "转写",
+              "value": "对应同一段录音"
+            },
+            {
+              "label": "正文掩码",
+              "value": "排除提示与补齐位置"
+            },
+            {
+              "label": "任务索引",
+              "value": "同一任务内统一组织"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "音频 正文与角色必须对应同一话轮",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "从话轮边界计算时序证据",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "持续时间 / 语速",
+              "value": "5秒 / 120词每分钟"
+            },
+            {
+              "label": "停顿比例 / 频率",
+              "value": "0.20 / 24次每分钟"
+            },
+            {
+              "label": "回应时延",
+              "value": "+0.5秒"
+            },
+            {
+              "label": "重叠比例",
+              "value": "0.00"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "时延保留符号，停顿不预设越短越好",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：语音 文本与时序",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "语音表征",
+        "文本表征",
+        "时序融合"
+      ],
+      "steps": [
+        "表达内容和交际节奏共同进入表示",
+        "提示词与补齐位置不混入正文池化",
+        "不同单位的测量先统一尺度"
+      ],
+      "code": [
+        [
+          "话轮输入 = 声学 ‖ 文本 ‖ 时序"
+        ],
+        [
+          "z = 融合(语音, 正文, 时序) + 角色 + 位置"
+        ],
+        [
+          "融合输入 = 投影声学 ‖ 投影正文 ‖ 标准化时序"
+        ]
+      ],
+      "narration": [
+        "语音描述声音表现，文本描述表达内容，时序描述停顿和回应组织。",
+        "三路证据各有作用。",
+        "冻结语音和文本主干，训练投影与融合层。",
+        "语音保留静默，文本只池化正文。",
+        "时长、语速与停顿比例单位不同，使用训练统计量标准化，再与声文表示共同融合。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "三路证据描述同一话轮",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "表达内容和交际节奏共同进入表示",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "冻结主干后映射到共同维度",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "语音分支",
+              "value": "wav2vec 2.0；保留静默帧"
+            },
+            {
+              "label": "文本分支",
+              "value": "RoBERTa；仅正文池化"
+            },
+            {
+              "label": "时序分支",
+              "value": "6项量由训练集统计标准化"
+            },
+            {
+              "label": "共同输入",
+              "value": "三路投影后加角色与位置编码"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "提示词与补齐位置不混入正文池化",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "标准化时序后融合三路表示",
+          "nodes": [
+            "时序标准化",
+            "三路投影",
+            "模态注意融合"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "不同单位的测量先统一尺度",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "上下文：编码角色与相邻回应",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "角色位置",
+        "话轮交互",
+        "学习者聚合"
+      ],
+      "steps": [
+        "先标明谁在说 以及说话顺序",
+        "学习者的回答可以关联考官的提问",
+        "上下文包含双方 聚合只选择学习者"
+      ],
+      "code": [
+        [
+          "z话轮 = 融合向量 + 角色嵌入 + 位置嵌入"
+        ],
+        [
+          "H = 话轮Transformer(Z, 有效话轮掩码)"
+        ],
+        [
+          "u任务 = 注意聚合(H[学习者], 任务查询)"
+        ]
+      ],
+      "narration": [
+        "话轮融合后添加角色与位置编码，模型由此知道当前是谁、处于对话什么位置。",
+        "Transformer在同一任务的话轮间建立联系，使一句回答能利用前面的提问与回应。",
+        "每个评分任务使用自己的注意力聚合学习者话轮。",
+        "考官已提供上下文，但不作为被评分对象。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "为话轮添加角色与顺序",
+          "nodes": [
+            "三路融合",
+            "角色与位置嵌入",
+            "话轮序列"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "先标明谁在说 以及说话顺序",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "Transformer建立任务内联系",
+          "nodes": [
+            "同任务话轮",
+            "上下文注意力",
+            "上下文化表示"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "学习者的回答可以关联考官的提问",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "各评分维度选择自己的证据",
+          "nodes": [
+            "学习者索引",
+            "任务专属注意力",
+            "维度表示"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "上下文包含双方 聚合只选择学习者",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "有序评分：概率与训练目标",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "递增阈值",
+        "累计概率",
+        "有效任务损失"
+      ],
+      "steps": [
+        "递增阈值保证四个上尾概率非递增",
+        "评分者均值用相邻等级线性分配",
+        "缺失标签退出损失 不当作零分"
+      ],
+      "code": [
+        [
+          "p[r] = sigmoid(s−θ[r])；θ严格递增"
+        ],
+        [
+          "q[r] = clip(人工均分−r, 0, 1)"
+        ],
+        [
+          "L = 分组加权(有效任务损失的均值)"
+        ]
+      ],
+      "narration": [
+        "每个评分头输出一个分数响应，配合递增阈值，得到超过一、二、三、四分的概率。",
+        "人工均分可以落在两档之间。",
+        "三点五分的累计目标为一、一、零点五、零，保留连续评分信息。",
+        "有序损失和连续误差共同训练评分头。",
+        "缺失标签退出对应任务损失，背景分组只用于训练均衡。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "bars",
+          "caption": "递增阈值产生有序上尾概率",
+          "labels": [
+            "超过1",
+            "超过2",
+            "超过3",
+            "超过4"
+          ],
+          "values": [
+            0.9,
+            0.8,
+            0.4,
+            0.1
+          ],
+          "scale": 1,
+          "unit": "超过评分阈值的概率",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "递增阈值保证四个上尾概率非递增",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "连续人工均分转成软累计目标",
+          "rows": [
+            "软监督"
+          ],
+          "columns": [
+            "阈值1",
+            "阈值2",
+            "阈值3",
+            "阈值4"
+          ],
+          "values": [
+            [
+              1.0,
+              1.0,
+              0.5,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              2
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "评分者均值用相邻等级线性分配",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "各头按有效监督共同训练",
+          "nodes": [
+            "有效评分标签",
+            "有序损失与Huber",
+            "背景均衡加权"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "缺失标签退出损失 不当作零分",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：从上尾概率到六项分数",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "累计求和",
+        "独立输出",
+        "保留有效性"
+      ],
+      "steps": [
+        "连续评分为1加四项累计概率之和",
+        "六个评分头各自返回连续结果",
+        "从分数可以回到相应话轮"
+      ],
+      "code": [
+        [
+          "评分 = 1 + Σ p[r]"
+        ],
+        [
+          "整体分 = 独立整体头(整体证据表示)"
+        ],
+        [
+          "返回(任务索引, 六项分数, 有效性, 话轮索引)"
+        ]
+      ],
+      "narration": [
+        "四项上尾概率加和为二点二，再加基础分一，得到三点二分。",
+        "连续误差评价保留这个小数。",
+        "六个头分别计算结果。",
+        "整体头保留自己的预测，不能用五个分析分数的平均值覆盖它。",
+        "保存任务标识、六项分数和有效标记，连同话轮索引一起输出，便于回查对应的交际过程。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "连续分数是1加累计概率之和",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "四项上尾概率",
+              "value": "0.90、0.80、0.40、0.10"
+            },
+            {
+              "label": "概率之和",
+              "value": "2.20"
+            },
+            {
+              "label": "连续流利度分数",
+              "value": "1 + 2.20 = 3.20"
+            },
+            {
+              "label": "等级一致性",
+              "value": "按四舍五入另行计算"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "连续评分为1加四项累计概率之和",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "六项评分按各自输出头保存",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "可懂度与流利度",
+              "value": "各自独立的1—5分"
+            },
+            {
+              "label": "准确 语用 互动",
+              "value": "各自独立的1—5分"
+            },
+            {
+              "label": "整体表现",
+              "value": "独立头输出1—5分"
+            },
+            {
+              "label": "有效性",
+              "value": "各维度分别保存"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "六个评分头各自返回连续结果",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "评分结果要携带证据索引",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "任务标识",
+              "value": "当前对话单元"
+            },
+            {
+              "label": "六项分数",
+              "value": "分别保留连续值"
+            },
+            {
+              "label": "有效标记",
+              "value": "缺标签与证据缺失分开"
+            },
+            {
+              "label": "话轮索引",
+              "value": "可回查音频和转写"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "从分数可以回到相应话轮",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：时长 语速与回应",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "统计时长",
+        "计算语速",
+        "记录停顿"
+      ],
+      "steps": [
+        "所有比率先使用同一话轮时长",
+        "时延保留符号，停顿不预设越短越好",
+        "停顿多长与出现几次是不同证据"
+      ],
+      "code": [
+        [
+          "d = 结束 − 开始"
+        ],
+        [
+          "时序 = [时长, 语速, 停顿比, 停顿频率, 时延, 重叠比]"
+        ],
+        [
+          "停顿比 = P/d；停顿频率 = 60N/d"
+        ]
+      ],
+      "narration": [
+        "当前学习者话轮持续五秒，包含十个词。",
+        "先确定同一段的时长，再计算单位时间内的词数。",
+        "十个词除五秒，再乘六十，语速为每分钟一百二十词。",
+        "回应时延保留正负，重叠也单独计算。",
+        "一秒停顿除五秒话轮，比例为零点二；两次停顿换算成每分钟二十四次。",
+        "两项测量不能互相替代。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "学习者话轮的时间测量",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "开始",
+              "value": "2.5秒"
+            },
+            {
+              "label": "结束",
+              "value": "7.5秒"
+            },
+            {
+              "label": "词数",
+              "value": "10"
+            },
+            {
+              "label": "持续时间",
+              "value": "5秒"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "所有比率先使用同一话轮时长",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "语速与回应时延使用不同定义",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "持续时间 / 语速",
+              "value": "5秒 / 120词每分钟"
+            },
+            {
+              "label": "停顿比例 / 频率",
+              "value": "0.20 / 24次每分钟"
+            },
+            {
+              "label": "回应时延",
+              "value": "+0.5秒"
+            },
+            {
+              "label": "重叠比例",
+              "value": "0.00"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "时延保留符号，停顿不预设越短越好",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "停顿比例与频率分别计算",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "总停顿",
+              "value": "1秒"
+            },
+            {
+              "label": "停顿次数",
+              "value": "2次"
+            },
+            {
+              "label": "停顿比例",
+              "value": "1 / 5 = 0.20"
+            },
+            {
+              "label": "停顿频率",
+              "value": "60×2 / 5 = 24次/分钟"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "停顿多长与出现几次是不同证据",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "任务聚合：从话轮到评分证据",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "按任务分组",
+        "排除考官",
+        "逐头汇聚"
+      ],
+      "steps": [
+        "任务之间不串接上下文",
+        "补齐位置和考官位置不进入评分聚合",
+        "每个任务头拥有自己的证据选择"
+      ],
+      "code": [
+        [
+          "上下文分组 = 同一个任务的全部话轮"
+        ],
+        [
+          "聚合掩码 = 学习者位置 且 话轮有效"
+        ],
+        [
+          "u[d] = Σ 任务注意权重[d,j] × H[j]"
+        ]
+      ],
+      "narration": [
+        "先按任务组织话轮，同一个任务内保留前后回应。",
+        "不同任务不能直接拼成一段对话。",
+        "上下文编码完成后，根据角色选择学习者位置，同时排除补齐位置，再做注意力汇聚。",
+        "流利度、语用与互动管理可以关注不同话轮。",
+        "各头先获得自己的聚合表示，再产生有序评分。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "同一任务的相邻话轮共同编码",
+          "path": "assets/course_images/input.png",
+          "takeaway": "任务之间不串接上下文",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "聚合时只选择学习者话轮",
+          "nodes": [
+            "上下文编码",
+            "选择学习者位置",
+            "掩码聚合"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "补齐位置和考官位置不进入评分聚合",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "不同维度可关注不同话轮",
+          "nodes": [
+            "学习者序列",
+            "六组任务查询",
+            "六份证据表示"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个任务头拥有自己的证据选择",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(话轮, 角色, 有效评分) → 评分模型"
+        ],
+        [
+          "预测(同任务话轮) → 六项评分"
+        ],
+        [
+          "评价(预测, 参考, 分组) → 误差与校准"
+        ]
+      ],
+      "narration": [
+        "训练入口组织参与者分组。",
+        "学习融合、上下文与评分头；冻结的声文主干保持参数固定。",
+        "预测入口接收同任务全部角色话轮，聚合学习者表示，返回六项连续分数。",
+        "评价入口逐维计算误差与校准，再按任务和背景分组检查，整体分独立评价。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "对话与评分",
+            "多任务训练",
+            "保存融合评分层"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "任务话轮",
+            "上下文预测",
+            "六项连续分"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "分数与参考",
+            "逐维评价",
+            "误差与校准"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按参与者分组"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "时序证据"
+            },
+            {
+              "label": "待检验2",
+              "value": "角色上下文"
+            },
+            {
+              "label": "待检验3",
+              "value": "背景均衡"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "分维度MAE"
+            },
+            {
+              "label": "指标2",
+              "value": "整体MAE与QWK"
+            },
+            {
+              "label": "指标3",
+              "value": "评分校准"
+            },
+            {
+              "label": "指标4",
+              "value": "跨背景与跨任务误差"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "概率局部相近 累计分数可不同",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "有序概率",
+        "累计求和",
+        "独立维度"
+      ],
+      "steps": [
+        "只有最后一项上尾概率发生变化",
+        "概率增量0.2使连续分数增加0.2",
+        "单维度变化不等于整体分取平均"
+      ],
+      "code": [
+        [
+          "p1 ≥ p2 ≥ p3 ≥ p4"
+        ],
+        [
+          "y = 1 + Σ p[r]"
+        ],
+        [
+          "对每个评分维度分别执行累计求和"
+        ]
+      ],
+      "narration": [
+        "看两组评分头响应。",
+        "前三项相同，超过四分的概率从零点一变为零点三，两组仍保持有序。",
+        "加一再求四项概率和，分数分别为三点二和三点四。",
+        "它没有先选一个最大概率类别。",
+        "这一步分别用于六个评分头。",
+        "每个维度保留自己的输出，整体头也独立计算。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "两组合法的上尾概率",
+          "rows": [
+            "响应甲",
+            "响应乙"
+          ],
+          "columns": [
+            "超过1",
+            "超过2",
+            "超过3",
+            "超过4"
+          ],
+          "values": [
+            [
+              0.9,
+              0.8,
+              0.4,
+              0.1
+            ],
+            [
+              0.9,
+              0.8,
+              0.4,
+              0.3
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "digits": 1,
+          "takeaway": "只有最后一项上尾概率发生变化",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "累计概率决定连续分数",
+          "labels": [
+            "响应甲",
+            "响应乙"
+          ],
+          "values": [
+            3.2,
+            3.4
+          ],
+          "scale": 5,
+          "unit": "连续评分（1—5）",
+          "highlight": 1,
+          "digits": 1,
+          "takeaway": "概率增量0.2使连续分数增加0.2",
+          "source": "teaching calculation with specified inputs",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "各维度使用自己的有序输出",
+          "nodes": [
+            "某维度响应",
+            "本维度连续分",
+            "保留独立整体头"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "单维度变化不等于整体分取平均",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "角色索引",
+        "有序概率",
+        "缺失标签"
+      ],
+      "steps": [
+        "角色索引",
+        "有序概率",
+        "缺失标签"
+      ],
+      "code": [
+        [
+          "聚合掩码 = 学习者 且 有效"
+        ],
+        [
+          "p1 ≥ p2 ≥ p3 ≥ p4"
+        ],
+        [
+          "缺标签 → 该任务退出损失"
+        ]
+      ],
+      "narration": [
+        "上下文保留双方话轮。",
+        "最终评分聚合只用学习者；补齐位置同时退出。",
+        "递增阈值产生非递增上尾概率，连续分数应落在一至五分。",
+        "缺失评分不是零分；有效任务均值与组权重计算范围必须明确。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "角色索引",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "考官与学习者同组"
+            },
+            {
+              "label": "预期行为",
+              "value": "仅学习者进入聚合"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "角色索引",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "有序概率",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "阈值从低到高排列"
+            },
+            {
+              "label": "预期行为",
+              "value": "上尾概率不递增"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "有序概率",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "缺失标签",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "某评分维度未标注"
+            },
+            {
+              "label": "预期行为",
+              "value": "屏蔽该任务损失"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "缺失标签",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "角色话轮",
+        "上下文编码",
+        "有序评分"
+      ],
+      "steps": [
+        "角色话轮",
+        "上下文编码",
+        "有序评分"
+      ],
+      "code": [
+        [
+          "训练(话轮, 角色, 有效评分) → 评分模型"
+        ],
+        [
+          "预测(同任务话轮) → 六项评分"
+        ],
+        [
+          "评价(预测, 参考, 分组) → 误差与校准"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "角色话轮",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "角色话轮",
+            "上下文编码",
+            "有序评分"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "上下文编码",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "有序评分",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "a9384134da828de0c8cdd5ca2d09b6e9a63621c87777aa1e3abfd57e141555c4",
+  "synthetic_example": {
+    "timing": [
+      5,
+      120.0,
+      0.2,
+      24.0,
+      0.5,
+      0.0
+    ],
+    "timing_units": [
+      "秒",
+      "词/分钟",
+      "比例",
+      "次/分钟",
+      "秒",
+      "比例"
+    ],
+    "probabilities": [
+      0.9,
+      0.8,
+      0.4,
+      0.1
+    ],
+    "fluency": 3.2,
+    "soft_target": [
+      1.0,
+      1.0,
+      0.5,
+      0.0
+    ],
+    "group_counts": [
+      4,
+      1
+    ],
+    "group_weights": [
+      0.8333333333333334,
+      1.6666666666666667
+    ],
+    "six_scores": [
+      3.4,
+      3.2,
+      3.0,
+      3.6,
+      3.1,
+      3.5
+    ],
+    "holistic": 3.5,
+    "roles": [
+      "考官",
+      "学习者"
+    ],
+    "learner_turn": [
+      2.5,
+      7.5
+    ]
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "基于跨文化学习者语料与多任务学习的英语口语交际能力智能评估方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "角色话轮Transformer有序多任务模型"
+  },
+  "image_enhancement": {
+    "course_picture_states": 5,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "005",
+    "title": "概率局部相近 累计分数可不同",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

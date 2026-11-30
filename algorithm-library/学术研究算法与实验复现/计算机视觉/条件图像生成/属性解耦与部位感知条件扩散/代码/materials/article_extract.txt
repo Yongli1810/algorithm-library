@@ -1,0 +1,251 @@
+P0000 [] 基于属性解耦与条件生成的动漫角色造型智能设计方法
+P0001 [] ［摘 要］动漫角色二维头像设计涉及发型、脸型、色彩与局部比例，单项修改引起的属性连带变化增加了方案修订难度。现有方法对多属性联合匹配与非目标属性保持的约束仍有限。本文提出融合属性解耦与部位感知条件扩散的头像生成方法。将18项离散属性按绘制、颜色和比例分组，逐字段查表并按组投影，再聚合部位特征，对无直接造型联动的部位对施加去相关约束。依据字段与部位的对应关系构建软空间先验，将其转化为交叉注意力偏置，并联合优化噪声预测、部位解耦和属性一致性损失。在CartoonSet 100K完整配置评价中，本文方法的联合匹配率为78.53%，较采用相同属性一致性监督的普通条件扩散基线高2.56个百分点，留出发型—脸型组合的联合命中率为88.75%，单图预设耗时高约8.34%。Danbooru-Parsing补充评价中，发色与眼镜状态的联合匹配率为90.49%，普通条件扩散模型为87.37%。结果为指定属性配置下的二维头像生成与局部调整提供参考。
+P0002 [] ［关键词］二维卡通头像，属性解耦，条件扩散，部位感知注意力，组合泛化
+P0003 [] 1 引言
+P0004 [7] 二维卡通角色头像用于数字社交、角色设定与游戏视觉资产设计。三维动漫风格头像研究已涉及角色外观定制与动画生成[1]。面向游戏开发的生成研究也将角色图像作为视觉资产生成任务之一[2]。头像造型推敲常需保留既定轮廓，仅更换发型、色彩或配饰，再比较候选方案。面部生成与属性编辑研究表明，潜空间中多个外观因素共享表征时，目标调整与其余属性保持需分别约束[3-4]。因此，本文将造型要求表示为离散配置，以逐项核验目标属性与非目标属性。
+P0005 [7] 现有动漫图像生成分别从角色定制与参考引导两方面组织条件。角色定制利用身份与风格嵌入或角色名称驱动生成，侧重角色形象在不同画风或场景中的再现[5-6]。参考引导利用线稿、参考彩图及局部视觉对应约束着色，侧重结构与参考色彩的匹配[7-8]。二维卡通头像设计还涉及发型、脸型、虹膜颜色和眉眼比例等预先指定的离散取值。整体外观与参考样式接近，尚不足以说明多项属性同时符合指定配置。局部调整时，还需核验目标字段是否达到新取值及其余字段是否维持原取值。
+P0006 [7] 部件感知生成通过分解部件表征组织局部外观控制[9]。文本到图像生成研究利用边界框限定对象位置，并将描述属性绑定至框内对象[10]。二维卡通头像中，共享发色涉及头发、眉毛和胡须，脸型变化也会引起相邻部件的轮廓适配。以局部变化幅度衡量控制效果时，合理联动与非目标变化需依据属性定义区分。文本到图像组合生成基准将属性绑定设为独立评价维度[11]。组合零样本识别以训练阶段未见的属性—对象组合作为测试对象，检验模型对新组合的识别表现[12]。本文在生成测试中留出指定的发型—脸型组合，以联合命中率评价两项属性的组合遵循情况，并通过完整配置匹配与单属性干预分别评价整体遵循和非目标属性保持。
+P0007 [7] 本文聚焦动漫角色造型设计中的二维头像方案生成与局部调整，提出基于属性解耦与条件扩散的生成方法。将发型、脸型、色彩与局部比例等设计要求编码为离散属性，通过分组投影与部位特征去相关约束组织属性表征，并在扩散去噪过程中结合部位空间先验与属性一致性监督。在局部调整时，固定其余属性与初始噪声，仅替换目标字段。在候选生成时，固定造型配置并改变初始噪声，依据有效字段的匹配结果筛选候选头像。CartoonSet 100K用于评价完整配置匹配、单项调整和候选供给，Danbooru-Parsing补充评价限于动漫风格头像的发色与眼镜状态。
+P0008 [] 2 相关工作
+P0009 [7] 人像到动漫头像的转换采用循环映射连接人像与动漫潜空间，或以保留人物外观的中间代理缩小跨域差异[13-14]。围绕结构与外观的分离，混合结构分解网络分别提取结构及颜色特征，经扩散风格迁移和多尺度融合重建动漫图像[15]。少样本姿态迁移则用融合残差块对齐源角色与目标姿态特征，在姿态变化时保留源角色外观[16]。这类方法从输入图像继承整体构图、外观或身份。面向逐项指定的发型、脸型与配饰，条件表达还需从参考图特征细化到部位及其取值。
+P0010 [7] 面部条件细化沿属性解析和部位协同两条路径推进。Text2Face将文本解析为属性—取值对，分别提取局部几何及外观特征，再以图网络组织部件依赖并融合生成完整人脸[17]。对话式面部编辑则根据交互语句逐步更新潜空间中的目标属性，并约束其余属性保持[18]。在全身人物图像生成中，Sketch2Human以语义草图约束人体几何，以参考图像提供外观条件，并通过分层风格混合构造生成器微调样本[19]。面部三维生成研究利用三平面特征统计表征外观，并以部位色彩分布一致性约束几何变化前后的外观[20]。这类方法将轮廓、样式及色彩分配至不同表征或输入。对于仅给定离散标签的头像生成，字段取值及其空间作用范围需要分别确定。
+P0011 [7] 部件边界交叠时，局部属性表征易混入邻近区域信息。双线性部件模型从生成特征中分解空间部件与对应外观，DRL-CPG则在训练时随机移除部分分割掩膜，并以双自适应反归一化融合结构特征和属性编码[21-22]。在人脸潜空间编辑中，VecGAN++沿解耦潜向量调整指定属性，并引入解耦损失约束不同属性的编辑方向[23]。FEditNet++针对相关属性估计并分离编辑方向[24]。为保留未修改内容，局部融合方法通过多模态输入与特征融合组织编辑区域，轻量文本编辑方法则分离内容与属性编码，并通过循环一致性维持图像对齐[25-26]。卡通头像中的共享发色和眉眼间距涉及多个部位，空间控制需依据字段定义保留跨部位联动。
+P0012 [7] 扩散式局部编辑进一步将控制位置由输入条件延伸至去噪特征。相关研究从扩散潜空间分离局部与全局语义，或依据文本、掩膜及注意力组织编辑约束，以维持指定区域之外的图像内容[27-28]。在条件生成中，MaPPA分别注入姿态与外观线索，语义—空间注意力方法则联合约束对象语义和放置位置[29-30]。面向复杂条件，忠实生成研究将提示细化、空间控制和蒸馏结合，组合零样本识别则分别学习组成概念及其条件关联[31-32]。对于离散属性驱动的头像生成，空间定位与字段匹配需分别约束。本文据此对绘制、颜色和比例属性分组，在去噪过程中按部位注入条件，并用单属性干预与组合留出检验控制效果。
+P0013 [] 3 属性解耦与条件生成方法
+P0014 [] 3.1 任务定义与总体结构
+P0015 [7] 本文以离散造型配置与初始噪声为输入，生成二维卡通角色头像。训练阶段利用头像图像及其属性标注学习条件去噪过程，推理阶段通过替换单项属性生成局部调整方案，通过更换初始噪声生成同一配置下的多个候选头像。总体结构如图1所示。
+P0017 [7] 图1 基于属性解耦与条件扩散的二维卡通角色头像生成框架
+P0018 [7] 按文件名主干配对CartoonSet 100K中的PNG图像与CSV标注，核验属性字段完整性及变体索引范围。将变体索引按绘制、颜色和比例分组，组内采用固定字段顺序，得到样本与属性配置：
+P0019 [7] D={(xi,ai)}i=1N,ai=(aiart,aicol,aiprop)=(ai,1,ai,2,…,ai,18),ai,j∈{0,1,…,Kj-1}.#(1)
+P0020 [7] 在公式（1）中，D为通过配对与字段校验的数据集，N为有效样本数，xi和ai分别为第i张头像及其属性向量。aiart、aicol和aiprop分别对应10项绘制属性、4项颜色属性和4项比例属性。ai,j为第i个样本在第j个字段上的变体索引，Kj为该字段的变体总数。各字段独立编码，索引仅在所属字段内标识对应变体。
+P0021 [7] 扩散模型的高斯前向扰动与条件逆向去噪为本研究的头像生成提供建模基础[33-34]。训练时，将三组属性输入对应的编码分支，得到条件表示。依据属性与部位的映射关系，将条件表示注入去噪网络的交叉注意力层。对真实头像按采样时间步加噪，去噪网络在给定造型条件下预测所加噪声，并据此重建头像估计。条件编码、图像加噪、噪声预测与头像重建过程如下：
+P0022 [7] c=Eϕaart,acol,aprop,xt=αt x0+1-αt ϵ,  ϵ∼N(0,I),ϵ=ϵθ(xt,t,c),x0=xt-1-αt ϵαt.#(2)
+P0023 [7] 在公式（2）中，Eϕ为参数为ϕ的属性编码器，c为分组条件表示。x0为当前训练样本的真实头像，xt为时间步t的含噪图像，αt为截至时间步t的信号保留系数累积乘积。ϵ为加入图像的标准高斯噪声，ϵθ为参数为θ的去噪网络，ϵ为预测噪声，x0为重建头像估计。训练过程中，对分组条件表示施加属性解耦约束，并将x0输入冻结的属性反馈分类器，依据预测属性与输入取值计算一致性损失。
+P0024 [7] 推理时，去噪网络以指定造型配置为条件，从初始噪声逐步生成头像。单属性调整时，原配置与修改配置共用初始噪声和采样时间步序列，仅替换目标字段取值。同条件候选生成时，固定全部属性取值，为各候选独立采样初始噪声。原配置生成、单属性调整与同条件候选生成分别表示为：
+P0025 [7] x=Gθ,ϕ(z,a),x(j←v)=Gθ,ϕz,a(j←v),  v∈{0,…,Kj-1}∖{aj},x(k)=Gθ,ϕ(zk,a),  zk∼N(0,I), k=1,…,M.#(3)
+P0026 [7] 在公式（3）中，Gθ,ϕ为给定采样设置下的条件生成过程，z为初始噪声，x为原配置生成的头像。a(j←v)表示将原配置中第j个字段的取值aj替换为v后的属性向量，其余字段保持原取值。x(j←v)为替换属性后的头像，与x组成单属性干预样本对。zk为第k次生成使用的初始噪声，x(k)为相同配置下生成的第k张候选头像，M为候选数量。给定二维头像造型配置，生成模型输出与指定属性相对应的候选头像。局部调整时，仅替换目标字段的变体索引，并对修改前后配置复用初始噪声，以检验目标属性调整与其余属性保持。生成多个候选时，固定完整造型配置，分别采样初始噪声。候选头像经有效字段联合匹配核验后纳入备选集合，供后续视觉比较。
+P0027 [] 3.2 造型属性分组编码与解耦约束
+P0028 [7] 分离造型因素的表征设计沿用解耦学习中按因素组织特征的思路[35]。属性编码器将18项离散取值转换为逐字段条件标记，并按部位聚合属性特征。逐字段标记用于后续条件注入，部位特征用于计算解耦损失。共享发色和眉眼间距保留独立标记，以维持其跨部位作用。
+P0029 [7] 依据公式（1）中的字段分组，为每项属性建立独立嵌入表，并对同组字段使用共享投影。绘制属性编码组件变体，颜色属性编码离散色值，比例属性编码局部几何取值。根据输入任务选择眼镜字段的查表分支，经组内共享投影并加上字段嵌入后，形成按固定顺序排列的条件序列：
+P0030 [7] si=1[ai,jg≠11],ei,j=Egbin[si],ri=1, j=jg,Ej[ai,j],otherwise,hi,j=Wg(j)ei,j+pj,mi,j=mi,jbi,j,hi,jin=mi,jhi,j+(1−mi,j)hj∅,ci=(hi,1in,…,hi,18in).#(4)
+P0031 [7] 在公式（4）中，jg为眼镜类型字段索引，si=1表示有眼镜，si=0表示无眼镜。ri=1表示共享属性任务，ri=0表示完整属性任务。Egbin为独立的眼镜二元状态嵌入表，Ej为字段j的变体嵌入表。g(j)为字段所属属性组，Wg(j)为组内共享投影矩阵，pj为字段嵌入。mi,j表示字段是否有效，无眼镜样本的眼镜颜色字段取0，其余字段取1。bi,j表示字段是否保留，完整属性任务保留全部字段，共享属性任务仅保留发色、虹膜颜色和眼镜字段。mi,j为联合掩码，hj∅为字段空标记，ci为送入去噪网络的条件序列。
+P0032 [7] 部位聚合在随机条件屏蔽前进行。对每个部位，依据字段有效性掩码筛选参与聚合的属性标记。无眼镜样本保留眼镜类型标记，剔除眼镜颜色标记。共享发色与眉眼间距保留为独立条件标记，单部位聚合仅使用归属于该部位的字段。将有效字段标记取均值，再在训练批次内按特征维度标准化：
+P0033 [7] Ji,r={j∈Jr∣mi,j=1},ui,r=1|Ji,r|j∈Ji,rhi,j,ui,r=(ui,r−μr)⊘σr2+δ.#(5)
+P0034 [7] 在公式（5）中，Jr为部位r预先分配的字段集合，Ji,r为第i个样本在该部位的有效字段集合，hi,j为随机屏蔽前的字段标记。ui,r为聚合后的部位特征，μr和σr2分别为该特征在训练批次内的逐维均值与方差，⊘为逐元素除法，δ为数值稳定项。各部位均保留至少一个有效字段，聚合分母始终大于0。ui,r用于计算解耦损失，去噪分支的注意力和属性一致性监督仍使用联合掩码mi,j=mi,jbi,j。
+P0035 [7] 特征去冗余研究采用协方差或相关矩阵正则化限制表示之间的统计相关[36-37]。对无直接造型联动的部位对施加去相关约束。参与计算的部位对在训练前固定，选取头发与眼部、头发与眼镜、眼部与胡须。眼部与眉部存在距离约束，面部与胡须存在轮廓适配关系，均保留其部位交互。将参与约束的部位特征按样本排列成矩阵，计算部位对之间的交叉相关矩阵，并以矩阵元素的平均平方作为解耦损失：
+P0036 [7] Rr,s=1BUrTUs,Ldec=1|P|d2(r,s)∈P‖Rr,s‖F2.#(6)
+P0037 [7] 在公式（6）中，B为训练批次样本数，d为部位特征维度，Ur和Us为两个部位的批次特征矩阵，Rr,s为对应交叉相关矩阵，P为参与约束的部位对集合，‖⋅‖F为弗罗贝尼乌斯范数。Ldec与去噪损失及属性一致性损失联合优化。部位聚合仅用于计算解耦损失，去噪网络仍接收公式（4）中的逐字段条件序列，以保留各项属性的独立取值。
+P0038 [] 3.3 部位感知条件注入
+P0039 [7] 将18项造型属性的编码标记作为条件输入，注入去噪网络的交叉注意力层。脸型与下巴长度作为全局条件，参与整体轮廓生成。其余字段依据所属部位分配空间先验，在对应区域提高注意力权重。交叉注意力设置在去噪网络的瓶颈层及解码阶段的前两个分辨率层级，训练与推理共用同一套部位先验。
+P0040 [7] 空间结构引导在人脸扩散任务中利用深度和轮廓条件约束几何变化，本研究以部位软先验表示头像属性的空间范围[38]。在训练集中抽取覆盖不同发型、脸型及配饰状态的代表性头像，将图像坐标归一化至同一网格，标定头发、面部、眼部、眉部、胡须和眼镜的覆盖范围。对各部位的标定范围分别取并集，经边界平滑得到取值介于0和1之间的软先验图。空间先验根据属性字段分配，虹膜颜色对应眼部，眉眼间距对应眼部与眉部，共享发色对应头发、眉部与胡须。全局字段在所有空间位置取值为1。将部位先验缩放至各注意力层的特征分辨率，按下式构建字段空间先验：
+P0041 [7] Pl,r=ResizeHl,Wl(Pr),Ml(q,j)=1,   j∈Jglobal,maxr∈RjPl,r(q),  j∉Jglobal.#(7)
+P0042 [7] 在公式（7）中，Pr为部位r的软先验图，Pl,r为缩放至第l层后的部位先验，Hl和Wl分别为该层特征图的高度和宽度。Jglobal为全局字段集合，Rj为字段j关联的部位集合，q为展平后的空间位置索引，Ml(q,j)为字段j在位置q的空间先验值。多部位字段逐位置取关联区域先验的最大值，使同一属性标记在各关联区域参与条件注入。
+P0043 [7] 文本驱动的图像关系编辑采用多区域引导扩散与细粒度注意力控制，以减少区域间干扰[39]。本文依据造型字段与头像部位的对应关系，在交叉注意力匹配分数中加入字段级空间偏置。将时间步t的图像特征展平为空间序列，并由其生成查询矩阵。将属性标记按字段排列，由条件矩阵生成键和值。对图像位置与属性标记之间的匹配分数加入对数空间偏置，再沿属性字段维度归一化。无眼镜配置屏蔽眼镜颜色标记，保留眼镜类型标记，以传递无眼镜条件。以单个注意力头为例，条件注入过程表示为：
+P0044 [7] Qi,l,t=Fi,l,tWQ,Ki=CiWK,  Vi=CiWV,Si,l(q,j)=λlogmax  {Ml(q,j),η},mi,j=1,−∞,mi,j=0,Ai,l,t=SoftmaxjQi,l,tKiTdh+Si,l,Yi,l,t=Ai,l,tVi.#(8)
+P0045 [8] 在公式（8）中，Fi,l,t为样本i在第l层、时间步t的图像特征序列，Ci由该样本的18项输入标记按行堆叠得到。Si,l(q,j)为样本i在位置q对字段j的注意力偏置。仅有效且保留的字段参与注意力计算，其余字段经归一化后的权重为0。WQ、WK和WV为可学习投影矩阵，Q、K和V分别为查询、键和值矩阵，dh为单个注意力头的查询和键向量维度。mi,j为字段有效性标记，Sl(q,j)为位置q处字段j的注意力偏置，λ为空间偏置权重，η∈(0,1)为先验值下限。A为归一化后的注意力权重矩阵，Y为单头条件输出。
+P0046 [7] 将各注意力头的输出拼接，经线性投影恢复至原特征通道数，再以残差方式加回图像特征。空间先验对有效局部字段施加软约束，关联区域外保留低权重响应，以适应组件交叠及轮廓变化。有效且保留的全局字段采用零空间偏置，其图像特征与条件标记的匹配分数直接参与字段维度的归一化。
+P0047 [] 3.4 属性一致性监督与生成策略
+P0048 [7] 使用真实头像及其离散属性标签预训练属性反馈分类器，再将分类器用于监督扩散模型重建的头像。训练时联合优化噪声预测、属性解耦与属性一致性三项损失。推理采用确定性去噪更新，通过固定初始噪声构造单属性干预样本对，通过更换初始噪声生成同一造型配置下的多个候选头像。
+P0049 [7] 面部属性识别研究通过共享特征与任务分支预测多个属性字段，本研究沿用共享编码与分字段预测的设计[40-41]。属性反馈分类器采用共享图像编码器和18个独立分类头。各分类头按对应字段的变体数输出类别概率，使用真实头像和属性标签计算多任务交叉熵。无眼镜样本保留眼镜类型监督，屏蔽眼镜颜色监督。分类器的输出与预训练目标为：
+P0050 [7] pψ,j(k∣x)=Softmaxfψ,j(x)k,Lcls=-1Bi=1Bj=118mi,jlogpψ,j(ai,j∣xi,0)j=118mi,j.#(9)
+P0051 [7] 在公式（9）中，ψ为属性反馈分类器参数，fψ,j(x)为字段j对输入图像x输出的类别得分向量，pψ,j(k∣x)为该字段取第k个变体的预测概率。B为批次样本数，xi,0为第i张真实头像，ai,j为其属性标签。mi,j为有效性标记，无眼镜样本的眼镜颜色字段取0，其余有效字段取1。按每张图像的有效字段数归一化，使不同眼镜状态下的样本采用相同权重。
+P0052 [7] 属性分类器的预测概率已用于约束人脸语义编辑[42]。扩散训练阶段，将预训练属性分类器设为评估模式并冻结参数。对每张训练头像随机选取扩散时间步，加入高斯噪声，由去噪网络预测噪声并估计重建头像。将信号保留系数达到阈值的重建头像输入属性分类器，依据条件序列中有效且保留的字段计算属性一致性损失。去噪损失与属性一致性损失为：
+P0053 [7] ℒnoise=1Bi=1BMeanϵi−ϵi2,wi=1αti≥τ,ℒattr=−1max 1,i=1Bwii=1Bwij=118mi,jlogπi,j(xi,0)j=118mi,j.#(10)
+P0054 [7] 在公式（10）中，B为训练批次的样本数，ϵi和ϵi分别为第i个样本的实际加噪量与预测噪声，Mean表示对图像空间位置与通道求均值。ti为扩散时间步，αti为对应的累积信号保留系数，τ为属性监督阈值，wi为样本级监督标记。xi,0为第i个样本的重建头像估计，πi,j(xi,0)为冻结的属性分类器对字段j给出的目标概率。共享属性任务中，眼镜字段的目标为有眼镜时，将类型索引0至10的预测概率相加，目标为无眼镜时，取类型索引11的预测概率。完整属性任务中的眼镜字段及两类任务中的其余字段，均取目标变体索引对应的预测概率。mi,j为字段有效性与保留状态的联合掩码。对每张重建头像，按有效且保留的字段数归一化字段损失，再对达到监督阈值的样本取平均。批次内无样本达到阈值时，属性一致性损失取0。
+P0055 [7] 将噪声预测损失、部位特征解耦损失和属性一致性损失加权求和，更新属性编码器与去噪网络：
+P0056 [7] Ltotal=Lnoise+λdecLdec+λattrLattr.#(11)
+P0057 [7] 在公式（11）中，Ldec为基于部位特征交叉相关矩阵计算的解耦损失，λdec和λattr分别为解耦损失与属性一致性损失的权重。计算属性一致性损失时，梯度经过冻结分类器传至重建头像，再回传至去噪网络与属性编码器。
+P0058 [7] 推理时，将指定属性配置编码为固定条件序列，并以标准高斯噪声初始化图像。沿预设时间步序列执行DDIM采样，将各逆向更新步的随机噪声项系数设为零[43]。设s<t，其中s为采样序列中紧接时间步t的下一采样时刻，确定性更新过程为：
+P0059 [7] ϵt=ϵθ(xt,t,c),x0∣t=xt-1-αt ϵtαt,xs=αs x0∣t+1-αs ϵt.#(12)
+P0060 [7] 在公式（12）中，xt和xs分别为当前时间步与下一采样时间步的图像状态，c为输入造型配置的条件序列，ϵt为当前预测噪声，x0∣t为当前头像估计。采样终点取s=0及α0=1，以x0作为生成结果。属性反馈分类器仅参与训练监督。单属性干预使用相同初始噪声和时间步序列，仅替换目标字段。同条件多候选生成保留完整属性配置，分别使用独立采样的初始噪声。
+P0061 [] 4 实验设置
+P0062 [] 4.1 数据集与划分
+P0063 [7] 本文采用Google CartoonSet 100K（https://storage.cloud.google.com/cartoonset_public_files/cartoonset100k.tgz）和Danbooru-Parsing（https://github.com/zsl2018/StyleAnime#danbooru-parsing-dataset）两个公开数据集。CartoonSet 100K用于完整造型配置匹配、单属性干预及发型—脸型组合泛化评价。Danbooru-Parsing用于动漫风格头像的共享属性补充评价，评价字段为发色与眼镜状态。以文件名主干为样本标识配对PNG图像与CSV标注，逐项核验PNG文件头、图像尺寸、属性字段和变体索引范围。核验得到100,000组一一对应的图像与标注，图像原始分辨率均为500×500。每组标注由10项绘制属性、4项颜色属性和4项比例属性组成，原始18维属性向量无重复。眼镜类型索引为11时，保留眼镜类型标签，将眼镜颜色标记为无效字段。按此规则统一无效字段取值后，有效配置仍为100,000个，四个数据子集之间无重复配置。图像预处理保留原始朝向及色彩，将头像转换为RGB格式，经抗混叠插值缩放至256×256，再将像素值线性映射至[-1,1]。训练监督与评价采用相同的字段有效性规则。
+P0064 [7] 图2从原始数据包选取头像与对应CSV标注，按绘制、颜色和比例三组分别展示发型、虹膜颜色和眉毛宽度。图中标注样本编号与实际字段取值，眼部和眉部采用局部放大呈现颜色及比例差异。
+P0066 [7] 图2 CartoonSet 100K头像样本及三类造型属性标注
+P0067 [7] 以发型索引与脸型索引构成联合取值。针对每种脸型，将样本数不少于80的联合取值纳入候选，按字符串`2026|pair|{hair}|{face}`的SHA-256摘要升序排列，选取前5种组合。7种脸型共留出35种组合，凡命中留出组合的样本全部划入组合留出测试集，共4,439张，每种组合含102至154张。将剩余95,561张头像按字符串`2026|sample|{id}`的SHA-256摘要升序排列，其中`{id}`为不含扩展名的样本文件名。以这95,561张头像的80%和90%向下取整作为两个切分位置，依次划入训练集、验证集和常规测试集，样本数分别为76,448、9,556和9,557。各数据子集规模见表1。
+P0068 [7] 表1 CartoonSet 100K数据划分与实验用途
+T00
+Split | Images | Share | Hair–Face Shape Combinations | Purpose
+Training | 76,448 | 76.448% | 742 | Model fitting
+Validation | 9,556 | 9.556% | 742 | Hyperparameter and checkpoint selection
+Standard test | 9,557 | 9.557% | 742 | Evaluation on seen combinations
+Compositional test | 4,439 | 4.439% | 35 | Evaluation on held-out combinations
+Total | 100,000 | 100.000% | 777 | Full dataset
+P0069 [7] 划分核验显示，训练集覆盖18个字段的全部标注变体，且与组合留出测试集的发型—脸型联合取值无交集。常规测试集的742种发型—脸型组合均在训练集中出现，用于评估已见组合下的新样本生成。组合留出测试集中的发型与脸型取值均单独出现在训练集中，用于检验模型对已见属性的重组表现。本文方法、外部基线与消融模型共用同一数据划分。
+P0070 [7] Danbooru-Parsing归档中共核对出4,989对同名头像与分割掩膜，其中原训练部分4,921对，原测试部分68对，图像原始分辨率为512×512。补充评价使用头发和眼镜掩膜辅助识别属性。发色候选标签依据头发区域内的主导色确定，眼镜状态候选标签依据眼镜掩膜判定。筛选时，头发区域面积至少占图像面积的2.5%，主导色至少占头发区域的70%。眼镜掩膜非空且少于32像素的样本标记为待复核。由候选频次确定灰白、金、红、棕四类发色。统一保留原头像构图，并将图像缩放至256×256。
+P0071 [7] 使用文件哈希识别相同图像，依据64位感知哈希距离筛查近重复图像，距离不大于5的样本纳入候选分组，每组保留一个样本。共享属性候选清单划分为1,152张训练样本、150张验证样本和250张测试样本。测试候选中，16张标记为佩戴眼镜，234张标记为未佩戴眼镜。
+P0072 [7] 4.2 外部对比方法与统一协议
+P0073 [7] CartoonSet 100K评价分为完整属性对比与共享属性对比。完整属性对比以18项造型配置为输入，比较ADGAN标签条件适配版、普通条件扩散模型、加入属性一致性损失的普通条件扩散模型和本文方法。共享属性对比以发色、虹膜颜色和眼镜有无为输入，比较B2B、普通条件扩散模型与本文方法。同一任务内各方法使用相同的测试条件清单。
+P0074 [7] ADGAN标签条件适配版保留部件分支、结构编码器和风格注入模块。将原有源图部件编码替换为从离散标签查得的部件嵌入，并以训练集确定的固定部位先验作为结构分支输入。训练时以属性配置对应的真实头像作为图像监督，推理时仅输入造型配置、固定部位先验与随机向量。普通条件扩散模型采用与完整模型相同的去噪骨干。各字段经独立嵌入和统一投影形成条件序列，在相同网络层执行全局交叉注意力，训练目标为噪声预测损失。等监督基线在这一配置上加入属性一致性损失，与完整模型采用同一冻结属性反馈分类器、字段掩码及重建监督规则。属性一致性损失权重设为0.1，累积信号保留系数达到0.5时启用属性监督。两种配置采用相同的共享属性训练比例。完整属性对比统一使用18项输入配置和同一独立属性评分器。
+P0075 [7] B2B采用作者公开的GLIGEN版实现及预训练权重。根据训练集标注核对颜色索引对应的可见语义，建立发色和虹膜颜色取值与提示词的映射表。眼镜类型索引11归为无眼镜，索引0至10归为有眼镜。B2B依据该二元状态填写提示词。将共享属性按固定模板写入提示词，并使用由训练集确定的头发、眉眼及配饰区域框。共享发色按数据标注规则作用于头发、眉毛及可见胡须。提示词映射与区域框在验证集上核对后固定。普通条件扩散模型与本文方法在共享属性任务中仅输入发色、虹膜颜色和眼镜有无。发色与虹膜颜色按变体索引编码，眼镜有无通过独立的二元状态嵌入表编码，所得标记置于原眼镜字段位置。完整属性任务沿用具体眼镜类型的变体嵌入。训练时随机抽取20%的样本使用共享属性条件，其余样本使用完整条件。启用属性一致性损失的扩散配置，仅对有效且保留的字段计算该损失。共享属性条件下，眼镜字段以二元状态概率计算损失，有眼镜的概率为分类器输出的类型0至10概率之和，无眼镜的概率为类型11的预测概率。
+P0076 [7] 两类生成架构按各自训练协议配置。ADGAN标签条件适配版与各扩散配置使用同一训练集及256×256图像，训练随机种子设为2026，有效批量设为32，各执行100,000次生成器或去噪网络更新。ADGAN每次生成器更新对应一次判别器更新，采用Adam优化器，初始学习率设为2×10-4。各扩散配置采用AdamW优化器，初始学习率设为1×10-4，权重衰减设为10-2。扩散训练使用1,000个时间步，噪声方差由10-4线性增加至0.02。每5,000次更新保存一次模型，在固定验证子集上按完整配置的宏平均属性匹配率选择检查点，分数相同时选择KID较低的检查点。本文方法的损失权重与空间偏置权重在验证集上确定，并在测试前固定。
+P0077 [7] 完整属性对比使用常规测试集的9,557组配置，每组配置生成1张头像。组合泛化实验对4,439组留出配置采用同样的生成规则。共享属性对比从常规测试集中筛出具有明确提示词映射的样本，按样本标识的SHA-256摘要升序选取前1,024组。正式复测时，各重训配置依据统一规则选取模型检查点。各方法按同一顺序接收测试配置，分别以2026、3407和8111为生成重复种子，每个种子下对每组配置生成1张头像。FID、KID和属性匹配率按方法、任务与生成种子分别计算。原生生成配置按方法设定。普通条件扩散模型与本文方法的输出分辨率均设为256×256，采用50步确定性采样，生成权重由CartoonSet 100K训练获得。ADGAN标签条件适配版设为单次生成器前向输出256×256头像，生成权重同样由CartoonSet 100K训练获得。B2B采用GLIGEN公开预训练权重，原生输出分辨率与采样步数按运行配置记录。
+P0078 [7] 推理实测采用同一设备与计算精度，批量设为1。预热后，分别对完整属性任务和共享属性任务计时，记录从接收属性条件至输出图像的单张端到端耗时。同步记录设备型号、各方法的原生输出分辨率、采样步数与权重来源。参数量统计推理阶段调用的模型参数，FLOPs按原生分辨率下单张图像的完整生成过程统计。训练耗时按统一训练预算报告，并注明是否计入属性反馈分类器的预训练时间。
+P0079 [7] 4.3 评价指标与测量协议
+P0080 [7] 在CartoonSet 100K常规测试集上评价图像分布质量与属性匹配，通过固定噪声的配对生成实验评价单属性控制，并在组合留出测试集上评价发型与脸型的联合匹配。属性评分采用独立训练的ResNet-18分类器。分类器设置18个属性预测头，以训练集真实头像及其CSV属性标签进行训练，依据验证集宏平均属性识别准确率选定检查点。检查点选定后固定分类器参数，各方法生成头像的属性匹配、单属性修改成功及候选方案通过判定均依据同一分类器的预测结果。
+P0081 [7] 图像分布质量采用FID和KID评价。常规测试以9,557张真实头像和同一配置清单生成的9,557张头像为两组输入。所有图像经统一RGB转换与归一化后送入固定的Inception-v3特征提取器，取全局平均池化层特征。FID使用两组完整特征计算。对每个生成种子，FID使用对应的完整真实图像组与生成图像组计算一次。KID采用三次多项式核估计，每次从真实图像组与生成图像组各抽取1,000个样本，各方法共用抽样索引表。每个生成种子重复抽样50次，以50次估计的均值作为该种子的KID。各方法共用抽样索引表。两项指标计算如下：
+P0082 [7] FID=‖μr-μg‖22+trΣr+Σg-2Σr1/2ΣgΣr1/21/2,k(u,v)=1+uTvd3,KID=i≠jk(ri,rj)m(m-1)+i≠jk(gi,gj)m(m-1)-2m2i=1mj=1m k(ri,gj).#(13)
+P0083 [7] 在公式（13）中，下标r和g分别表示真实图像组和生成图像组，μ和Σ分别为特征均值向量和协方差矩阵，tr为矩阵迹。d为特征维度，m=1,000为每次KID抽样中单组的样本数，ri和gi分别为该次抽样中的真实特征与生成特征。
+P0084 [7] 设J为当前任务指定且在测试集中至少有一个有效样本的字段集合。完整属性任务指定18项属性，共享属性任务仅指定发色、虹膜颜色和眼镜有无。共享任务的目标眼镜类型索引与预测眼镜类型索引采用同一映射，索引11映射为无眼镜，索引0至10映射为有眼镜。将映射后的目标值与预测值用于匹配判定。各指标计算如下：
+P0085 [7] Ji={j∈J∣mi,j=1},Accj=i=1Nmi,j 1[yi,j=yi,j]i=1Nmi,j,Accmacro=1|J|j∈JAccj,Accjoint=1Ni=1Nj∈Ji 1[yi,j=yi,j].#(14)
+P0086 [7] 在公式（14）中，N为当前任务的测试样本数，mi,j为第i个样本在字段j上的有效性标记，Ji为该样本中当前任务指定且有效的字段集合。yi,j与yi,j分别为按当前任务口径确定的目标值与预测值。1[⋅]为指示函数。联合匹配要求Ji内全部字段同时命中。
+P0087 [7] 单属性干预分别以发型、脸型、虹膜颜色、眼镜类型和眼镜颜色为目标字段。各方法使用相同的源配置与替换取值。同一方法在每对头像中复用随机输入及采样设置，仅替换目标字段。发型与脸型的替换限定在训练集已见的联合组合内。眼镜类型在佩戴类别之间替换，眼镜颜色仅在佩戴状态下调整。目标修改成功要求修改前后均命中各自的指定取值。对两种配置下均有效的非目标字段，分别统计修改前后预测一致的比例，以及两次预测均匹配原配置的比例。各指标计算如下：
+P0088 [7] TSR=1Pi=1P1[ai,ji-=ai,ji-]1[ai,ji+=ai,ji+],NPR=1Pi=1Pj∈Ui1[ai,j-=ai,j+]|Ui|,NCA=1Pi=1Pj∈Ui1[ai,j-=ai,j]1[ai,j+=ai,j]|Ui|.#(15)
+P0089 [7] 在公式（15）中，P为某项干预的头像对数，ji为第i对头像的目标字段，上标-与+分别表示修改前与修改后，Ui为两种配置下均有效的非目标字段集合。区域外平均绝对误差（MAE）作为配对生成图像的补充评价指标。同一干预字段下，各方法共用目标区域与允许联动区域的联合掩膜。脸型干预的掩膜覆盖面部轮廓及相邻胡须区域。将干预前后的头像RGB像素统一归一化至[0,1]，逐对计算联合掩膜补集内各像素、各通道的绝对差，并取平均。按方法和干预字段，先对每个种子下的256对头像取均值，再以3个种子的均值及样本标准差汇总。
+P0090 [7] 组合泛化以4,439组留出配置为输入，每组生成1张头像。发型与脸型的单项命中率分别按公式（14）计算，组合命中率按两项同时命中的比例计算。已见组合参照采用基于训练集边际频次的有放回最近邻匹配。以常规测试集中出现的发型—脸型组合为候选，分别统计各发型取值与各脸型取值在训练集中的出现次数。留出组合与候选组合之间的距离定义为发型频次差的绝对值与脸型频次差的绝对值之和。距离相同时，选取在常规测试清单中最早出现的候选组合。常规测试清单与留出清单均按字符串`2026|sample|{id}`的SHA-256摘要升序排列。对留出清单中从0起计的第i条记录，设匹配组合在常规测试清单中含n个样本，按清单顺序选取组内第i mod n个样本，组内索引从0起计。已见组按配对记录统计联合命中率，并计算其与留出组联合命中率的差值。
+P0091 [8] 同条件多样性实验从常规测试集预先固定256组完整配置，每组使用4个独立种子生成头像。依据全部有效属性是否同时命中筛选候选头像，仅对同一配置下通过核验的候选计算成对LPIPS。候选通过率与多样性计算如下：
+P0092 [7] Pass=14Ci=1C|Vi|,Div=i=1Cp,q∈Vip<q LPIPSxi,p,xi,qi=1C|Vi|2.#(16)
+P0093 [7] 在公式（16）中，C=256为测试配置数，Vi为第i组配置中通过属性核验的候选索引集合，xi,p与xi,q为同一配置下由不同种子生成的头像。多样性结果同时报告有效图像对数及至少产生2张合格头像的配置占比。有效图像对数为0时，多样性指标记为缺失。
+P0094 [7] 4.4 Danbooru-Parsing共享属性评价协议
+P0095 [7] 共享属性评价对比普通条件扩散模型与本文方法。输入条件由四类发色与两种眼镜状态组成，共8种组合。每个重复种子下，每种组合分配32组初始噪声，每种方法共256条条件匹配记录。两种方法共用条件清单、初始噪声及50步确定性采样设置。发色匹配率与眼镜状态匹配率分别按对应取值的命中比例计算，联合匹配率要求两项属性同时命中。
+P0096 [7] 固定噪声干预设为发色修改、添加眼镜和移除眼镜三类。发色修改固定眼镜状态，眼镜干预固定发色。同一对记录沿用相同初始噪声与采样时间步序列，仅改变目标字段。每种方法在每个重复种子下统计每类干预的100对记录。目标修改成功要求修改前后分别命中各自指定取值，非目标条件匹配要求另一字段在修改前后均命中原指定取值。各项指标按种子2026、3407和8111汇总，报告均值及样本标准差。
+P0097 [7] 5 结果与分析
+P0098 [7] 5.1 生成质量与外部方法对比
+P0099 [7] 完整属性对比考察18项造型条件的匹配，结果按有效字段判定。共享属性对比考察发色、虹膜颜色和眼镜有无的匹配。图3以属性命中矩阵呈现固定案例的指定取值、逐字段匹配状态及联合判定。
+P0101 [7] 图3 完整属性与共享属性条件下的造型匹配案例(a)完整属性条件下的造型匹配对比(b)共享属性条件下的造型匹配对比
+P0102 [7] 图3（a）按绘制、颜色和比例分组呈现18项属性的核验结果，绿色表示匹配，红色表示失配，灰色表示当前配置下无效的字段。ADGAN标签条件适配版、普通条件扩散模型与本文方法在案例1至3中均命中全部有效字段。案例4的指定胡须类型为14，对应无胡须，三个方法的预测值均为3，因此各有17项属性匹配，完整配置均未通过联合核验。图3（b）对发色、虹膜颜色和眼镜有无进行核验，B2B、普通条件扩散模型与本文方法在所示4组案例中均命中全部三项属性。图中案例用于定位具体失配字段，方法间的总体差异以表2的测试集统计为依据。
+P0103 [7] 表2 常规测试集上不同方法的生成质量与属性匹配结果
+T01
+Evaluation | Metric | ADGAN (label-adapted) | B2B (GLIGEN) | Conditional Diffusion | Conditional Diffusion + Attribute Loss | Ours
+Full attributes | FID↓ | 17.44±0.39 | — | 16.73±0.40 | — | 15.63±0.26
+Full attributes | KID↓ | 0.00901±0.00013 | — | 0.00865±0.00014 | — | 0.00794±0.00039
+Full attributes | Macro accuracy (%)↑ | 98.28±0.04 | — | 98.39±0.04 | 98.41±0.04 | 98.61±0.04
+Full attributes | Joint accuracy (%)↑ | 74.40±0.47 | — | 75.74±0.53 | 75.98±0.48 | 78.53±0.54
+Full attributes | Scenario time (s/image) | 0.032±0.003 | — | — | — | 1.445±0.022
+Shared attributes | Hair color accuracy (%)↑ | — | 98.93±0.29 | 99.22±0.35 | — | 99.25±0.37
+Shared attributes | Iris color accuracy (%)↑ | — | 98.86±0.06 | 99.58±0.23 | — | 99.61±0.17
+Shared attributes | Glasses presence accuracy (%)↑ | — | 99.25±0.44 | 99.25±0.44 | — | 99.35±0.44
+Shared attributes | Joint accuracy (%)↑ | — | 97.07±0.76 | 98.08±0.25 | — | 98.24±0.35
+Shared attributes | Scenario time (s/image) | — | 2.853±0.066 | — | — | 1.445±0.022
+P0104 [7] 完整属性对比中，本文方法的FID与KID分别为15.63和0.00794，均低于ADGAN标签条件适配版和普通条件扩散模型。本文方法的宏平均属性匹配率为98.61%，等监督基线为98.41%。完整配置联合匹配率分别为78.53%和75.98%，按未舍入结果计算，逐种子配对差值为2.56±0.11个百分点。宏平均匹配率按字段汇总，联合匹配率要求同一配置下全部有效字段同时命中。完整属性任务中，本文方法与普通条件扩散模型的单图预设耗时分别为1.445秒和1.334秒，相差约8.34%。
+P0105 [7] 共享属性对比中，本文方法的联合匹配率为98.24%，较B2B和普通条件扩散模型分别高1.17和0.16个百分点。与普通条件扩散模型相比，发色、虹膜颜色和眼镜有无匹配率的均值差异均在0.10个百分点以内。三项条件的匹配率均处于较高区间，方法间差异小于完整配置对比。共享属性结果的解释范围限于发色、虹膜颜色和眼镜有无，完整造型配置的匹配表现依据18项条件对比判断。
+P0106 [7] 5.2 单属性干预与非目标属性保持
+P0107 [7] 单属性干预分别检验发型、脸型、虹膜颜色、眼镜类型和眼镜颜色的修改结果。图4展示前四类干预的目标取值变化、部位掩膜、注意力代理与变化代理。
+P0109 [7] 图4 单属性干预的目标区域与变化范围示意(a)单属性干预的目标区域与注意力代理分布(b)不同方法的单属性干预变化代理对比
+P0110 [7] 图4以同一CartoonSet 100K参考头像的属性配置为起点，分别将发型索引由80替换为0、脸型由3替换为0、虹膜颜色由4替换为0、眼镜类型由7替换为0。每组干预固定配对随机种子，其余属性取值保持一致。图4（a）展示各目标字段的部位掩膜与本文方法的注意力代理，发型与脸型对应较宽的头部和面部区域，虹膜颜色与眼镜类型对应较窄的眼部区域。图4（b）在统一色标下并列呈现ADGAN、普通条件扩散模型与本文方法的变化代理，用于比较各干预的响应位置与扩散范围。图4用于说明目标属性与头像部位的空间对应关系。表3按干预字段汇总目标修改成功率、非目标预测保持率与非目标条件匹配率。
+P0111 [7] 表3 不同方法的单属性修改与非目标属性保持结果
+T02
+Target Attribute | Method | Target Success (%)↑ | Non-target Retention (%)↑ | Non-target Condition Match (%)↑
+Hairstyle | ADGAN (label-adapted) | 91.93±2.93 | 99.43±0.08 | 97.87±0.08
+Hairstyle | Conditional Diffusion | 92.06±2.83 | 99.46±0.10 | 98.06±0.19
+Hairstyle | Ours | 92.84±2.48 | 99.52±0.08 | 98.33±0.19
+Face Shape | ADGAN (label-adapted) | 96.35±1.58 | 99.54±0.03 | 97.68±0.22
+Face Shape | Conditional Diffusion | 96.48±1.41 | 99.56±0.03 | 97.82±0.25
+Face Shape | Ours | 96.48±1.41 | 99.63±0.01 | 98.12±0.25
+Iris Color | ADGAN (label-adapted) | 96.88±1.79 | 99.63±0.09 | 97.85±0.07
+Iris Color | Conditional Diffusion | 97.01±1.58 | 99.64±0.10 | 97.95±0.08
+Iris Color | Ours | 97.66±1.70 | 99.67±0.12 | 98.24±0.11
+Glasses Type | ADGAN (label-adapted) | 96.35±0.23 | 99.53±0.07 | 97.82±0.24
+Glasses Type | Conditional Diffusion | 96.74±0.60 | 99.56±0.06 | 97.96±0.17
+Glasses Type | Ours | 97.01±0.60 | 99.62±0.06 | 98.25±0.15
+Glasses Color | ADGAN (label-adapted) | 95.96±0.45 | 99.48±0.07 | 97.94±0.34
+Glasses Color | Conditional Diffusion | 96.35±0.45 | 99.51±0.05 | 98.09±0.30
+Glasses Color | Ours | 97.01±0.23 | 99.62±0.05 | 98.38±0.25
+P0112 [7] 发型干预的目标修改成功率在三种方法中均为五类干预最低。本文方法在发型干预中的成功率为92.84%，较ADGAN标签条件适配版和普通条件扩散模型分别高0.91和0.78个百分点，本文方法在三个重复种子下所得成功率的样本标准差为2.48个百分点。脸型干预中，本文方法与普通条件扩散模型的目标修改成功率均为96.48%，非目标条件匹配率分别为98.12%和97.82%。
+P0113 [7] 五类单属性干预中，本文方法的非目标预测保持率为99.52%至99.67%，非目标条件匹配率为98.12%至98.38%。非目标条件匹配率要求修改前后的预测均命中原配置指定取值，直接对应局部调整中保留其余指定属性的要求。两项指标的差距表明，部分非目标字段在干预前后获得相同预测，但预测类别偏离原指定取值。局部调整结果需结合目标修改成功率与非目标条件匹配率判断。
+P0114 [7] 5.3 未见属性组合与同条件多方案生成
+P0115 [7] 组合泛化对比以4,439条留出配置及其匹配的已见配置为评价对象。4,439条已见参照记录涉及418个不同测试样本，覆盖29种发型—脸型组合。已见组按配对记录汇总。图5展示留出组合的属性来源与命中情况，以及同一造型配置下四张候选头像的核验结果。表4汇总组合命中率与同条件多方案生成结果。
+P0117 [7] 图5 留出组合匹配与同条件候选核验案例
+P0118 [7] 图5（a）中，发型83和脸型2分别来自训练集中不同的已见搭配，三个方法均命中留出的组合(83,2)。当目标组合为(67,6)时，三个方法均命中脸型6，发型预测均为69，联合判定未通过。图5（b）中，在同一组完整配置下，本文方法与普通条件扩散模型的4个候选均通过核验，ADGAN标签条件适配版有1个候选将眉形索引由指定的8判为3。候选判定据此区分符合原配置的方案差异与属性失配。表4汇总组合泛化与多方案生成结果，各项指标以3个种子的均值±样本标准差表示。
+P0119 [7] 表4 未见属性组合匹配与同条件多方案生成结果
+T03
+Evaluation | Metric | ADGAN (label-adapted) | Conditional Diffusion | Ours
+Matched seen combinations | Hairstyle accuracy (%)↑ | 94.44±0.96 | 95.20±1.52 | 95.64±1.68
+Matched seen combinations | Face shape accuracy (%)↑ | 99.50±0.52 | 99.50±0.52 | 99.58±0.55
+Matched seen combinations | Joint accuracy (%)↑ | 94.21±1.00 | 94.91±1.73 | 95.43±1.88
+Held-out combinations | Hairstyle accuracy (%)↑ | 89.12±0.24 | 89.77±0.24 | 91.14±0.22
+Held-out combinations | Face shape accuracy (%)↑ | 96.48±0.19 | 96.72±0.17 | 97.21±0.11
+Held-out combinations | Joint accuracy (%)↑ | 86.13±0.34 | 86.99±0.38 | 88.75±0.20
+Combination gap | Seen minus held-out joint accuracy (pp)↓ | 8.08±1.09 | 7.92±1.62 | 6.68±1.98
+Multiple candidates | Candidate pass rate (%)↑ | 73.89±0.81 | 75.33±1.07 | 78.78±1.30
+Multiple candidates | Configurations with ≥2 valid candidates (%)↑ | 94.14±1.41 | 95.44±1.48 | 97.27±1.03
+Multiple candidates | Valid candidate pairs↑ | 839.33±24.58 | 871.00±30.05 | 954.67±35.85
+Multiple candidates | LPIPS among valid pairs | 0.13279±0.00091 | 0.13414±0.00094 | 0.13696±0.00080
+P0120 [7] 本文方法在留出组合上的联合命中率为88.75%，较ADGAN标签条件适配版和普通条件扩散模型分别高2.62和1.76个百分点，较自身已见组合低6.68个百分点。从已见组合到留出组合，本文方法的发型命中率下降4.50个百分点，脸型命中率下降2.37个百分点。发型匹配下降幅度更大，是留出组合评价中更突出的差异。结果的解释范围限于训练中分别出现过、联合取值被留出的发型与脸型。
+P0121 [7] 在每组配置生成4张候选头像的条件下，本文方法的候选通过率为78.78%，较普通条件扩散模型高3.45个百分点。至少获得2张合格候选的配置占比为97.27%，对应给定生成预算下同一配置的备选供给情况。在各自通过属性核验的候选对中，本文方法与普通条件扩散模型的平均LPIPS分别为0.13696和0.13414。该差值描述各自合格候选对的平均感知距离，候选方案的审美偏好需通过独立评价确定。
+P0122 [7] 5.4 模块消融、增量对照与误差分析
+P0123 [7] 在CartoonSet 100K上设置完整模型与四种单模块消融配置。统一编码配置将绘制、颜色和比例三组投影替换为同一投影，保留逐字段嵌入。其余三种配置分别移除部位特征解耦损失、空间注意力偏置和属性一致性损失。各配置使用相同的去噪骨干、数据划分、训练预算和采样设置。常规联合匹配率以9,557组完整配置为评价对象，留出组合联合命中率以4,439组发型与脸型配置为评价对象。单属性干预指标在发型、脸型、虹膜颜色和眼镜类型四项任务间等权平均，每项任务在每个种子下评价256对头像。表5汇总完整模型与各消融配置的结果，数值以3个种子的均值±样本标准差表示。
+P0124 [7] 表5 造型属性编码与条件注入模块的消融结果
+T04
+Model Configuration | Standard Joint Accuracy (%)↑ | Target Success (%)↑ | Non-target Retention (%)↑ | Held-out Joint Accuracy (%)↑
+Full Model | 78.53±0.54 | 96.00±0.20 | 99.61±0.03 | 88.75±0.20
+Unified Encoding | 76.74±0.43 | 95.70±0.17 | 99.57±0.03 | 87.62±0.29
+Without Decorrelation Loss | 77.11±0.39 | 95.77±0.15 | 99.58±0.03 | 87.78±0.29
+Without Spatial Bias | 76.38±0.42 | 95.67±0.15 | 99.56±0.03 | 87.43±0.24
+Without Attribute Consistency Loss | 75.37±0.59 | 95.51±0.20 | 99.55±0.03 | 86.77±0.43
+P0125 [7] 采用统一编码后，常规联合匹配率与留出组合联合命中率分别下降1.79和1.13个百分点。移除属性一致性损失后，两项指标分别由78.53%和88.75%降至75.37%和86.77%，为表5中降幅最大的配置。移除空间注意力偏置后，非目标预测保持率由99.61%降至99.56%。移除部位去相关损失后，常规联合匹配率下降1.42个百分点。各项降幅均以完整模型为参照，描述其余模块保留时移除单项模块所对应的变化。
+P0126 [7] 逐步增量比较以普通条件扩散为起点，依次加入属性一致性损失、分组编码、部位去相关损失和空间注意力偏置。分组编码将统一投影替换为绘制、颜色和比例三组投影。部位去相关损失权重设为0.05，空间注意力偏置权重设为1.0。各配置共用CartoonSet 100K训练划分、去噪骨干、训练预算与测试清单。常规测试按9,557组配置统计全部有效字段联合匹配率，组合留出测试按4,439组配置统计发型和脸型同时命中的比例。采用种子2026、3407和8111重复评价，在同一种子内计算相邻配置差值，再汇总均值和样本标准差。
+P0127 [7] 表6 属性监督与造型控制模块的逐步增量结果
+T05
+Config. | Module added | Standard joint accuracy (%) | Standard Δ (pp) | Held-out pair accuracy (%) | Held-out Δ (pp)
+B0 | Conditional Diffusion | 75.74±0.53 | — | 86.99±0.38 | —
+B1 | Attribute consistency loss | 75.98±0.48 | +0.24±0.06 | 87.17±0.36 | +0.18±0.02
+B2 | Grouped encoding | 76.17±0.42 | +0.20±0.06 | 87.35±0.22 | +0.18±0.15
+B3 | Part decorrelation loss | 76.38±0.42 | +0.21±0.05 | 87.43±0.24 | +0.08±0.05
+B4 | Spatial attention bias | 78.53±0.54 | +2.15±0.16 | 88.75±0.20 | +1.32±0.17
+P0128 [7] 在普通条件扩散模型中加入属性一致性损失后，常规联合匹配率由75.74%升至75.98%，留出组合联合命中率由86.99%升至87.17%。对应的配对增量分别为0.24和0.18个百分点。属性一致性损失在普通扩散结构下的加入增量，与其在完整结构下的移除降幅由不同模块配置得到，应分别解释。
+P0129 [7] 以等监督基线B1为参照，完整模型B4的常规联合匹配率和留出组合联合命中率的配对差值分别为2.56±0.11和1.58±0.30个百分点。依次加入分组编码及部位去相关损失，常规联合匹配率分别增加0.20和0.21个百分点，留出组合联合命中率分别增加0.18和0.08个百分点。在上述模块启用后，加入空间注意力偏置对应的两项增量分别为2.15和1.32个百分点，为指定顺序下的最大相邻增量。该结果的解释范围限于表6所设的模块组合与加入顺序。
+P0130 [7] 误差案例显示，单个字段失配即可使完整配置未通过联合核验。图3中的无胡须配置因胡须类型失配而未通过，图5中留出的发型67与脸型6组合则因发型预测偏移而未命中。两类案例分别涉及完整配置中的单字段错误与未见搭配中的部件选择错误。表5的模块差异适用于当前头像构图、属性词表及单项移除设置，具体错误来源仍需结合逐字段记录判断。
+P0131 [7] 5.5 动漫风格头像的共享属性匹配与修改
+P0132 [7] 表7汇总Danbooru-Parsing共享属性评价结果。条件匹配覆盖8种发色—眼镜状态组合。固定噪声干预分别考察发色修改、添加眼镜和移除眼镜时的目标命中与另一属性的条件匹配。
+P0133 [7] 表7 Danbooru-Parsing共享属性匹配与单属性干预结果
+T06
+Task | Metric | Conditional Diffusion | Ours
+Condition matching | Hair color accuracy (%) | 91.93±1.58 | 93.75±1.56
+Condition matching | Glasses state accuracy (%) | 94.79±1.26 | 96.48±1.03
+Condition matching | Joint accuracy (%) | 87.37±1.48 | 90.49±0.98
+Hair color change | Target success (%) | 90.67±2.31 | 92.00±1.00
+Hair color change | Non-target condition match (%) | 93.67±0.58 | 94.67±0.58
+Glasses off to on | Target success (%) | 87.33±4.04 | 89.67±2.08
+Glasses off to on | Non-target condition match (%) | 92.00±6.08 | 95.33±4.04
+Glasses on to off | Target success (%) | 90.67±2.31 | 91.67±3.21
+Glasses on to off | Non-target condition match (%) | 94.33±1.53 | 95.67±0.58
+P0134 [7] 在8种条件组合等权汇总时，本文方法的发色匹配率与眼镜状态匹配率分别为93.75%和96.48%，普通条件扩散模型对应为91.93%和94.79%。两项联合匹配率分别为90.49%和87.37%，按表中数值相差3.12个百分点。该差值对应均衡条件清单，解释范围为所选发色及眼镜状态。
+P0135 [7] 添加眼镜在两种方法中均为目标修改成功率最低的干预。本文方法与普通条件扩散模型对应的成功率分别为89.67%和87.33%，发色条件匹配率分别为95.33%和92.00%。发色修改时，两种方法的非目标眼镜状态匹配率分别为94.67%和93.67%。移除眼镜时，两种方法的目标修改成功率分别为91.67%和90.67%。三类干预反映指定字段修改与另一字段取值保持的差异，评价范围限于发色与眼镜状态。
+P0136 [7] 6 结论
+P0137 [7] 本文提出基于属性解耦与条件扩散的二维卡通角色头像生成方法，将绘制、颜色与比例属性分组编码，结合部位感知注意力和属性一致性监督，实现指定造型配置下的头像生成。在CartoonSet 100K上，本文方法的完整配置联合匹配率和留出组合联合命中率分别为78.53%和88.75%，较等监督基线分别高2.56和1.58个百分点。Danbooru-Parsing补充评价中，本文方法与普通条件扩散模型的发色—眼镜状态联合匹配率分别为90.49%和87.37%。本文将二维头像造型要求落实为可核验的属性配置，并通过目标修改成功率、非目标条件匹配率和合格候选数量，评价单项调整与多方案生成。完整配置评价限于CartoonSet 100K的正面头像及其属性词表，Danbooru-Parsing补充评价限于四类发色与眼镜状态。多视角头像、全身角色造型及更丰富的属性组合仍待检验。后续研究将扩展动漫头像标注，核验不同画风与构图下的属性控制表现。
+P0138 [7] 参考文献
+P0139 [] [1]YAMADA F M, GOIS J P, TAKAHASHI H, BASOLE R C, FERRISE F. The rise of AI-generated anime avatars: trends, challenges, and opportunities[J]. IEEE Computer Graphics and Applications, 2026, 46(2): 112-119. DOI: 10.1109/MCG.2025.3627323.
+P0140 [] [2]RIBEIRO R, DE CARVALHO A V, RODRIGUES N B. Image-based video game asset generation and evaluation using deep learning: a systematic review of methods and applications[J]. IEEE Transactions on Games, 2025, 17(3): 622-630. DOI: 10.1109/TG.2024.3487054.
+P0141 [] [3]MELNIK A, MIASAYEDZENKAU M, MAKARAVETS D, PIRSHTUK D, AKBULUT E, HOLZMANN D, et al. Face generation and editing with StyleGAN: a survey[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(5): 3557-3576. DOI: 10.1109/TPAMI.2024.3350004.
+P0142 [] [4]LIU Y, LI Q, DENG Q, SUN Z, YANG M H. GAN-based facial attribute manipulation[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2023, 45(12): 14590-14610. DOI: 10.1109/TPAMI.2023.3298868.
+P0143 [] [5]XU C, XU Y, ZHANG H, XU X, HE S. DreamAnime: learning style-identity textual disentanglement for anime and beyond[J]. IEEE Transactions on Visualization and Computer Graphics, 2025, 31(8): 4198-4209. DOI: 10.1109/TVCG.2024.3397712.
+P0144 [] [6]JIANG Y, LIU Q, CHEN D, YUAN L, FU Y. AnimeDiff: customized image generation of anime characters using diffusion model[J]. IEEE Transactions on Multimedia, 2024, 26: 10559-10572. DOI: 10.1109/TMM.2024.3415357.
+P0145 [] [7]CAO Y, MENG X, MOK P Y, LEE T Y, LIU X, LI P. AnimeDiffusion: anime diffusion colorization[J]. IEEE Transactions on Visualization and Computer Graphics, 2024, 30(10): 6956-6969. DOI: 10.1109/TVCG.2024.3357568.
+P0146 [] [8]LIN J, ZHAO W, WANG Y. Visual correspondence learning and spatially attentive synthesis via transformer for exemplar-based anime line art colorization[J]. IEEE Transactions on Multimedia, 2024, 26: 6880-6890. DOI: 10.1109/TMM.2024.3358027.
+P0147 [] [9]PU G, MEN Y, MAO Y, JIANG Y, MA W Y, LIAN Z. Controllable image synthesis with attribute-decomposed GAN[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2023, 45(2): 1514-1532. DOI: 10.1109/TPAMI.2022.3161985.
+P0148 [] [10]TAGHIPOUR A, GHAHREMANI M, BENNAMOUN M, MIRI REKAVANDI A, LAGA H, BOUSSAID F. Box it to bind it: unified layout control and attribute binding in text-to-image diffusion models[J]. IEEE Transactions on Multimedia, 2025, 27: 8393-8407. DOI: 10.1109/TMM.2025.3607759.
+P0149 [] [11]HUANG K, DUAN C, SUN K, XIE E, LI Z, LIU X. T2I-CompBench++: an enhanced and comprehensive benchmark for compositional text-to-image generation[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2025, 47(5): 3563-3579. DOI: 10.1109/TPAMI.2025.3531907.
+P0150 [] [12]ZHANG T, LIANG K, DU R, CHEN W, MA Z. Disentangling before composing: learning invariant disentangled features for compositional zero-shot learning[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2025, 47(2): 1132-1147. DOI: 10.1109/TPAMI.2024.3487222.
+P0151 [] [13]XU Y, HE S, WONG K Y K, LUO P. Learning coherent portrait-to-anime translation via latent cyclic transformation[J]. Computational Visual Media, 2026, 12(3): 787-801. DOI: 10.26599/CVM.2025.9450454.
+P0152 [] [14]XIAO W, XU C, MAI J, XU X, LI Y, LI C, et al. Appearance-preserved portrait-to-anime translation via proxy-guided domain adaptation[J]. IEEE Transactions on Visualization and Computer Graphics, 2024, 30(7): 3104-3120. DOI: 10.1109/TVCG.2022.3228707.
+P0153 [] [15]ZHANG J, ZHANG Y. Color consistency anime style transfer based on hybrid structural decomposition network[J]. IEEE Access, 2025, 13: 83335-83347. DOI: 10.1109/ACCESS.2025.3569326.
+P0154 [] [16]WANG P, YANG K, YUAN C, LI H, TANG W, YANG X. Few-shot anime pose transfer[J]. The Visual Computer, 2024, 40(7): 4635-4646. DOI: 10.1007/s00371-024-03447-7.
+P0155 [] [17]ZHANG Z, CHEN J, FU H, ZHAO J, CHEN S Y, GAO L. Text2Face: text-based face generation with geometry and appearance control[J]. IEEE Transactions on Visualization and Computer Graphics, 2024, 30(9): 6481-6492. DOI: 10.1109/TVCG.2023.3349050.
+P0156 [] [18]JIANG Y, HUANG Z, WU T, PAN X, LOY C C, LIU Z. Talk-to-Edit: fine-grained 2D and 3D facial editing via dialog[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(5): 3692-3706. DOI: 10.1109/TPAMI.2023.3347299.
+P0157 [] [19]QU L, SHANG J, YE H, HAN X, FU H. Sketch2Human: deep human generation with disentangled geometry and appearance constraints[J]. IEEE Transactions on Visualization and Computer Graphics, 2025, 31(9): 4480-4492. DOI: 10.1109/TVCG.2024.3403160.
+P0158 [] [20]JIANG K, CHEN S Y, LIU F L, FU H, GAO L. Towards high-quality and disentangled face editing in a 3D GAN[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2025, 47(4): 2533-2544. DOI: 10.1109/TPAMI.2024.3523422.
+P0159 [] [21]OLDFIELD J, TZELEPIS C, PANAGAKIS Y, NICOLAOU M A, PATRAS I. Bilinear models of parts and appearances in generative adversarial networks[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(12): 8568-8579. DOI: 10.1109/TPAMI.2024.3415506.
+P0160 [] [22]XU W, LONG C, NIE Y, WANG G. Disentangled representation learning for controllable person image generation[J]. IEEE Transactions on Multimedia, 2024, 26: 6065-6077. DOI: 10.1109/TMM.2023.3345180.
+P0161 [] [23]DALVA Y, PEHLIVAN H, HATIPOGLU O I, MORAN C, DUNDAR A. Image-to-image translation with disentangled latent vectors for face editing[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2023, 45(12): 14777-14788. DOI: 10.1109/TPAMI.2023.3308102.
+P0162 [] [24]YI R, HU T, XIA M, TANG Y, LIU Y J. FEditNet++: few-shot editing of latent semantics in GAN spaces with correlated attribute disentanglement[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(12): 9975-9990. DOI: 10.1109/TPAMI.2024.3432529.
+P0163 [] [25]LU W, WANG J, JIN X, JIANG X, ZHAO H. FACEMUG: a multimodal generative and fusion framework for local facial editing[J]. IEEE Transactions on Visualization and Computer Graphics, 2025, 31(9): 5130-5145. DOI: 10.1109/TVCG.2024.3434386.
+P0164 [] [26]LI B, LIN X, LIU B, HE Z F, LAI Y K. Lightweight text-driven image editing with disentangled content and attributes[J]. IEEE Transactions on Multimedia, 2024, 26: 1829-1841. DOI: 10.1109/TMM.2023.3289755.
+P0165 [] [27]PLITSIS M, KOUZELIS T, KOROMILAS P, KATSOUROS V, NICOLAOU M A, PANAGAKIS Y. Disentangling local and global semantics in diffusion models for image editing[J]. International Journal of Computer Vision, 2026, 134(4): 1-24. DOI: 10.1007/s11263-025-02694-y.
+P0166 [] [28]HUANG Y, HUANG J, LIU Y, YAN M, LV J, LIU J, et al. Diffusion model-based image editing: a survey[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2025, 47(6): 4409-4437. DOI: 10.1109/TPAMI.2025.3541625.
+P0167 [] [29]YE M, DONG Y, WANG T, ZHOU D, TAN Q, DU B. MaPPA: multimodal controllable person image generation with pose and appearance guidance[J]. IEEE Transactions on Image Processing, 2026, 35: 7149-7164. DOI: 10.1109/TIP.2026.3697647.
+P0168 [] [30]ZHENG J, XU N, LI W, JIANG J, ZHANG X. Semantic-spatial attention for refined object placement in text-to-image synthesis[J]. IEEE Transactions on Multimedia, 2025, 27: 7255-7270. DOI: 10.1109/TMM.2025.3599077.
+P0169 [] [31]XING P, WANG N, SUN Y, TANG J, LI Z. Refine, control and distill: a text-to-image framework for faithful image generation[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2026, 48(3): 2296-2311. DOI: 10.1109/TPAMI.2025.3628109.
+P0170 [] [32]WANG Q, LIU L, JING C, WANG P, ZHANG Y, SHEN C. Learning dual-stream conditional concepts in compositional zero-shot learning[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2025, 47(11): 10076-10093. DOI: 10.1109/TPAMI.2025.3597668.
+P0171 [] [33]YANG L, ZHANG Z, SONG Y, HONG S, XU R, ZHAO Y, et al. Diffusion models: a comprehensive survey of methods and applications[J]. ACM Computing Surveys, 2024, 56(4): 1-39. DOI: 10.1145/3626235.
+P0172 [] [34]TANG W, ZHAO H. Score-based diffusion models via stochastic differential equations[J]. Statistics Surveys, 2025, 19: 28-64. DOI: 10.1214/25-SS152.
+P0173 [] [35]WANG X, CHEN H, TANG S, WU Z, ZHU W. Disentangled representation learning[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(12): 9677-9696. DOI: 10.1109/TPAMI.2024.3420937.
+P0174 [] [36]HONDRA P, MARCZAK D, DEJA K. Variance-covariance regularization improves continual learning[J]. IEEE Access, 2025, 13: 160664-160673. DOI: 10.1109/ACCESS.2025.3603221.
+P0175 [] [37]UELWER T, ROBINE J, WAGNER S S, HÖFTMANN M, UPSCHULTE E, KONIETZNY S, et al. A survey on self-supervised methods for visual representation learning[J]. Machine Learning, 2025, 114(4): 1-56. DOI: 10.1007/s10994-024-06708-7.
+P0176 [] [38]LI L, HOU J, LIU W, FANG Y, YAN J. Diffusion-based facial aesthetics enhancement with 3D structure guidance[J]. IEEE Transactions on Image Processing, 2025, 34: 1879-1894. DOI: 10.1109/TIP.2025.3551077.
+P0177 [] [39]LI Y, ZHOU P, HU H, QIN X, SUN J, XU Y. Text-driven relation manipulation of diffusion imagery[J]. IEEE Transactions on Image Processing, 2026, 35: 7475-7490. DOI: 10.1109/TIP.2026.3685069.
+P0178 [] [40]YAN Y, SHU Y, CHEN S, XUE J H, SHEN C, WANG H. SPL-Net: spatial-semantic patch learning network for facial attribute recognition with limited labeled data[J]. International Journal of Computer Vision, 2023, 131(8): 2097-2121. DOI: 10.1007/s11263-023-01787-w.
+P0179 [] [41]LU H, XU S, WANG J. Multi-dataset fusion for multi-task learning on face attribute recognition[J]. Pattern Recognition Letters, 2023, 173: 72-78. DOI: 10.1016/j.patrec.2023.07.015.
+P0180 [] [42]HOU X, ZHANG X, LIANG H, SHEN L, LAI Z, WAN J. GuidedStyle: attribute knowledge guided style manipulation for semantic face editing[J]. Neural Networks, 2022, 145: 209-220. DOI: 10.1016/j.neunet.2021.10.017.
+P0181 [] [43]FINN T S, DISSON L, FARCHI A, BOCQUET M, DURAND C. Representation learning with unconditional denoising diffusion models for dynamical systems[J]. Nonlinear Processes in Geophysics, 2024, 31(3): 409-431. DOI: 10.5194/npg-31-409-2024.

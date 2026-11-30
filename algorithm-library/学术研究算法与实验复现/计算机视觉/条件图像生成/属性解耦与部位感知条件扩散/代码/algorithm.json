@@ -1,0 +1,1549 @@
+{
+  "name": "属性解耦与部位感知条件扩散",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "属性配置",
+        "条件去噪",
+        "头像方案"
+      ],
+      "steps": [
+        "输入是造型字段与初始噪声",
+        "属性决定需要生成的造型特征",
+        "单项调整与同条件多方案使用不同控制方式"
+      ],
+      "code": [
+        [
+          "输入 = 属性配置 + 初始噪声"
+        ],
+        [
+          "预测噪声 = 去噪网络(含噪图像, 属性条件)"
+        ],
+        [
+          "固定噪声改字段；固定字段换噪声"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是属性解耦与部位感知条件扩散。",
+        "给定发型、颜色和比例等造型字段，再准备一份初始噪声。",
+        "各字段编码后，通过部位空间先验控制条件注入位置，在逐步去噪中形成头像。",
+        "输出可以是一次属性修改，也可以是同条件多种方案。",
+        "下面先看字段如何进入模型。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "用属性描述目标头像",
+          "path": "assets/course_images/input.png",
+          "takeaway": "输入是造型字段与初始噪声",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "在去噪过程中注入造型条件",
+          "nodes": [
+            "字段编码",
+            "部位条件注意力",
+            "预测噪声"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "属性决定需要生成的造型特征",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "两种使用方式",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指定配置",
+              "value": "生成满足属性的头像"
+            },
+            {
+              "label": "局部调整",
+              "value": "只改目标字段，固定噪声"
+            },
+            {
+              "label": "多种方案",
+              "value": "固定属性，更换噪声"
+            },
+            {
+              "label": "核验",
+              "value": "目标命中与其他属性保持"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "单项调整与同条件多方案使用不同控制方式",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：属性字段与有效性",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "字段配对",
+        "状态掩码",
+        "固定条件"
+      ],
+      "steps": [
+        "每个字段使用固定索引与取值范围",
+        "无眼镜仍保留类型标记，屏蔽颜色标记",
+        "单属性修改必须固定其他条件与初始噪声"
+      ],
+      "code": [
+        [
+          "属性[j] = 字段j的离散取值"
+        ],
+        [
+          "联合掩码 = 有效性掩码 × 字段保留掩码"
+        ],
+        [
+          "修改配置 = 原配置仅替换目标字段"
+        ]
+      ],
+      "narration": [
+        "训练时，头像和属性记录一一对应。",
+        "字段索引必须固定，同一个数值不能在不同记录里代表不同含义。",
+        "无眼镜时，眼镜类型仍然有效，但眼镜颜色无效。",
+        "字段有效性与本次保留掩码相乘，决定哪些条件进入模型。",
+        "做单项修改时，只替换目标字段，其余配置、初始噪声和采样顺序保持一致。",
+        "这样才能观察目标条件的作用。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "图像与属性记录一一配对",
+          "path": "assets/course_images/input.png",
+          "takeaway": "每个字段使用固定索引与取值范围",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "类型状态决定关联字段是否有效",
+          "rows": [
+            "字段有效",
+            "字段保留",
+            "联合掩码"
+          ],
+          "columns": [
+            "发色",
+            "眼镜类型",
+            "眼镜颜色"
+          ],
+          "values": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "active_cells": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "无眼镜仍保留类型标记，屏蔽颜色标记",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次修改只替换目标字段",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "完整配置",
+              "value": "18项离散属性，按字段编码"
+            },
+            {
+              "label": "眼镜类型",
+              "value": "11：无眼镜"
+            },
+            {
+              "label": "眼镜颜色",
+              "value": "无效，不能参与条件注入"
+            },
+            {
+              "label": "本次干预",
+              "value": "发色索引1改为2；复用噪声"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "单属性修改必须固定其他条件与初始噪声",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：分组编码与部位关联",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "逐字段编码",
+        "组内投影",
+        "部位聚合"
+      ],
+      "steps": [
+        "属性标记保留字段身份",
+        "去噪使用逐字段标记，去相关使用部位特征",
+        "去噪条件与解耦约束使用不同层次的表示"
+      ],
+      "code": [
+        [
+          "h[j] = 分组投影(字段嵌入) + 字段身份"
+        ],
+        [
+          "字段标记 = 分组投影(独立嵌入) + 字段嵌入"
+        ],
+        [
+          "部位表示 = 聚合(属于该部位的字段标记)"
+        ]
+      ],
+      "narration": [
+        "颜色、绘制和比例分别组织，但每个字段仍保留自己的身份。",
+        "颜色相同不等于字段可以互换。",
+        "每个字段查表得到嵌入，组内共享投影。",
+        "逐字段标记进入去噪网络，保留具体属性条件。",
+        "部位聚合用于去相关约束，不能替代逐字段条件。",
+        "共享发色等直接联动也不能一律强行分离。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "颜色字段对应具体视觉部位",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "属性标记保留字段身份",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "分组共享参数 逐字段保留身份",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "绘制属性",
+              "value": "10项字段"
+            },
+            {
+              "label": "颜色属性",
+              "value": "4项字段"
+            },
+            {
+              "label": "比例属性",
+              "value": "4项字段"
+            },
+            {
+              "label": "两种表示",
+              "value": "逐字段标记注入；部位均值去相关"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "去噪使用逐字段标记，去相关使用部位特征",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "部位均值用于去相关约束",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "部位映射",
+              "value": "字段关联到头发、眉部等区域"
+            },
+            {
+              "label": "去噪输入",
+              "value": "逐字段条件标记"
+            },
+            {
+              "label": "解耦输入",
+              "value": "按部位聚合的特征"
+            },
+            {
+              "label": "直接联动",
+              "value": "共享发色等关系单独保留"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "去噪条件与解耦约束使用不同层次的表示",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "注意力：条件注入到哪个位置",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "图像查询",
+        "空间偏置",
+        "字段归一"
+      ],
+      "steps": [
+        "每个图像位置分别选择属性条件",
+        "空间先验调节权重 不直接裁剪图像",
+        "无效颜色权重为0；类型条件仍保留"
+      ],
+      "code": [
+        [
+          "匹配分数 = Q Kᵀ / √d"
+        ],
+        [
+          "分数 = 内容相似度 + λ log(软先验下限截断值)"
+        ],
+        [
+          "无效字段分数 = −∞；其注意力权重为0"
+        ]
+      ],
+      "narration": [
+        "含噪图像的每个位置生成查询，属性标记生成键和值，先计算内容相似度。",
+        "将部位软先验转成对数偏置，加到匹配分数上。",
+        "它调节条件权重，而不是把图像硬切成不同区域。",
+        "无效颜色字段先屏蔽，再沿属性字段归一化。",
+        "三个字段权重为十一分之一、十一分之十和零。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "图像位置读取属性标记",
+          "nodes": [
+            "图像查询Q",
+            "字段键K和值V",
+            "条件注意力"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个图像位置分别选择属性条件",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "部位先验提供软空间引导",
+          "nodes": [
+            "字段部位映射",
+            "软空间先验",
+            "对数注意力偏置"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "空间先验调节权重 不直接裁剪图像",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "无效字段不进入注意力分母",
+          "labels": [
+            "发色",
+            "眼镜类型",
+            "眼镜颜色"
+          ],
+          "values": [
+            0.09090909090909093,
+            0.9090909090909091,
+            0.0
+          ],
+          "scale": 1,
+          "unit": "字段注意力权重",
+          "highlight": 1,
+          "digits": 3,
+          "takeaway": "无效颜色权重为0；类型条件仍保留",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "训练：去噪 解耦与属性一致",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "噪声预测",
+        "部位解耦",
+        "属性一致"
+      ],
+      "steps": [
+        "先按平方根系数组合信号与噪声",
+        "解耦只约束定义好的部位关系",
+        "冻结分类器参数 仍保留输入梯度"
+      ],
+      "code": [
+        [
+          "x_t = √α_t × x0 + √(1−α_t) × ε"
+        ],
+        [
+          "L解耦 = 指定部位对的交叉相关惩罚"
+        ],
+        [
+          "L = L_noise + λ_dec L_dec + λ_attr L_attr"
+        ]
+      ],
+      "narration": [
+        "训练先给图像加入已知噪声，让网络预测这份噪声。",
+        "含噪输入由信号与噪声按平方根系数组合。",
+        "解耦损失约束没有直接联动的部位对，减少属性牵动。",
+        "合理共享的造型关系则按字段定义保留。",
+        "重建头像经过冻结属性分类器，计算有效字段一致性损失。",
+        "分类器参数冻结，梯度仍回到重建图像。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "用已知噪声构造去噪目标",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "真实信号 x0",
+              "value": "1.0（标量）"
+            },
+            {
+              "label": "给定噪声",
+              "value": "0.5"
+            },
+            {
+              "label": "信号保留系数",
+              "value": "0.64"
+            },
+            {
+              "label": "加噪结果 xt",
+              "value": "1.10"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "先按平方根系数组合信号与噪声",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "对非直接联动部位施加约束",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "部位特征",
+              "value": "按预定义映射聚合"
+            },
+            {
+              "label": "相关性",
+              "value": "计算部位间交叉相关"
+            },
+            {
+              "label": "约束范围",
+              "value": "无直接造型联动的部位对"
+            },
+            {
+              "label": "目标",
+              "value": "减少无关属性相互牵动"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "解耦只约束定义好的部位关系",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "联合目标训练去噪网络",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "去噪损失",
+              "value": "预测加入图像的噪声"
+            },
+            {
+              "label": "解耦损失",
+              "value": "固定无直接联动部位对的交叉相关"
+            },
+            {
+              "label": "属性一致性",
+              "value": "冻结分类器评价重建头像"
+            },
+            {
+              "label": "梯度路径",
+              "value": "冻结分类器参数，仍向输入回传梯度"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "冻结分类器参数 仍保留输入梯度",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "采样：从噪声到可核验头像",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "噪声预测",
+        "逐步更新",
+        "属性核验"
+      ],
+      "steps": [
+        "属性条件在各次去噪中持续参与",
+        "重复去噪直到采样序列结束",
+        "生成完成后再核对目标与非目标属性"
+      ],
+      "code": [
+        [
+          "x0估计 = (xt − 噪声系数 × 预测噪声) / 信号系数"
+        ],
+        [
+          "xt → DDIM更新 → x下一步"
+        ],
+        [
+          "通过 = 目标命中 且 必检非目标字段保持"
+        ]
+      ],
+      "narration": [
+        "采样从初始噪声开始。",
+        "每一步读取当前含噪图像与同一份属性条件，预测噪声并估计干净图像。",
+        "按照DDIM采样序列更新到下一时间步，重复直到结束。",
+        "固定噪声与采样配置可以重复比较字段修改。",
+        "生成结束后逐字段核对目标属性，同时检查未修改字段是否保持。",
+        "多方案比较也采用同一套核验规则。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "每一步读取当前图像与条件",
+          "nodes": [
+            "当前含噪图像",
+            "条件噪声预测",
+            "估计干净图像"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "属性条件在各次去噪中持续参与",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "按固定采样序列更新图像",
+          "nodes": [
+            "当前估计",
+            "DDIM更新",
+            "下一时间步"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "重复去噪直到采样序列结束",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "最终头像需要逐字段核验",
+          "path": "assets/course_images/input.png",
+          "takeaway": "生成完成后再核对目标与非目标属性",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：注意力与单步重建",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "屏蔽归一",
+        "条件加权",
+        "单步重建"
+      ],
+      "steps": [
+        "无效颜色权重为0；类型条件仍保留",
+        "无效字段即使值很大，也不应流入条件输出",
+        "重建先减噪声 再除信号系数"
+      ],
+      "code": [
+        [
+          "无效字段分数 = −∞；其注意力权重为0"
+        ],
+        [
+          "条件输出 = 注意力权重 × 值向量"
+        ],
+        [
+          "x0估计 = (x_t−√(1−α_t) ε预测) / √α_t"
+        ]
+      ],
+      "narration": [
+        "给定字段相似度与空间先验后，先屏蔽无效颜色，再沿字段维归一化，得到三个注意力权重。",
+        "设三个值向量截面为二、四和九十九。",
+        "第三项权重为零，加权后只剩前两项，总和约三点八一八。",
+        "若当前信号为一点一，预测噪声为零点五，就先减去噪声分量，再除以信号系数，重建为一。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "bars",
+          "caption": "在有效字段上分配注意力",
+          "labels": [
+            "发色",
+            "眼镜类型",
+            "眼镜颜色"
+          ],
+          "values": [
+            0.09090909090909093,
+            0.9090909090909091,
+            0.0
+          ],
+          "scale": 1,
+          "unit": "字段注意力权重",
+          "highlight": 1,
+          "digits": 3,
+          "takeaway": "无效颜色权重为0；类型条件仍保留",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "条件向量是字段值的加权和",
+          "rows": [
+            "值向量截面",
+            "加权贡献"
+          ],
+          "columns": [
+            "发色",
+            "眼镜类型",
+            "眼镜颜色"
+          ],
+          "values": [
+            [
+              2.0,
+              4.0,
+              99.0
+            ],
+            [
+              0.18181818181818182,
+              3.6363636363636362,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              2
+            ]
+          ],
+          "digits": 3,
+          "notes": [],
+          "takeaway": "无效字段即使值很大，也不应流入条件输出",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "从含噪信号恢复干净信号",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "当前含噪信号",
+              "value": "xt = 1.10"
+            },
+            {
+              "label": "预测噪声",
+              "value": "0.50（给定）"
+            },
+            {
+              "label": "重建公式",
+              "value": "(1.10−0.60×0.50)/0.80"
+            },
+            {
+              "label": "重建结果",
+              "value": "x0估计 = 1.00"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "重建先减噪声 再除信号系数",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "局部控制：保留与合理联动",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "目标字段",
+        "共享部位",
+        "候选变化"
+      ],
+      "steps": [
+        "数据配对与单字段干预要分别理解",
+        "一个字段可以合理影响多个关联部位",
+        "同噪声做干预，换噪声做同条件多方案"
+      ],
+      "code": [
+        [
+          "修改配置 = 完整配置仅替换目标字段"
+        ],
+        [
+          "共享发色 → 对应多个部位软先验"
+        ],
+        [
+          "单属性：固定z；多候选：固定属性、重采样z"
+        ]
+      ],
+      "narration": [
+        "发型字段控制对应造型，但普通数据配对还可能有其他差异。",
+        "做干预时仍要固定其余条件。",
+        "同一个发色字段可能关联头发、眉毛和胡须。",
+        "这样的共同变化属于字段定义内的联动。",
+        "固定完整属性、重新采样噪声，得到同条件多种方案。",
+        "固定噪声、只改字段，则用于检查局部控制。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "造型字段映射到视觉部位",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "数据配对与单字段干预要分别理解",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "共享发色关联多个部位",
+          "nodes": [
+            "发色字段",
+            "头发 眉毛 胡须",
+            "共享条件响应"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "一个字段可以合理影响多个关联部位",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "用噪声与字段区分两种生成任务",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "单项修改",
+              "value": "只替换发色；复用初始噪声"
+            },
+            {
+              "label": "同条件多方案",
+              "value": "属性全固定；另采样噪声"
+            },
+            {
+              "label": "推理过程",
+              "value": "DDIM逐步确定性去噪"
+            },
+            {
+              "label": "输出核查",
+              "value": "目标字段匹配与非目标保持"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "同噪声做干预，换噪声做同条件多方案",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(图像, 属性, 有效掩码) → 去噪权重"
+        ],
+        [
+          "生成(属性, 初始噪声, 权重) → 头像"
+        ],
+        [
+          "核验(头像, 配置) → 字段匹配结果"
+        ]
+      ],
+      "narration": [
+        "训练入口接收图像与完整属性。",
+        "联合噪声、解耦和属性一致损失，保存去噪网络。",
+        "生成入口接收属性、初始噪声和固定采样配置，逐步去噪返回头像。",
+        "核验入口比较目标配置与候选字段，分别保存目标命中和非目标保持。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "图像与属性",
+            "加噪联合训练",
+            "保存去噪网络"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "属性与噪声",
+            "DDIM采样",
+            "候选头像"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "候选与配置",
+            "逐字段核验",
+            "命中与保持"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按属性配置划分"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "部位解耦"
+            },
+            {
+              "label": "待检验2",
+              "value": "空间先验"
+            },
+            {
+              "label": "待检验3",
+              "value": "属性一致监督"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "目标字段命中"
+            },
+            {
+              "label": "指标2",
+              "value": "非目标属性保持"
+            },
+            {
+              "label": "指标3",
+              "value": "联合属性匹配"
+            },
+            {
+              "label": "指标4",
+              "value": "生成质量与采样开销"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "无效字段变化 条件输出不变",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "改变记录",
+        "零权重",
+        "相同输出"
+      ],
+      "steps": [
+        "其余有效字段与初始噪声保持相同",
+        "无效字段的加权贡献恒为零",
+        "屏蔽应该消除无效字段的影响"
+      ],
+      "code": [
+        [
+          "仅改变已屏蔽字段"
+        ],
+        [
+          "0 × 无效字段值 = 0"
+        ],
+        [
+          "条件甲 = 条件乙 = 42/11"
+        ]
+      ],
+      "narration": [
+        "设无眼镜状态不变，只把无效颜色的记录值从九十九改为九百九十九。",
+        "其余条件和噪声保持相同。",
+        "无效字段权重为零，无论记录值多大，对条件向量的贡献都为零。",
+        "两条记录都得到四十二除十一。",
+        "这个不变关系可以直接检查掩码是否真的生效。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "仅改变无效眼镜颜色记录",
+          "rows": [
+            "记录甲",
+            "记录乙"
+          ],
+          "columns": [
+            "发色值",
+            "眼镜类型值",
+            "无效颜色值"
+          ],
+          "values": [
+            [
+              2,
+              4,
+              99
+            ],
+            [
+              2,
+              4,
+              999
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "digits": 0,
+          "takeaway": "其余有效字段与初始噪声保持相同",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "无效颜色不参与条件加权",
+          "rows": [
+            "注意权重"
+          ],
+          "columns": [
+            "发色",
+            "眼镜类型",
+            "无效颜色"
+          ],
+          "values": [
+            [
+              0.09090909090909091,
+              0.9090909090909091,
+              0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              2
+            ]
+          ],
+          "digits": 3,
+          "takeaway": "无效字段的加权贡献恒为零",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "两条记录得到相同条件截面",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "记录甲",
+              "value": "2/11 + 40/11 + 0"
+            },
+            {
+              "label": "记录乙",
+              "value": "2/11 + 40/11 + 0"
+            },
+            {
+              "label": "结果",
+              "value": "两者均为42/11≈3.818"
+            },
+            {
+              "label": "控制条件",
+              "value": "有效字段与噪声相同"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "屏蔽应该消除无效字段的影响",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "无效字段",
+        "归一化轴",
+        "干预控制"
+      ],
+      "steps": [
+        "无效字段",
+        "归一化轴",
+        "干预控制"
+      ],
+      "code": [
+        [
+          "无眼镜 → 类型有效，颜色无效"
+        ],
+        [
+          "Σ字段注意力 = 1"
+        ],
+        [
+          "单属性比较 → 固定噪声与其他字段"
+        ]
+      ],
+      "narration": [
+        "无眼镜时保留类型条件。",
+        "屏蔽颜色字段；无效记录不应进入条件向量。",
+        "每个位置沿属性字段分配注意力，不能误沿空间位置归一化成另一种操作。",
+        "比较单属性修改时固定噪声和其余字段；多方案生成则固定字段、更换噪声。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "无效字段",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "无眼镜但存在颜色值"
+            },
+            {
+              "label": "预期行为",
+              "value": "颜色权重为零"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "无效字段",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "归一化轴",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "图像位置读取属性"
+            },
+            {
+              "label": "预期行为",
+              "value": "沿字段维归一"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "归一化轴",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "干预控制",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "只替换一个属性"
+            },
+            {
+              "label": "预期行为",
+              "value": "其余配置与噪声固定"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "干预控制",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "属性与掩码",
+        "条件去噪",
+        "候选核验"
+      ],
+      "steps": [
+        "属性与掩码",
+        "条件去噪",
+        "候选核验"
+      ],
+      "code": [
+        [
+          "训练(图像, 属性, 有效掩码) → 去噪权重"
+        ],
+        [
+          "生成(属性, 初始噪声, 权重) → 头像"
+        ],
+        [
+          "核验(头像, 配置) → 字段匹配结果"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "属性与掩码",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "属性与掩码",
+            "条件去噪",
+            "候选核验"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "条件去噪",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "候选核验",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "c264747a9f0b29148bb0673106fec4f6908a89b009ab93063036dd3cef373c31",
+  "synthetic_example": {
+    "fields": [
+      "共享发色",
+      "眼镜类型",
+      "眼镜颜色"
+    ],
+    "mask": [
+      1,
+      1,
+      0
+    ],
+    "spatial_prior": [
+      0.1,
+      1.0,
+      1.0
+    ],
+    "attention": [
+      0.09090909090909093,
+      0.9090909090909091,
+      0.0
+    ],
+    "values": [
+      2,
+      4,
+      99
+    ],
+    "condition": 3.818181818181818,
+    "glasses_type": 11,
+    "edit": {
+      "target": "发色",
+      "before": 1,
+      "after": 2,
+      "same_noise": true
+    },
+    "x0": 1.0,
+    "epsilon": 0.5,
+    "alpha_t": 0.64,
+    "alpha_s": 0.81,
+    "xt": 1.1,
+    "reconstructed": 1.0,
+    "next_state": 1.1179449471770337
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "基于属性解耦与条件生成的动漫角色造型智能设计方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "属性解耦与部位感知条件扩散"
+  },
+  "image_enhancement": {
+    "course_picture_states": 6,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "004",
+    "title": "无效字段变化 条件输出不变",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

@@ -1,0 +1,16 @@
+﻿001 农村居民金融韧性识别 算法文档补充
+
+算法核心名称：问卷状态联合编码与累计阈值CatBoost
+学术版文档：outputs/问卷状态联合编码与累计阈值CatBoost_算法讲解与代码演示_学术版.docx
+文档按用户提供学术版模板逐槽填写，11个章节、15张表格、7页，保留原排版与自动页码。核心数学表达为可编辑Word原生公式。
+内容包括16字段及问卷状态、25列应急向量、三路阈值CatBoost、保序PAVA、概率重建、后验中位数、代码入口、实验结果和适用范围。
+课堂演算采用现有V2视频的同一组数值。文章实验值均注明表2或表5，未当作本机重新训练结果。现有视频、字幕和冻结音轨保持原哈希。
+
+运行核心演示：python demo_document.py --check
+输出：outputs/demo_document_result.json；包括微型案例和60种问卷状态、1000组投影/决策核对。
+重新生成文档：先执行 python -m pip install -r document-requirements.txt，再执行 python build_document.py .
+文档配置：doc_data.json；学术模板：materials/academic_template.docx；源文：materials/source.docx。
+校对记录：work/doc-template-fidelity.json、work/document-supplement-review.json。
+包内文件校验：python verify_package.py；编辑后manifest需要重新生成。
+
+文档SHA256：222234f8e20602900e0ff8f33d5c85abbd5d566344cf8e5c1e5b5a05968813d2

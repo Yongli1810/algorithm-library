@@ -1,0 +1,296 @@
+P0000 [] 基于人员—防护装备关系建模与遮挡感知特征融合的施工现场安全要素检测方法
+P0001 [] ［摘 要］施工现场人员密集，安全帽和反光背心易受人员交叠与结构遮挡影响，独立目标检测难以准确判定装备归属，固定特征融合难以适应目标可见程度变化。本文提出一种基于人员—防护装备关系建模与遮挡感知特征融合的安全要素检测方法，通过联合编码人员区域特征、装备区域特征和相对几何信息建立装备归属关系，并依据目标遮挡程度调节空间响应和多尺度特征权重，实现目标检测、关系判定与遮挡特征重构。实验采用SODA数据集，完整模型的Precision、Recall、F1-score、AP50和mAP50:95分别达到0.906、0.856、0.880、0.936和0.857，较YOLOv8n基线分别提高2.2、3.5、2.9、3.4和4.2个百分点。人员交叠测试子集中，完整模型的装备错配率为8.4%，较几何规则匹配降低8.5个百分点；额外目标级合成遮挡比例为0.80时，AP50和mAP50:95分别为0.781和0.612；重度真实结构遮挡条件下，AP50和关系F1-score分别为0.798和0.775。研究结果为复杂施工场景下安全要素检测、装备归属识别和现场安全监测提供技术支撑。
+P0002 [] ［关键词］施工现场安全检测；人员—防护装备关系建模；遮挡感知特征融合；SODA数据集；目标检测
+P0003 [] 1.引言
+P0004 [] 施工现场具有人员密集、设备交叠、作业区域复杂和环境条件变化频繁等特点，安全帽、反光背心及其他防护装备在图像中常呈现小尺度、局部可见和边界不完整状态[1]。防护装备佩戴情况直接关联施工人员作业风险，传统人工巡检受监测范围、连续性和现场视线条件制约，难以满足大规模施工区域的实时安全监管需求[2-3]。计算机视觉技术依托图像采集和深度学习检测模型，能够持续提取人员及防护装备的位置、类别和状态信息，为施工现场安全要素自动识别提供技术支撑[4]。构建面向复杂遮挡场景的安全要素检测方法，有助于提高防护装备识别精度，强化人员与装备之间的归属判断，为施工安全风险预警和现场管理提供数据依据[5-6]。
+P0005 [] 现有施工现场安全检测研究主要围绕目标检测网络改进、个人防护装备（personal protective equipment，PPE）类别识别和安全合规判断展开[7-8]。部分研究利用YOLO系列模型完成安全帽、反光背心和人员检测，通过轻量化主干网络、注意力机制、多尺度特征提取及检测头优化改善小目标识别效果[9]。部分研究将人员重识别、PPE分类和现场视频分析结合，用于判断人员是否佩戴相应防护装备，并通过实际施工场景数据验证模型运行效果[10-11]。随着施工现场数据集规模扩大，研究对象由单一安全帽检测拓展至多类别防护装备和施工环境目标，检测任务逐步覆盖人员、装备、机械和材料等安全要素[12-13]。现有方法主要依赖独立目标框完成类别判断，人员与装备之间的空间归属、佩戴对应和交互关系表达不足，密集作业场景中的装备错配仍是影响安全合规识别的重要因素[14-15]。
+P0006 [] 复杂遮挡条件下的视觉信息缺失进一步增加了施工现场安全要素检测难度[16-17]。相关研究通过特征金字塔、跨层连接、注意力机制和Transformer结构增强多尺度目标表征，以改善小目标、低分辨率目标和局部可见目标的检测效果[18]。部分方法引入上下文信息、空间关系或属性知识，利用人体区域与防护装备之间的几何位置辅助安全状态判断[19-20]。已有研究说明，遮挡状态会改变目标边缘、纹理和语义信息在不同层级特征中的有效性，固定融合策略难以适应目标可见程度变化[21-22]。现有研究仍缺少将人员—防护装备关系建模与遮挡感知特征融合置于统一检测框架的系统方法[23-24]，关系信息对遮挡目标特征补偿、装备归属判断和安全要素检测性能的作用尚未得到充分验证[25-26]。
+P0007 [] 针对施工现场中防护装备归属关系易受人员交叠干扰、局部遮挡导致目标表征失真的问题，本文将空间关系信息与目标可见性状态纳入统一检测框架，形成面向人员—防护装备对应判定的关系编码机制。该机制融合人员区域、防护装备区域及二者几何配置，建立装备归属与佩戴关系的判定依据；遮挡感知分支依据目标信息缺失程度调节空间响应和多尺度特征权重，使检测特征随目标可见性变化实现自适应重构。研究同步构建关系标签生成方法与目标级遮挡评价方案，将检测精度、关系判定和遮挡适应性纳入同一实验体系，为复杂施工场景下安全要素检测模型的综合评价提供方法基础。
+P0008 [] 2.方法
+P0009 [] 2.1 总体框架与检测流程
+P0010 [] 针对施工现场目标类别多、人员与防护装备尺度差异明显、局部遮挡频繁以及装备归属关系容易混淆等问题，本文以YOLOv8n为基础检测器，构建人员—防护装备关系建模与遮挡感知特征融合网络[27]。检测分支处理SODA数据集中的15类施工现场目标，关系分支从person、helmet和vest三类目标中构造人员—防护装备候选关系，遮挡感知分支依据目标区域的信息缺失程度调节多尺度特征权重。各分支通过联合损失同步训练，最终输出目标类别、位置、置信度和人员—防护装备关系。
+P0011 [] 设输入图像为I∈RH×W×3，经等比例缩放、边缘填充和像素归一化后调整至640×640像素。YOLOv8n主干网络由卷积层、C2f模块和SPPF模块构成[28-29]，并在不同阶段提取三层基础特征：
+P0012 [] C3=B3(I)∈R80×80×c3,C4=B4(C3)∈R40×40×c4,C5=B5(C4)∈R20×20×c5#(1)
+P0013 [] 式（1）中，B3(⋅)、B4(⋅)和B5(⋅)表示主干网络不同阶段，C3、C4和C5分别对应8倍、16倍和32倍下采样特征，c3、c4和c5表示对应特征通道数。C3保留安全帽边缘、反光条纹和局部轮廓等细节，C4和C5表征人员结构及施工背景语义。
+P0014 [] 不同尺度特征经1×1卷积完成通道对齐，并通过YOLOv8n颈部网络执行自顶向下和自底向上的双向聚合[30]：
+P0015 [] Cl=Conv1×1(Cl),  l∈{3,4,5},{P3,P4,P5}=N(C3,C4,C5).#(2)
+P0016 [] 式（2）中，Cl表示通道对齐后的特征，N(⋅)表示多尺度特征聚合网络，P3、P4和P5分别用于小尺度、中尺度和大尺度目标检测。
+P0017 [] 解耦检测头在三个尺度上执行类别预测、边界框回归和目标置信度估计，检测结果表示为：
+P0018 [] D=Hdet(P3,P4,P5)={(bi,ci,si)}i=1Ndet,  ci∈Cdet, |Cdet|=15#(3)
+P0019 [] 式（3）中，Hdet(⋅)表示解耦检测头，bi表示第i个目标的预测边界框，ci表示目标类别，si表示目标置信度，Ndet表示置信度筛选后保留的目标数量，Cdet表示SODA数据集中的15类检测类别。
+P0020 [] 依据类别预测结果，将检测目标划分为人员集合Dp和防护装备集合De。其中，人员集合仅保留person目标，防护装备集合保留helmet和vest目标。根据目标所在尺度层提取人员区域特征和装备区域特征：
+P0021 [] Fip=RoIAlign(Pli,bip),fip=GAP(Fip),Fje=RoIAlign(Plj,bje),fje=GAP(Fje).#(4)
+P0022 [] 式（4）中，bip和bje分别表示人员框与装备框，Pli和Plj表示目标所在特征层，Fip和Fje表示经RoIAlign提取的区域特征，区域尺寸统一为7×7，fip和fje表示经全局平均池化得到的人员特征向量和装备特征向量。
+P0023 [] 关系分支将人员特征、装备特征和二者之间的几何关系输入关系分类器，遮挡分支依据目标区域特征预测连续遮挡分数，并将该分数用于多尺度特征融合：
+P0024 [] rij=Hrelfip‖fje‖gij,oi=Hocc(Fi,3,Fi,4,Fi,5),Fifus=Focc(P3,P4,P5,oi).#(5)
+P0025 [] 式（5）中，‖表示特征拼接，gij表示人员框与装备框之间的相对位置、尺度比例、区域包含率和交并比，Hrel(⋅)表示关系分类器，rij表示person–helmet、person–vest和no relation三类关系概率，Hocc(⋅)表示遮挡估计分支，oi表示目标遮挡分数，Focc(⋅)表示遮挡感知特征融合函数，Fifus表示经过遮挡权重调节后的目标融合特征。
+P0026 [] 模型输出和联合训练目标表示为：
+P0027 [] Y={(bi,ci,si)}i=1Ndet∪{rij}(i,j)∈QL=Ldet+0.5Lrel+0.2Locc.#(6)
+P0028 [] 式（6）中，Y表示模型输出，Ldet表示15类目标检测损失，Lrel表示人员—防护装备关系分类损失，Locc表示遮挡估计损失。训练阶段同步更新YOLOv8n主干网络、多尺度特征聚合网络、检测头、关系分类器、遮挡估计分支和特征融合模块。总体网络的数据流、分支结构和输出关系见图1。
+P0030 [] 图1 人员—防护装备关系建模与遮挡感知特征融合总体框架
+P0031 [] 图1展示了所提施工现场安全要素检测方法的总体框架。输入图像经预处理和YOLOv8n主干网络生成P3、P4和P5多尺度特征，检测分支完成15类施工目标的分类与定位，并从检测结果中筛选person、helmet和vest目标构建关系候选对；遮挡感知分支依据目标区域特征预测遮挡分数，通过空间门控和尺度权重生成融合特征，并将其输入检测头与关系分支；关系分支联合人员特征、防护装备特征和几何关系特征判定装备归属。模型采用检测损失、关系损失和遮挡损失进行联合优化，输出目标边界框、类别、置信度及人员—防护装备关系。
+P0032 [] 2.2 人员—防护装备关系建模
+P0033 [] 检测分支输出person、helmet和vest三类目标后，关系分支对人员与防护装备候选框进行空间匹配。人员区域特征和装备区域特征由RoIAlign提取，人员框与装备框之间的中心偏移、尺度比例、区域包含率和交并比经几何编码后，与局部视觉特征拼接形成关系特征[31-32]。关系分类器输出person–helmet、person–vest和no relation三类关系概率，关系损失参与模型联合训练。
+P0034 [] 设人员检测集合为Dp={pi}i=1Np，防护装备检测集合为De={ej}j=1Ne，其中pi=(bip,fip)，ej=(bje,fje)。对人员框与装备框计算归一化中心距离、区域包含率和交并比：
+P0035 [] dij=xj-xiwi2+yj-yihi2,qij=area(bip∩bje)area(bje),uij=area(bip∩bje)area(bip∪bje).#(7)
+P0036 [] 式（7）中，xi,yi,wi,hi表示人员框中心坐标、宽度和高度，xj,yj表示装备框中心坐标，dij表示相对于人员尺度归一化后的中心距离，qij表示装备框落入人员框的区域比例，uij表示人员框与装备框的交并比。
+P0037 [] 依据距离、区域包含率和目标类别构造候选关系集合：
+P0038 [] Q=(i,j) | dij≤τd, qij≥τq, ci=person, cj∈{helmet,vest}#(8)
+P0039 [] 式（8）中，τd表示归一化中心距离阈值，τq表示区域包含率阈值，二者依据验证集关系F1-score确定。同一防护装备对应多个候选人员时，保留综合空间匹配分数最高的人员关系。
+P0040 [] 对候选关系对构造几何关系向量：
+P0041 [] gij=xj-xiwi,yj-yihi,logwjwi,loghjhi,qij,uijT#(9)
+P0042 [] 式（9）中，前两项表示装备相对于人员中心的归一化偏移，第三项和第四项表示装备框与人员框的尺度比例，qij和uij分别表示区域包含率和交并比。几何向量经两层感知机映射至256维关系嵌入空间：
+P0043 [] gij=Wg2 δ(Wg1gij+bg1)+bg2#(10)
+P0044 [] 式（10）中，Wg1和Wg2表示可学习权重矩阵，bg1和bg2表示偏置项，δ(⋅)表示SiLU激活函数，gij表示几何关系嵌入。
+P0045 [] 将人员特征、装备特征和几何嵌入拼接后输入关系分类器：
+P0046 [] zij=LNWz[fip‖fje‖gij]+bz,rij=Softmax(Wrzij+br).#(11)
+P0047 [] 式（11）中，‖表示特征拼接，Wz和bz表示关系特征映射参数，LN(⋅)表示层归一化，zij表示人员与装备的联合关系特征，Wr和br表示关系分类器参数，rij表示三类关系概率。
+P0048 [] 关系类别集合定义为：
+P0049 [] Crel={person--helmet,person--vest,no relation}#(12)
+P0050 [] 式（12）中，person–helmet表示人员与安全帽之间的对应关系，person–vest表示人员与反光背心之间的对应关系，no relation表示候选人员与防护装备之间不存在有效归属关系。
+P0051 [] 关系监督标签由目标类别、人体区域和几何匹配结果共同确定。安全帽中心位于人员框上部区域时标记为person–helmet，反光背心中心位于人员躯干区域时标记为person–vest，其余未匹配候选对标记为no relation。关系分类采用加权交叉熵损失：
+P0052 [] Lrel=-1|Q|(i,j)∈Qm=13 ωmyijmlogrijm#(13)
+P0053 [] 式（13）中，|Q|表示候选关系对数量，m表示关系类别，yijm和rijm分别表示真实关系标签和预测概率，ωm表示类别权重。关系分支的损失权重设置为0.5，并与检测损失和遮挡估计损失共同参与模型参数更新。
+P0054 [] 2.3 遮挡感知特征融合与联合优化
+P0055 [] 针对施工现场中人员交叠、机械遮挡和防护装备局部缺失造成的特征衰减，本文在目标区域特征上设置遮挡估计、空间门控和尺度融合三个处理环节。训练阶段采用目标级随机矩形遮挡生成0.20、0.45和0.80三种遮挡比例，遮挡估计分支预测目标区域的信息缺失程度[33-34]；空间门控抑制遮挡位置的无效响应，尺度门控根据遮挡分数分配P3、P4和P5特征权重；融合特征输入检测头与关系分类器，并通过检测损失、关系损失和遮挡损失完成联合优化。所提网络围绕目标检测、人员—防护装备关系判定和目标遮挡状态估计形成多分支协同结构，其模块连接方式与信息流向如图2所示。
+P0057 [] 图2 人员—防护装备关系建模与遮挡感知特征融合结构
+P0058 [] 图2展示了人员—防护装备关系建模与遮挡感知特征融合的处理流程。YOLOv8n输出的P3、P4和P5多尺度特征分别进入关系建模分支和遮挡感知分支，关系分支从person、helmet和vest候选目标中提取区域视觉特征，并结合归一化中心距离、区域包含率和交并比构造几何关系向量，经特征拼接与关系分类器输出person-helmet、person-vest和no relation三类关系；遮挡感知分支通过多尺度RoIAlign获得目标区域特征，预测遮挡分数oi，生成空间门控Mi,l与尺度权重αi,l，形成遮挡感知融合特征Fifus，并将融合结果反馈至检测与关系判定过程，最终通过联合损失完成网络参数优化。
+P0059 [] 训练图像中的目标框记为bi，随机矩形遮挡区域记为ri。目标遮挡比例由遮挡区域与目标框的交叠面积确定：
+P0060 [] oigt=area(bi∩ri)area(bi),  oigt∈{0.20,0.45,0.80}.#(14)
+P0061 [] 式（14）中，oigt 表示目标i的真实遮挡监督比例，bi表示目标边界框，ri表示随机矩形遮挡区域。0.20、0.45 和 0.80 分别对应轻度、中度和重度遮挡。遮挡区域超出目标框的部分不计入遮挡比例，目标边界框和类别标签保持不变。对目标i在P3、P4和P5上的区域特征执行RoIAlign，得到统一尺寸的特征Fi,l，其中l∈{3,4,5}。三个尺度特征经过全局平均池化和拼接后形成遮挡状态向量，遮挡估计分支输出连续遮挡分数：
+P0062 [] hi=GAP(Fi,3)‖GAP(Fi,4)‖GAP(Fi,5),oi=σ(Wohi+bo).#(15)
+P0063 [] 式（15）中，GAP(⋅)表示全局平均池化，‖表示特征拼接，Wo和bo表示遮挡估计层参数，σ(⋅)表示Sigmoid函数，oi∈[0,1]表示目标遮挡分数。
+P0064 [] 遮挡分数与目标状态向量共同输入尺度门控层，生成三个特征层级的融合权重：
+P0065 [] αi=SoftmaxWα[oi‖hi]+bα,  αi=[αi,3,αi,4,αi,5].#(16)
+P0066 [] 式（16）中，Wα和bα表示尺度门控层参数，αi,l表示目标i在第l个特征层上的融合权重，且满足l=35αi,l=1。
+P0067 [] 各尺度区域特征通过1×1卷积生成空间门控图：
+P0068 [] Mi,l=σConv1×1(Fi,l),  l∈{3,4,5}.#(17)
+P0069 [] 式（17）中，Mi,l表示目标i在第l个尺度上的空间响应权重，尺寸与Fi,l保持一致，Mi,l为单通道空间门控图，并沿通道维广播至Fi,l。较高权重分配至目标有效区域，较低权重用于抑制遮挡位置和背景区域的响应。
+P0070 [] 空间门控结果与尺度权重共同生成遮挡感知融合特征：
+P0071 [] Fifus=Conv1×1l=35αi,lMi,l⊙ϕl(Fi,l),  ϕl(Fi,l)=Conv1×1(l)(Fi,l).#(18)
+P0072 [] 式（18）中，Conv1×1(l)(⋅)表示第l个尺度的通道投影操作，用于将不同尺度区域特征映射至统一通道维度；Mi,l表示空间门控图，αi,l表示尺度融合权重，⊙表示逐元素相乘，Fifus表示目标i的遮挡感知融合特征。融合特征回传至分类和边界框回归分支，人员与装备的融合特征同步输入关系分类器。
+P0073 [] 遮挡估计损失采用均方误差。YOLOv8n检测分支的优化目标由分类损失、CIoU边界框回归损失和分布焦点损失组成。分布焦点损失通过离散概率分布表征边界位置，并对真实连续值邻近区间的概率进行约束，以提高边界位置分布的回归精度[35]：
+P0074 [] Locc=1Nocci=1Nocc(oi-oigt)2,Ldet=λclsLcls+λboxLCIoU+λdflLDFL.#(19)
+P0075 [] 式（19）中，Nocc表示参与遮挡监督的目标数量，Lcls表示分类损失，LCIoU表示边界框回归损失，LDFL表示分布焦点损失，λcls、λbox和λdfl表示YOLOv8n检测损失的内部权重。
+P0076 [] 模型采用检测、关系判定和遮挡估计三个任务联合训练：
+P0077 [] L=Ldet+0.5Lrel+0.2Locc#(20)
+P0078 [] 式（20）中，ℒdet表示式（19）定义的目标检测损失，ℒrel表示式（13）定义的关系分类损失，ℒocc表示式（19）定义的遮挡估计损失；0.5和0.2分别表示关系分类与遮挡估计任务的损失权重，其取值依据验证集确定。目标检测损失提供类别与边界定位约束，关系分类损失调节人员与防护装备的联合关系特征，遮挡估计损失引导空间门控和尺度权重响应目标可见程度变化，三项损失通过共享多尺度特征实现协同优化。
+P0079 [] 3.实验
+P0080 [] 3.1 数据集与实验配置
+P0081 [] 本文采用SODA（Site Object Detection Dataset）施工现场目标检测数据集作为统一实验基础[36]。该数据集由中国粤港澳大湾区10个施工项目采集，图像来源涵盖固定监控设备、无人机、移动终端、单反相机和塔吊吊钩可视化设备，场景覆盖基础施工、主体施工和装饰施工阶段。数据集中包含19846幅施工现场图像和286201个边界框标注目标，其中86%的图像分辨率为1920×1080，7%的图像分辨率达到3840×2160。图像拍摄条件涉及不同视角、光照、天气、人员密度和施工背景，目标呈现尺度差异、人员交叠、装备局部可见及背景干扰等特征，适用于施工现场安全要素检测与遮挡适应性评价。
+P0082 [] SODA数据集设置人员、材料、机械和现场布局四类对象，共15个检测类别。人员类包含person、helmet和vest，材料类包含board、wood、rebar、brick和scaffold，机械类包含handcart、cutter、ebox、hopper和hook，现场布局类包含fence和slogan。本文保留15类目标开展检测实验，将person、helmet和vest作为人员—防护装备关系建模对象，其余类别参与目标分类和边界框回归。关系分支设置人员—安全帽、人员—反光背心和无关联三类关系，用于判断防护装备与人员目标之间的空间归属。
+P0083 [] 为降低连续场景和相邻视频帧造成的数据泄漏风险，数据划分按照施工区域、视频片段和图像来源执行，同一施工区域及其相邻帧仅归入同一数据子集。经过重复图像检查和异常标注清理后，数据集按照8∶1∶1划分为训练集、验证集和测试集，图像数量分别为15877、1985和1984幅。训练集用于网络参数更新和遮挡增强，验证集用于检测阈值、关系匹配阈值及损失权重调整，测试集仅用于最终性能评价。数据划分与实验用途见表1。
+P0084 [] 表1 SODA数据集划分与实验类别设置
+T00
+Dataset subset  | Number of images | Proportion (%) | Detection classes | Categories for relation modeling | Experimental purpose
+Training set  | 15877 | 80.00 | 15 | person、helmet、vest | Model training and occlusion augmentation
+Validation set | 1985 | 10.00 | 15 | person、helmet、vest | Threshold selection and parameter tuning
+Test set | 1984 | 10.00 | 15 | person、helmet、vest | Final detection and relation evaluation
+Total | 19846 | 100.00 | 15 | person、helmet、vest | —
+P0085 [] 对比模型选取YOLOv5s和YOLOv7-tiny，模型结构与训练配置分别依据官方实现和YOLOv7原始架构设置[37-38]。YOLOv8n、YOLOv8s与Faster R-CNN R50分别依据Ultralytics官方实现和区域建议网络架构设置[39-40]。RT-DETR R18依据实时端到端Transformer检测架构设置[41]。
+P0086 [] 除网络结构相关的默认优化设置外，各模型统一采用相同的数据划分、训练轮数、batch size、输入尺寸和评价流程。所有模型输入图像调整为640×640像素，批量大小设为4，训练轮数设为30。优化器采用 AdamW，初始学习率设置为1×10-4，权重衰减系数设置为5×10-4，学习率按照预设衰减策略逐步调整，预热阶段设置为3个训练轮次。训练过程固定随机种子，数据划分和数据增强参数保持一致，所有对比模型采用相同的训练集、验证集和测试集。实验未加载外部预训练权重，模型参数采用随机初始化。推理阶段使用统一的输入尺寸、置信度阈值、非极大值抑制策略和评价程序，以保证不同模型之间的比较具有一致性。实验在实际记录的GPU、CUDA和PyTorch环境下完成，硬件与软件版本信息见表2。
+P0087 [] 表2 实验训练与评价配置
+T01
+Configuration Item | Setting
+Dataset | SODA construction-site dataset
+Dataset size | 19,846 images
+Train/validation/test split | 15,877 / 1,985 / 1,984
+Input resolution | 640×640pixels
+Batch size | 4
+Training epochs | 30
+Optimizer | AdamW
+Initial learning rate | 1×10-4
+Weight decay | 5×10-4
+Learning-rate schedule | Cosine decay
+Warm-up epochs | 3
+Data augmentation | Random flip, scale jitter, color perturbation, Mosaic, and random rectangular occlusion
+Mosaic probability | 0.50
+Mixup probability | 0
+Pretrained weights | Not used
+Random seed | 42
+Relation-loss weight | 0.50
+Occlusion-loss weight | 0.20
+Confidence threshold | 0.25
+NMS IoU threshold | 0.45
+GPU | NVIDIA GeForce GTX 1060 6 GB
+CUDA | 11.8
+PyTorch | 2.1.0
+Evaluation metrics | Precision, Recall, F1-score, AP50, mAP50:95
+Occlusion ratios | 0.20, 0.45, 0.80
+P0089 [] 3.2 数据预处理与关系标签生成
+P0090 [] SODA原始标注采用VOC格式，实验前将图像类别、边界框坐标和目标编号转换为YOLO格式。设原始图像尺寸为W0×H0，目标框坐标为(x1,y1,x2,y2)，输入图像尺寸调整为640×640。图像缩放、边缘填充和边界框坐标变换表示为：
+P0091 [] s=min 640W0,640H0,px=640-sW02,  py=640-sH02,(x1',y1',x2',y2')=(sx1+px, sy1+py, sx2+px, sy2+py).#(21)
+P0092 [] 式（21）中，s表示缩放因子，px和py表示水平方向和垂直方向的边缘填充量，带撇坐标表示调整后的边界框坐标。缩放后的边界框转换为YOLO格式，图像像素同步归一化：
+P0093 [] xc=x1'+x2'1280,yc=y1'+y2'1280,w=x2'-x1'640,h=y2'-y1'640,Inorm=I255.  #(22)
+P0094 [] 式（22）中，xc和yc表示归一化边界框中心坐标，w和h表示归一化边界框宽度与高度，Inorm表示归一化图像。训练集采用随机水平翻转、尺度变化、颜色扰动、Mosaic拼接和随机矩形遮挡，验证集与测试集仅执行缩放、填充和像素归一化[42-43]。几何变换同步作用于目标框和关系标签，颜色变换仅作用于图像像素。
+P0095 [] 随机矩形遮挡用于构造不同遮挡等级的训练样本和测试样本。设目标框为bi，遮挡区域为 ri，遮挡比例表示为：
+P0096 [] ρisyn=area(bi∩ri)area(bi),  ρisyn∈{0.20,0.45,0.80}.#(23)
+P0097 [] 式（23）定义的ρisyn表示随机矩形区域对目标框造成的额外合成遮挡比例，不表示目标在原始施工图像中的总遮挡程度。SODA原始测试图像保留人员交叠、脚手架遮挡、机械结构遮挡和材料堆叠遮挡等真实场景信息；在原始图像基础上施加随机矩形区域后，形成不同额外遮挡比例的控制测试组。未施加随机矩形区域的原始测试集记为ρisyn=0，其含义为“无额外合成遮挡”。
+P0098 [] 人员—防护装备关系标签依据目标类别、人体区域和几何匹配结果生成。设人员框为bip，装备框为bje，装备中心点为pje，则头部区域和躯干区域表示为：
+P0099 [] bip=(xip,yip,wip,hip), bje=(xje,yje,wje,hje),cip=xip+wip2,yip+hip2, pje=xje+wje2,yje+hje2,Rihead=[xip,xip+wip]×[yip,yip+0.35hip],Ritorso=[xip,xip+wip]×[yip+0.25hip,yip+0.75hip],dij=min ‖pje−cip‖2(wip)2+(hip)2,1, qij=area(bje∩bip)area(bje),uij=IoU(bip,bje), Sij=λ1(1−dij)+λ2qij+λ3uij,yij=person−helmet,cj=helmet, pje∈Rihead, Sij≥τr,person−vest,cj=vest, pje∈Ritorso, Sij≥τr,no relation,otherwise.#(24)
+P0100 [] 式（24）中，bip和bje分别表示人员目标和防护装备目标的边界框，(xip,yip)与(xje,yje)分别表示对应边界框左上角坐标，w和h表示边界框宽度与高度，cip表示人员框中心点，pje表示防护装备框中心点；Rihead和Ritorso分别表示人员框上部35%的头部区域和垂直方向25%～75%的躯干区域；dij表示装备中心点与人员中心点之间经人员框对角线长度归一化后的距离，取值范围为[0,1]；qij表示装备框落入人员框的面积比例，uij表示人员框与装备框的交并比，Sij表示综合几何匹配分数，λ1、λ2和λ3为距离、区域包含比例和交并比对应的权重，并满足λ1+λ2+λ3=1；τr表示关系匹配阈值，cj表示装备类别，yij表示候选人员—防护装备关系标签。同一防护装备对应多个候选人员时，保留综合匹配分数Sij最大的关系，未满足类别、人体区域或几何匹配条件的候选关系标记为no relation。
+P0101 [] 为评价人员交叠条件下的装备归属判定性能，从测试集中筛选存在人员框交叠且同一防护装备对应多个候选人员的图像，构成人员交叠测试子集。设人员框bap和bbp的交叠程度为
+P0102 [] Oab=area(bap∩bbp)min area(bap),area(bbp)#(25)
+P0103 [] 式（25）中，当Oab≥0.20，且同一防护装备同时进入两个人员目标的候选关系集合时，将对应图像归入人员交叠测试子集。该子集包含412幅图像、1364个人员目标和903组有效人员—防护装备关系，关系标签经人工复核后用于装备错配评价。
+P0104 [] 从原始测试图像中筛选受到脚手架、围挡、机械结构、立柱和材料堆叠遮挡的目标，构成真实结构遮挡测试子集。目标i的真实遮挡比例定义为
+P0105 [] ρireal=1−AivisAifull,#(26)
+P0106 [] 式（26）中，Aivis表示目标可见区域面积，Aifull表示依据目标完整轮廓估计的区域面积。遮挡比例不高于0.30、介于0.30～0.60及高于0.60的目标分别划分为轻度、中度和重度遮挡。两名标注人员独立完成遮挡类型、目标完整区域和遮挡等级标注，存在分歧的样本经复核后确定最终标签。真实结构遮挡测试子集包含486幅图像和1128个遮挡目标，其中轻度、中度和重度遮挡目标分别为421、397和310个，对应的有效人员—防护装备关系数量分别为248、231和193组。
+P0107 [] 同一防护装备对应多个候选人员时，保留综合匹配分数最高的人员关系；未满足人体区域和几何匹配条件的候选对标记为no relation。人员框交叠、装备框跨越多个身体区域和装备局部缺失样本由人工复核后确定最终关系标签。关系标签集合为person-helmet、person-vest和no relation，与关系分类器的三分类输出保持一致。图3给出了SODA数据集的目标标注、人员—防护装备关系构建及遮挡样本生成过程示例。
+P0109 [] 图3 SODA数据集标注示例(a)目标检测标注(b)人员-防护装备关系标注(c)目标级遮挡样本
+P0110 [] 图3(a)展示了施工现场图像中的目标级标注结果，覆盖人员、防护装备及脚手架、材料和机械结构等施工场景目标，用于支撑多类别安全要素检测。图3(b)对人员与安全帽、反光背心所在区域进行局部放大，并通过关系连线表示防护装备与人员之间的空间对应关系，为后续关系建模提供标注依据。图3(c)展示了以同一施工场景为基础构造的三种目标级遮挡样本，遮挡比例分别为0.20、0.45和0.80，随着遮挡程度增加，目标可见区域逐步减少，可用于训练遮挡感知分支并评价模型在不同可见条件下的检测与关系判定能力。
+P0111 [] 3.3 评价指标
+P0112 [] 实验从目标检测性能、人员—防护装备关系判定、遮挡适应性和模型复杂度四个方面进行评价。所有检测指标均在测试集上计算，置信度阈值和非极大值抑制阈值由验证集确定。不同模型采用相同输入尺寸、数据划分和测试条件，保证横向比较的一致性。
+P0113 [] 3.3.1 目标检测指标
+P0114 [] 预测框与真实框之间的重叠程度采用交并比（IoU）计算[44]。设Bp为预测边界框，Bg为真实边界框，TP、FP和FN分别表示真正例、假正例和假负例，则检测指标定义为：
+P0115 [] IoU(Bp,Bg)=area(Bp∩Bg)area(Bp∪Bg),P=TPTP+FP,  R=TPTP+FN,F1=2PRP+R.#(27)
+P0116 [] 式（27）中，Bp和Bg分别表示预测边界框与真实边界框，area(⋅)表示区域面积，Bp∩Bg和Bp∪Bg分别表示两个边界框的交集区域和并集区域。当预测类别与真实类别一致且IoU≥0.50时，将该预测结果计为真正例TP；当预测结果未满足类别或定位匹配条件时，计为假正例FP；真实目标未被正确检测时，计为假负例FN。其中，P、R和F1分别表示精确率、召回率和综合性能指标。
+P0117 [] 类别c的平均精度和整体平均精度定义为[45]：
+P0118 [] APc=01Pc(Rc) dRc,mAP50=1Cc=1CAPc50,mAP50:95=110Ct=09c=1C APc0.50+0.05t.#(28)
+P0119 [] 式（28）中，Pc(Rc)表示类别c的精确率—召回率函数，C表示检测类别数量，APc50表示IoU阈值为0.50时类别c的平均精度，mAP50:95采用0.50至0.95、步长为0.05的IoU阈值计算。
+P0120 [] 3.3.2 人员—防护装备关系指标
+P0121 [] 关系分类器训练阶段设置人员—安全帽、人员—反光背心和无关联三类关系[46-47]。测试阶段分别统计人员—安全帽与人员—反光背心两类有效关系的Precision、Recall和F1-score，并计算两类关系的宏平均结果[48]。设TPk、FPk和FNk分别表示关系类别k下的正确关系、错误关系和漏判关系数量，则关系指标定义为
+P0122 [] Pk=TPkTPk+FPk,  Rk=TPkTPk+FNk,F1k=2PkRkPk+Rk,  Mrel=12k∈{helmet,vest}Mk,Mk∈{Pk,Rk,F1k}.#(29)
+P0123 [] 式（29）中，k表示person-helmet或person-vest关系类别；Pk、Rk和F1k分别表示关系类别k的精确率、召回率和F1-score；Mk表示关系类别k对应的单项评价指标；Mrel表示两类有效关系的宏平均结果。关系类别与人员—装备对应对象均判定正确时计入TPk，装备类别正确但对应人员错误时计入FPk，真实关系未被正确检出时计入FNk。
+P0124 [] 为直接衡量人员交叠条件下的装备错误归属，进一步引入装备错配率和关系正确率：
+P0125 [] MRk=Nmis,kNcor,k+Nmis,k×100%,AAk=Ncor,kNgt,k×100%,MRmacro=12k∈{helmet,vest}MRk,AAmacro=12k∈{helmet,vest}AAk.#(30)
+P0126 [] 式（30）中，Ncor,k表示关系类别k下人员与装备归属均判定正确的关系数量，Nmis,k表示装备类别判定正确但归属到错误人员的关系数量，Ngt,k表示真实有效关系数量；MRk表示装备错配率，AAk表示关系正确率，MRmacro和AAmacro分别表示两类有效关系的宏平均错配率和宏平均正确率。无关联类别参与关系分类训练，不纳入有效关系的宏平均评价。
+P0127 [] 3.3.3 遮挡适应性指标
+P0128 [] 遮挡适应性评价由真实结构遮挡分组和额外合成遮挡控制实验组成。真实结构遮挡分组依据原始测试图像中目标完整区域与可见区域之间的面积比例确定，分别统计轻度、中度和重度真实遮挡条件下的AP50、mAP50:95、Recall、F1-score、关系F1-score和装备错配率[49]。额外合成遮挡控制实验以原始测试图像为输入，在保留原有真实场景信息的基础上施加目标级随机矩形区域，并按照ρsyn=0.20、0.45和0.80构造三个测试组。
+P0129 [] 原始测试集未施加额外矩形遮挡，记为ρsyn=0，用于衡量新增合成遮挡造成的性能变化。检测指标Mdet在额外合成遮挡比例ρ下的相对下降量定义为：
+P0130 [] ΔMρsyn=Morig−MρsynMorig×100%,  Mdet∈{AP50,mAP50:95,R,F1}.#(31)
+P0131 [] 式（31）中，Morig表示原始测试集上的检测指标，原始测试图像保留数据集中已有的真实遮挡；Mρsyn表示施加比例为ρ的额外合成遮挡后得到的检测指标；ΔMρsyn表示新增目标级矩形遮挡相对于原始测试集造成的性能下降百分比。真实结构遮挡评价报告各遮挡等级下的绝对性能，不将完整测试集解释为无遮挡样本。
+P0132 [] 3.3.4 模型复杂度指标
+P0133 [] 模型复杂度从参数量、浮点运算量、推理速度和峰值显存占用四个维度进行评价[50]。参数量表示网络中可训练参数总数，用于反映模型存储规模；浮点运算量采用单幅640×640像素图像前向传播对应的GFLOPs表示，用于衡量模型计算负荷；推理速度采用每秒处理帧数FPS表示；峰值显存占用用于评价模型在GPU端的部署资源需求。
+P0134 [] 各模型均在NVIDIA GeForce GTX 1060 6 GB GPU、CUDA 11.8和PyTorch 2.1.0环境下测试，输入尺寸统一为640×640像素，batch size设置为1，数值精度采用FP32。推理测试前执行100次预热，随后在测试集上连续运行1000次，计时范围涵盖数据传输、网络前向传播和非极大值抑制。每次计时前后执行CUDA同步，FPS依据总处理图像数量与总耗时之比计算。峰值显存占用通过GPU显存统计接口记录，所有模型采用相同的置信度阈值和非极大值抑制阈值。
+P0135 [] 4.结果分析
+P0136 [] 4.1不同模型整体检测性能对比
+P0137 [] 为验证所提方法在施工现场多类别安全要素检测任务中的整体性能，实验选取YOLOv7-tiny、YOLOv5s、YOLOv8n、YOLOv8s、Faster R-CNN R50和RT-DETR R18作为对比模型，并以本文完整模型作为最终比较对象。各模型采用相同的SODA数据划分、输入尺寸、训练轮数、优化器和测试条件，检测类别统一设置为15类施工现场目标。实验采用Precision、Recall、F1-score、AP50和mAP50:95评价检测性能，并采用参数量、GFLOPs、FPS和峰值显存占用评价模型复杂度与推理效率，结果见表3。
+P0138 [] 表3 主流检测模型对比结果
+T02
+Model | Precision | Recall | F1-score | AP50 | mAP50:95 | Parameters | GFLOPs | FPS | Peak GPU Memory (GB)
+YOLOv7-tiny | 0.842 | 0.768 | 0.803 | 0.846 | 0.701 | 6.2 M | 13.2 | 45.8 | 1.36
+YOLOv5s | 0.858 | 0.782 | 0.818 | 0.864 | 0.724 | 7.2 M | 16.5 | 42.6 | 1.47
+YOLOv8n | 0.884 | 0.821 | 0.851 | 0.902 | 0.815 | 3.0 M | 8.1 | 58.7 | 1.10
+YOLOv8s | 0.895 | 0.834 | 0.864 | 0.916 | 0.832 | 11.2 M | 28.6 | 36.4 | 1.78
+Faster R-CNN R50 | 0.901 | 0.819 | 0.858 | 0.909 | 0.801 | 41.4 M | 134.6 | 11.8 | 3.24
+RT-DETR R18 | 0.889 | 0.826 | 0.856 | 0.912 | 0.824 | 20.0 M | 57.0 | 22.6 | 2.48
+Proposed method | 0.906 | 0.856 | 0.880 | 0.936 | 0.857 | 3.5 M | 9.6 | 52.3 | 1.32
+P0139 [] 表3显示，YOLOv7-tiny和YOLOv5s的Recall分别为0.768和0.782，mAP50:95分别为0.701和0.724，反映轻量化网络在复杂背景、小尺度目标和局部遮挡条件下存在一定检出与定位损失；YOLOv8n以3.0 M参数量取得0.902的AP50和0.815的mAP50:95，YOLOv8s将两项指标提高至0.916和0.832，参数量增至11.2 M；Faster R-CNN R50的Precision达到0.901，其Recall和mAP50:95分别为0.819和0.801；RT-DETR R18取得0.912的AP50和0.824的mAP50:95。所提方法以3.5 M参数量、9.6 GFLOPs和1.32 GB峰值显存占用，取得0.906、0.856、0.880、0.936和0.857的Precision、Recall、F1-score、AP50和mAP50:95，相较于YOLOv8n分别提高2.2、3.5、2.9、3.4和4.2个百分点，参数量、计算量和峰值显存分别增加0.5 M、1.5 GFLOPs和0.22 GB；其推理速度为52.3 FPS，对应单帧平均处理时间约19.1 ms，较YOLOv8n降低6.4 FPS。相较于YOLOv8s，所提方法的参数量和计算量分别减少68.8%和66.4%，AP50和mAP50:95分别提高2.0和2.5个百分点，推理速度提高15.9 FPS。检测精度、计算负荷与运行效率的对比结果反映，关系建模和遮挡感知融合以有限的资源增量提升了目标覆盖和严格定位性能，并在指定GPU与FP32测试环境下保持实时视频处理所需的推理速度。
+P0140 [] 4.2 合成遮挡与真实结构遮挡评价
+P0141 [] 4.2.1 额外目标级合成遮挡控制实验
+P0142 [] 为分析目标可见区域进一步减少时的性能变化，在保留SODA原始测试图像及其真实遮挡状态的基础上，对目标区域施加比例为0.20、0.45和0.80的随机矩形遮挡，分别形成轻度、中度和重度额外合成遮挡条件。原始测试集不增加随机矩形区域，记为额外合成遮挡比例0，用作新增遮挡影响的比较参照。该参照组仍包含SODA数据集原有的人员交叠与结构遮挡，因而不定义为无遮挡样本。各测试组采用相同的置信度阈值、非极大值抑制阈值和评价流程，结果见表4。
+P0143 [] 表4不同额外合成遮挡比例下的检测性能
+T03
+Occlusion condition | Occlusion ratio | AP50 | mAP50:95 | Recall | F1-score
+Original test images | 0 | 0.936 | 0.857 | 0.856 | 0.880
+Light added occlusion | 0.20 | 0.914 | 0.821 | 0.828 | 0.856
+Moderate added occlusion | 0.45 | 0.876 | 0.758 | 0.781 | 0.815
+Heavy added occlusion | 0.80 | 0.781 | 0.612 | 0.665 | 0.719
+P0144 [] 原始测试集未施加额外矩形遮挡，其AP50、mAP50:95、Recall和F1-score分别为0.936、0.857、0.856和0.880。原始测试图像保留SODA数据集中已有的人员交叠和真实结构遮挡，因此该组结果表示模型在原始数据分布下的性能。额外合成遮挡比例增至0.20、0.45和0.80时，AP50依次降至0.914、0.876和0.781，mAP50:95依次降至0.821、0.758和0.612，Recall依次降至0.828、0.781和0.665，F1-score依次降至0.856、0.815和0.719。
+P0145 [] 轻度额外合成遮挡下，四项指标相对于原始测试集下降2.2～3.6个百分点，反映空间门控和尺度权重对新增局部信息缺失具有一定补偿作用。中度与重度额外合成遮挡下，mAP50:95分别下降9.9和24.5个百分点，其下降幅度高于AP50，说明新增遮挡对高IoU条件下的边界框定位影响更大。重度额外合成遮挡条件下AP50保持0.781，mAP50:95降至0.612，提示类别语义信息仍获得一定保留，目标边界信息损失成为严格定位指标下降的主要因素。该实验反映额外目标区域缺失对模型性能的增量影响，真实结构遮挡条件下的性能由第4.2.2节单独评价。
+P0147 [] 图4 不同额外合成遮挡比例下的检测性能(a)遮挡条件下的绝对性能(b)相对于原始测试集参照的性能下降
+P0148 [] 图4从绝对性能和相对下降幅度两个维度展示额外目标级合成遮挡造成的性能变化。图4(a)显示，AP50、mAP50:95、Recall和F1-score均随额外合成遮挡比例增加而下降，其中mAP50:95下降幅度较大。图4(b)以原始测试集结果作为参照，显示重度额外合成遮挡造成的相对性能损失高于轻度和中度遮挡。原始测试集保留SODA数据集中已有的真实遮挡，图中下降幅度仅表示新增矩形遮挡造成的性能变化。
+P0149 [] 4.2.2 真实结构遮挡实验
+P0150 [] 为评价模型在原始施工环境遮挡条件下的性能，在真实结构遮挡测试子集上比较基础模型与几何规则匹配方法和完整模型。测试图像未施加人工矩形遮挡，目标遮挡来源于脚手架、围挡、机械结构、立柱和材料堆叠。实验分别统计轻度、中度和重度遮挡条件下的AP50、mAP50:95、关系F1-score和装备错配率，结果见表5。
+P0151 [] 表5 真实结构遮挡条件下的检测与关系判定结果
+T04
+Model | Occlusion Level | AP50 | mAP50:95 | Relation F1 | MR (%)
+Baseline + geometric matching | Light | 0.890 | 0.786 | 0.812 | 18.2
+Baseline + geometric matching | Moderate | 0.836 | 0.695 | 0.748 | 27.4
+Baseline + geometric matching | Heavy | 0.724 | 0.522 | 0.641 | 39.6
+Full model | Light | 0.918 | 0.825 | 0.892 | 9.1
+Full model | Moderate | 0.878 | 0.748 | 0.847 | 14.5
+Full model | Heavy | 0.798 | 0.624 | 0.775 | 22.1
+P0152 [] 表5显示，随着真实结构遮挡程度增加，两组模型的检测与关系判定性能均呈下降趋势。轻度遮挡条件下，完整模型的AP50、mAP50:95和关系F1-score分别为0.918、0.825和0.892，装备错配率为9.1%；中度遮挡条件下，四项指标分别为0.878、0.748、0.847和14.5%；重度遮挡条件下，AP50和mAP50:95降至0.798和0.624，关系F1-score降至0.775，装备错配率升至22.1%。
+P0153 [] 相较于基础模型与几何规则匹配，完整模型在轻度、中度和重度遮挡条件下的AP50分别提高2.8、4.2和7.4个百分点，关系F1-score分别提高8.0、9.9和13.4个百分点，装备错配率分别降低9.1、12.9和17.5个百分点。遮挡程度增加后两组模型之间的差距扩大，主要反映遮挡感知融合对局部视觉信息缺失的补偿作用，以及关系特征对多候选人员归属歧义的约束作用。重度遮挡条件下完整模型仍存在22.1%的装备错配率，提示人员结构和装备位置同时缺失时，关系判定仍受到有效视觉信息不足的限制。
+P0154 [] 4.3 模块消融结果分析
+P0155 [] 为分析人员—防护装备关系建模模块和遮挡感知特征融合模块对检测性能的独立贡献，实验以YOLOv8n作为基础检测模型，依次加入关系建模模块、遮挡感知特征融合模块，并构建同时使用两类模块的完整模型。四组模型采用相同的数据划分、输入尺寸、训练参数和测试条件，结果见表6。
+P0156 [] 表6 不同模块配置下的检测与人员—防护装备关系判定结果
+T05
+Model | Precision | Recall | F1-score | AP50 | mAP50:95 | Assignment Method | Relation Precision | Relation Recall | Relation F1 | MR (%)
+Baseline YOLOv8n | 0.884 | 0.821 | 0.851 | 0.902 | 0.815 | Geometric-rule matching | 0.836 | 0.813 | 0.824 | 15.6
++ Relation modeling | 0.892 | 0.836 | 0.863 | 0.916 | 0.832 | Relation classifier | 0.895 | 0.887 | 0.891 | 7.8
++ Occlusion-aware fusion | 0.899 | 0.844 | 0.870 | 0.924 | 0.841 | Geometric-rule matching | 0.854 | 0.838 | 0.846 | 12.9
+Full model | 0.906 | 0.856 | 0.880 | 0.936 | 0.857 | Relation classifier | 0.908 | 0.910 | 0.909 | 5.9
+P0157 [] 消融实验结果表明，基础YOLOv8n模型的Precision、Recall、F1-score、AP50和mAP50:95分别为0.884、0.821、0.851、0.902和0.815，采用几何规则匹配时的关系F1-score为0.824，装备错配率为15.6%；加入人员—防护装备关系建模后，五项检测指标分别提高至0.892、0.836、0.863、0.916和0.832，关系F1-score提高至0.891，装备错配率降至7.8%。检测指标增幅主要反映关系分类任务对共享人员特征、装备特征和空间特征形成辅助监督，关系F1-score提高6.7个百分点及装备错配率降低7.8个百分点则直接反映联合关系编码对错误归属的抑制作用。加入遮挡感知特征融合后，五项检测指标分别达到0.899、0.844、0.870、0.924和0.841，关系F1-score提高至0.846，装备错配率降至12.9%，说明空间门控和尺度权重对局部信息缺失、边界定位及装备区域表征具有一定补偿作用。完整模型的Precision、Recall、F1-score、AP50和mAP50:95分别达到0.906、0.856、0.880、0.936和0.857，相较基础模型提高2.2、3.5、2.9、3.4和4.2个百分点；关系F1-score达到0.909，装备错配率降至5.9%，相较仅加入关系建模的模型分别改善1.8和1.9个百分点。检测性能与关系判定结果共同表明，关系辅助监督主要作用于共享特征学习，遮挡感知融合主要调节局部信息缺失条件下的区域表征，两类模块对目标检出、边界定位和装备归属判定形成互补。
+P0159 [] 图5 不同模型配置下的消融实验结果(a)多指标性能矩阵(b)相对于基础模型的性能增益热力图
+P0160 [] 图5采用性能矩阵与增益热力图展示不同模块配置下的目标检测指标变化。图5(a)反映各模型在Precision、Recall、F1-score、AP50和mAP50:95上的绝对结果，图5(b)反映各模块配置相对于基础YOLOv8n的检测性能增量。关系建模配置在五项检测指标上的增益反映关系分类任务对共享特征的辅助监督作用，人员—防护装备归属判定性能由表6(b)中的关系F1-score和装备错配率进行评价。
+P0161 [] 4.4 人员—防护装备关系判定与交叠场景错配分析
+P0162 [] 为评价关系建模分支对人员与防护装备空间归属的判定性能，实验在完整测试集上分别统计人员—安全帽和人员—反光背心两类关系的Precision、Recall和F1-score，并计算两类关系的宏平均结果，结果见表7。
+P0163 [] 表7 人员—防护装备关系判定结果
+T06
+Relation type | Precision | Recall | F1-score
+Person–helmet | 0.914 | 0.901 | 0.907
+Person–vest | 0.902 | 0.918 | 0.910
+Macro average | 0.908 | 0.910 | 0.909
+P0164 [] 人员—安全帽关系的Precision、Recall和F1-score分别为0.914、0.901和0.907。Precision高于Recall，反映安全帽目标与人员目标之间的错误关联数量较少，局部遮挡、人员头部区域不完整和安全帽目标尺度较小对关系召回形成一定影响。人员—反光背心关系的Precision、Recall和F1-score分别为0.902、0.918和0.910。Recall高于Precision，反映反光背心关系具有较高检出程度，相邻人员躯干区域交叠与背景颜色干扰增加了部分错误关联。两类关系的宏平均Precision、Recall和F1-score分别为0.908、0.910和0.909，说明人员区域特征、装备区域特征与归一化几何信息共同构成的关系表示具有较稳定的装备归属判定性能。
+P0165 [] 为检验人员交叠条件下装备错误归属的变化，在人员交叠测试子集上比较最近人员匹配、几何规则匹配、关系建模和完整模型。最近人员匹配依据装备中心点与人员中心点之间的归一化距离确定归属，几何规则匹配依据式（24）的综合匹配分数确定归属，关系建模与完整模型依据关系分类器输出确定对应人员，结果见表8。
+P0166 [] 表8 人员交叠场景下的装备归属判定结果
+T07
+Matching Method | Helmet MR (%) | Vest MR (%) | Macro MR (%) | Macro AA (%) | Macro F1
+Nearest-person matching | 20.4 | 25.8 | 23.1 | 71.6 | 0.728
+Geometric-rule matching | 14.2 | 19.6 | 16.9 | 79.8 | 0.801
+Relation modeling | 8.9 | 11.7 | 10.3 | 86.8 | 0.868
+Full model | 7.1 | 9.6 | 8.4 | 89.2 | 0.889
+P0167 [] 最近人员匹配的宏平均装备错配率为23.1%，几何规则匹配将该指标降至16.9%，反映人体区域和相对位置约束对距离邻近造成的错误归属具有抑制作用。引入人员—防护装备关系建模后，宏平均装备错配率降至10.3%，宏平均关系F1-score达到0.868。完整模型的宏平均装备错配率进一步降至8.4%，较几何规则匹配下降8.5个百分点，宏平均关系正确率和F1-score分别达到89.2%和0.889。
+P0168 [] 人员—反光背心关系的错配率高于人员—安全帽关系，主要源于反光背心区域与相邻人员躯干区域之间具有更大的空间交叠范围。完整模型相较于单独关系建模的宏平均装备错配率下降1.9个百分点，关系F1-score提高2.1个百分点，反映遮挡感知融合保留的局部语义信息对交叠场景中的装备归属判断形成补充。
+P0169 [] 4.5 典型场景检测与关系可视化
+P0170 [] 为观察所提模型在复杂施工场景中的实际输出，选取测试集中的密集人员、局部遮挡、小尺度防护装备和强背景干扰样本进行可视化分析。图6展示了典型施工现场图像的检测结果，蓝色边界框表示人员目标，红色边界框表示安全帽，绿色边界框表示反光背心，连线表示人员与防护装备之间的关联关系。
+P0172 [] 图6 典型施工场景下的安全要素检测与关系判定结果(a)人员与个人防护装备对应关系(b)杂乱建筑工地上的小型个人防护装备(c)结构性遮挡下的多个目标
+P0173 [] 图6由三个典型施工场景组成。图6(a)展示了人员较为密集的作业区域，多个施工人员及其安全帽、反光背心同时出现，目标框之间存在较近的空间分布，人员—防护装备关系连线能够对相邻目标进行对应。图6(b)包含脚手架、钢筋、模板及材料堆叠等复杂背景，小尺度安全帽和反光背心容易受到背景纹理干扰，但图中仍能保持相对清晰的目标定位，并通过邻近人员的空间位置建立装备归属。图6(c)展示了起重设备、围挡和立柱共同构成的结构遮挡场景，部分人员和防护装备位于画面边缘或被施工结构部分遮挡，模型仍能够保留主要目标框，并将可见的安全帽、反光背心与对应人员进行关联。整体来看，三个子图分别体现了密集目标、复杂背景和结构遮挡条件下的安全要素检测与关系判定情况。
+P0174 [] 图7采用同一施工场景在三种目标级遮挡比例下的对比结果。图7(a)对应轻度遮挡（0.20），遮挡区域较小，人员主体、安全帽及反光背心仍保留较多可见信息，目标框和人员—防护装备关系基本完整。图7(b)对应中度遮挡（0.45），矩形遮挡覆盖部分人员躯干及装备区域，安全帽和反光背心的可见边界受到压缩，目标定位与关系匹配开始面临更大的局部信息缺失。图7(c)对应重度遮挡（0.80），大范围遮挡使人员轮廓和防护装备区域仅部分可见，部分目标框落入遮挡区域，关系连线的有效判定依据明显减少，体现出高遮挡条件下目标定位和人员—装备关联的主要困难。
+P0176 [] 图7 不同遮挡程度下的安全要素检测结果(a)轻度遮挡(b)中度遮挡(c)重度遮挡
+P0177 [] 从可视化结果看，人员—防护装备关系建模主要反映目标之间的空间归属约束，遮挡感知特征融合主要反映不同可见程度下特征信息的动态调节。两类机制共同作用时，检测结果在密集人员、装备相互遮挡和背景结构复杂的场景中保持较完整的目标输出。误差主要集中在防护装备可见区域不足、人员边界交叠和装备目标尺寸较小的样本，相关现象与表4中的遮挡分组结果相互印证。
+P0178 [] 结论
+P0179 [] 本文面向复杂施工场景中的人员—防护装备归属混淆与遮挡目标特征缺失问题，构建融合关系建模和遮挡感知特征融合的安全要素检测方法。完整模型的Precision、Recall、F1-score、AP50和mAP50:95分别达到0.906、0.856、0.880、0.936和0.857，人员—防护装备关系宏平均F1-score达到0.909。人员交叠场景中，完整模型将宏平均装备错配率由几何规则匹配的16.9%降至8.4%；重度真实结构遮挡条件下，AP50和关系F1-score分别达到0.798和0.775，反映关系特征与遮挡感知融合对装备归属混淆和局部信息缺失具有一定补偿作用。完整模型的参数量、计算量和峰值显存占用分别为3.5 M、9.6 GFLOPs和1.32 GB，在统一测试环境下取得52.3 FPS的推理速度，为施工现场视频流分析和GPU端部署提供性能依据。研究形成了关系标签生成、遮挡感知多尺度融合及交叠与结构遮挡分组评价方法，为防护装备佩戴核查和施工安全监测提供技术参考。研究仍受静态图像关系标注、遮挡等级划分和单一测试环境限制，后续研究将开展连续视频时序建模、跨施工区域验证及不同边缘设备上的推理测试，进一步评价模型在动态作业环境中的适用性。
+P0180 [] 参考文献
+P0181 [] [1] RASOULI S, ALIPOURI Y, CHAMANZAD S. Smart personal protective equipment (PPE) for construction safety: a literature review[J]. Safety Science, 2024, 170: 106368. DOI:10.1016/j.ssci.2023.106368.
+P0182 [] [2] CHENG J C P, WONG P K Y, LUO H, WANG M Z, LEUNG P H. Vision-based monitoring of site safety compliance based on worker re-identification and personal protective equipment classification[J]. Automation in Construction, 2022, 139: 104312. DOI:10.1016/j.autcon.2022.104312.
+P0183 [] [3] LI J Q, ZHAO X F, ZHOU G Y, ZHANG M Y. Standardized use inspection of workers’ personal protective equipment based on deep learning[J]. Safety Science, 2022, 150: 105689. DOI:10.1016/j.ssci.2022.105689.
+P0184 [] [4] FERDOUS M, AHSAN S M M. PPE detector: a YOLO-based architecture to detect personal protective equipment (PPE) for construction sites[J]. PeerJ Computer Science, 2022, 8: 1-24. DOI:10.7717/peerj-cs.999.
+P0185 [] [5] WANG Z J, CAI Z X, WU Y M. An improved YOLOX approach for low-light and small object detection: PPE on tunnel construction sites[J]. Journal of Computational Design and Engineering, 2023, 10(3): 1158-1175. DOI:10.1093/jcde/qwad042.
+P0186 [] [6] CHERN W C, HYEON J, NGUYEN T V, ASARI V K, KIM H. Context-aware safety assessment system for far-field monitoring[J]. Automation in Construction, 2023, 149: 104779. DOI:10.1016/j.autcon.2023.104779.
+P0187 [] [7] HAN J F, LI Z W, CUI G Q, ZHAO J X. EGS-YOLO: a fast and reliable safety helmet detection method modified based on YOLOv7[J]. Applied Sciences, 2024, 14(17): 1-19. DOI:10.3390/app14177923.
+P0188 [] [8] YANG X, WANG J Z, DONG M G. SDCB-YOLO: a high-precision model for detecting safety helmets and reflective clothing in complex environments[J]. Applied Sciences, 2024, 14(16): 1-15. DOI:10.3390/app14167267.
+P0189 [] [9] LIANG H, SEO S. Automatic detection of construction workers’ helmet wear based on lightweight deep learning[J]. Applied Sciences, 2022, 12(20): 1-18. DOI:10.3390/app122010369.
+P0190 [] [10] SANJEEWANI P, NEUBER G, FITZGERALD J, CHANDRASENA N, POTUMS S, ALAVI A, et al. Real-time personal protective equipment noncompliance recognition on AI edge cameras[J]. Electronics, 2024, 13(15): 1-28. DOI:10.3390/electronics13152990.
+P0191 [] [11] CHEN Q H, LONG D B, WANG S Q, CHEN Q R, YUAN B F. Real-time detection of personal protective equipment violations for construction workers using semisupervised learning and video clips[J]. Journal of Construction Engineering and Management, 2025, 151(3): 1-16. DOI:10.1061/JCEMD4.COENG-15310.
+P0192 [] [12] LUNG L W, WANG Y R. Applying deep learning and single shot detection in construction site image recognition[J]. Buildings, 2023, 13(4): 1-17. DOI:10.3390/buildings13041074.
+P0193 [] [13] KIM S, HONG S H, KIM H, LEE M, HWANG S. Small object detection (SOD) system for comprehensive construction site safety monitoring[J]. Automation in Construction, 2023, 156: 105103. DOI:10.1016/j.autcon.2023.105103.
+P0194 [] [14] YANG B, XIAO H R, ZHANG B H. A unified object and keypoint detection framework for personal protective equipment use[J]. Developments in the Built Environment, 2024, 20: 100559. DOI:10.1016/j.dibe.2024.100559.
+P0195 [] [15] KIM D H, GOYAL A, LEE S H, KAMAT V R, LIU M Y. Single-shot visual relationship detection for the accurate identification of contact-driven hazards in sustainable digitized construction[J]. Sustainability, 2024, 16(12): 1-16. DOI:10.3390/su16125058.
+P0196 [] [16] PARK M, TRAN D Q, BAK J, PARK S. Small and overlapping worker detection at construction sites[J]. Automation in Construction, 2023, 151: 104856. DOI:10.1016/j.autcon.2023.104856.
+P0197 [] [17] LI C J, QU Z, WANG S Y. An object detection approach with residual feature fusion and second-order term attention mechanism[J]. CAAI Transactions on Intelligence Technology, 2024, 9(2): 411-424. DOI:10.1049/CIT2.12236.
+P0198 [] [18] XU S K, GU J A, HUA Y N, LIU Y. DKTNet: dual-key transformer network for small object detection[J]. Neurocomputing, 2023, 525: 29-41. DOI:10.1016/j.neucom.2023.01.055.
+P0199 [] [19] ZHU M L, HO E S L, CHEN S, YANG L Z, SHUM H P H. Geometric features enhanced human-object interaction detection[J]. IEEE Transactions on Instrumentation and Measurement, 2024, 73: 1-14. DOI:10.1109/TIM.2024.3427800.
+P0200 [] [20] YE Q, XU X J, LI R, ZHANG Y M. Human-object interaction detection algorithm based on graph structure and improved cascade pyramid network[J]. Computer Vision and Image Understanding, 2024, 249: 104162. DOI:10.1016/j.cviu.2024.104162.
+P0201 [] [21] HUA H, CHEN J H. Attention pyramid networks for object detection with semantic information fusion[J]. International Journal on Semantic Web and Information Systems, 2024, 20(1): 1-26. DOI:10.4018/IJSWIS.359769.
+P0202 [] [22] HE J P, CHEN H X, LIU B Y, LUO S J, LIU J. Enhancing YOLO for occluded vehicle detection with grouped orthogonal attention and dense object repulsion[J]. Scientific Reports, 2024, 14(1): 1-15. DOI:10.1038/s41598-024-70695-x.
+P0203 [] [23] WANG X Y, EL-GOHARY N. Few-shot object detection and attribute recognition from construction site images for improved field compliance[J]. Automation in Construction, 2024, 167: 105539. DOI:10.1016/j.autcon.2024.105539.
+P0204 [] [24] BAI L, CHEN F L, TIAN Y. Automatically detecting human-object interaction by an instance part-level attention deep framework[J]. Pattern Recognition, 2023, 134: 109110. DOI:10.1016/j.patcog.2022.109110.
+P0205 [] [25] LEE Y R, JUNG S H, KANG K S, RYU H C, RYU H G. Deep learning-based framework for monitoring wearing personal protective equipment on construction sites[J]. Journal of Computational Design and Engineering, 2023, 10(2): 905-917. DOI:10.1093/jcde/qwad019.
+P0206 [] [26] CHEN H H, LI Y Y, WEN H X, HU X D. YOLOv5s-gnConv: detecting personal protective equipment for workers at height[J]. Frontiers in Public Health, 2023, 11: 1-13. DOI:10.3389/fpubh.2023.1225478.
+P0207 [] [27] TERVEN J, CÓRDOVA-ESPARZA D M, ROMERO-GONZÁLEZ J A. A comprehensive review of YOLO architectures in computer vision: from YOLOv1 to YOLOv8 and YOLO-NAS[J]. Machine Learning and Knowledge Extraction, 2023, 5(4): 1680-1716. DOI:10.3390/make5040083.
+P0208 [] [28] YAO G Z, ZHU S D, ZHANG L, QI M. HP-YOLOv8: high-precision small object detection algorithm for remote sensing images[J]. Sensors, 2024, 24(15): 1-23. DOI:10.3390/s24154858.
+P0209 [] [29] YAN P P, QI X M, JIANG L. LI-YOLOv8: lightweight small target detection algorithm for remote sensing images that combines GSConv and PConv[J]. PLOS ONE, 2025, 20(5): 1-25. DOI:10.1371/journal.pone.0321026.
+P0210 [] [30] CHEN X, LI Y J, NAKATOH Y. Pyramid attention object detection network with multi-scale feature fusion[J]. Computers and Electrical Engineering, 2022, 104: 108436. DOI:10.1016/j.compeleceng.2022.108436.
+P0211 [] [31] LU M L, YANG G C, WANG Y, LUO K X. Intra- and inter-instance location correlation network for human-object interaction detection[J]. Engineering Applications of Artificial Intelligence, 2025, 142: 109942. DOI:10.1016/j.engappai.2024.109942.
+P0212 [] [32] MA S L, WANG Y F, WANG S Z, WEI Y. FGAHOI: fine-grained anchors for human-object interaction detection[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(4): 2415-2429. DOI:10.1109/TPAMI.2023.3331738.
+P0213 [] [33] ZHANG C, ZHONG W F, LI C F, DENG H P. Random walk-based erasing data augmentation for deep learning[J]. Signal, Image and Video Processing, 2023, 17(5): 2447-2454. DOI:10.1007/s11760-022-02461-3.
+P0214 [] [34] SU Q H, MU J H. Complex scene occluded object detection with fusion of mixed local channel attention and multi-detection layer anchor-free optimization[J]. Automation, 2024, 5(2): 176-189. DOI:10.3390/automation5020011.
+P0215 [] [35] LI X, LV C Q, WANG W H, LI G, YANG L F, YANG J. Generalized focal loss: towards efficient representation learning for dense object detection[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2023, 45(3): 3139-3153. DOI:10.1109/TPAMI.2022.3180392.
+P0216 [] [36] DUAN R, DENG H, TIAN M, DENG Y C, LIN J R. SODA: a large-scale open site object detection dataset for deep learning in construction[J]. Automation in Construction, 2022, 142: 104499. DOI:10.1016/j.autcon.2022.104499.
+P0217 [] [37] XUE Z, ZHANG L L, ZHAI B. Multiscale object detection method for track construction safety based on improved YOLOv5[J]. Mathematical Problems in Engineering, 2022, 2022: 1-10. DOI:10.1155/2022/1214644.
+P0218 [] [38] ABDULGHANI A M, ABDULGHANI M M, WALTERS W L, ABED K H. Multiple data augmentation strategy for enhancing the performance of YOLOv7 object detection algorithm[J]. Journal on Artificial Intelligence, 2023, 5(1): 15-30. DOI:10.32604/jai.2023.041341.
+P0219 [] [39] SHEN L Y, LANG B H, SONG Z X. Object detection for remote sensing based on the enhanced YOLOv8 with WBiFPN[J]. IEEE Access, 2024, 12: 158239-158257. DOI:10.1109/ACCESS.2024.3487492.
+P0220 [] [40] RÜTER J, DURAK U, DAUER J C. Investigating the sim-to-real generalizability of deep learning object detection models[J]. Journal of Imaging, 2024, 10(10): 1-17. DOI:10.3390/jimaging10100259.
+P0221 [] [41] SU J, YANG M F, ZHANG B Y, CHANG Y H, HOU Y L. Enhancing RT-DETR for small object detection in UAV[J]. Microelectronics & Computer, 2025, 42(7): 114-125. DOI:10.19304/J.ISSN1000-7180.2024.0590.
+P0222 [] [42] KUMAR T, BRENNAN R, MILEO A, BENDECHACHE M. Image data augmentation approaches: a comprehensive survey and future directions[J]. IEEE Access, 2024, 12: 187536-187571. DOI:10.1109/ACCESS.2024.3470122.
+P0223 [] [43] UCHINOURA S, KURITA T. Improved head and data augmentation to reduce artifacts at grid boundaries in object detection[J]. IEICE Transactions on Information and Systems, 2024, E107.D(1): 115-124. DOI:10.1587/transinf.2023EDP7079.
+P0224 [] [44] KAUR J, SINGH W. A systematic review of object detection from images using deep learning[J]. Multimedia Tools and Applications, 2024, 83(4): 12253-12338. DOI:10.1007/s11042-023-15981-y.
+P0225 [] [45] ZHENG X L, WANG H J, SHANG Y, CHEN G, ZOU S H, YUAN Q B. Starting from the structure: a review of small object detection based on deep learning[J]. Image and Vision Computing, 2024, 146: 105054. DOI:10.1016/j.imavis.2024.105054.
+P0226 [] [46] ANTOUN M, ASMAR D. Human object interaction detection: design and survey[J]. Image and Vision Computing, 2023, 130: 104617. DOI:10.1016/j.imavis.2022.104617.
+P0227 [] [47] CHENG Y M, DUAN H C, WANG C, WANG Z. Human-object interaction detection with depth-augmented clues[J]. Neurocomputing, 2022, 500: 978-988. DOI:10.1016/j.neucom.2022.05.014.
+P0228 [] [48] WANG H Z, YU H, ZHANG Q. Human-object interaction detection via global context and pairwise-level fusion features integration[J]. Neural Networks, 2024, 170: 242-253. DOI:10.1016/j.neunet.2023.11.002.
+P0229 [] [49] LI M X, HUANG S C. Fine-grained feature enhancement and occlusion-aware dense pedestrian detection in complex scenes[J]. Multimedia Systems, 2026, 32(1): 21. DOI:10.1007/s00530-025-02083-y.
+P0230 [] [50] ELESAWY A, MOHAMMED ABDELKADER E, OSMAN H. A detailed comparative analysis of You Only Look Once-based architectures for the detection of personal protective equipment on construction sites[J]. Eng, 2024, 5(1): 347-366. DOI:10.3390/eng5010019.

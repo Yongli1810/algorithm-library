@@ -1,0 +1,195 @@
+P0000 [] 融合生产过程多源特征与风险分层的智能制造质量管理优化方法
+P0001 [] ［摘 要］注塑制件不合格风险随成形工况变化，固定比例随机抽检难以利用过程信息配置检验名额。现有研究对周期信号的判别贡献与低风险抽审对缺陷检出的影响缺少联合评价。本文面向注塑制件检验名额受限的质量管理任务，构建设定值—周期响应融合的缺陷预测与分层检验流程，以给定检验覆盖率和低风险抽审比例下的缺陷检出数为方案选择目标。依据机台触发信号划分注射、保压和冷却阶段，提取注射压力、注射速度与模腔压力的阶段统计量，结合工艺设定和材料类别构建16维基础视图，增补分阶段统计量和响应与设定值之比构建127维增强视图。通过工况分组验证选择输入视图、预测器和概率融合权重，依据折外概率确定双阈值，执行高风险优先检验、复核补位与低风险抽审。基于39种工况下564件制件的留出预测，完整模型平均精确率为0.9671，Brier分数为0.0583。预设检验覆盖率为30%时，直接排序与分层检验均检验169件，分别检出147件和137件不合格制件，分层检验保留17个低风险抽审名额。结果呈现了完整预测流程在留出工况中的表现，并量化了低风险抽审对应的缺陷检出变化，为受控注塑场景下的检验名额配置提供参考。
+P0002 [] ［关键词］注塑成形；多源特征融合；缺陷预测；质量风险分层；检验资源配置
+P0003 [] 1 引言
+P0004 [5] 注塑质量管理涉及成形状态监测、制件合格判定和检验资源配置。制造质量预测研究利用过程测量估计制件质量，在线检验研究则将测量结果接入筛查与处置流程[1-2]。料筒温度、模具温度、保压压力和注射速度共同界定注塑工况，工艺试验与参数优化研究表明，成形参数组合影响制件翘曲与收缩[3-4]。相同工艺设定下，模腔压力曲线记录各周期充填与保压阶段的实际响应，已用于缺陷诊断和单件重量估计[5-6]。周期记录在制件进入终检前即可取得，为给定检验名额下的制件筛选提供依据。
+P0005 [5] 面向周期响应表征，机台高分辨率时序与模内多点压力测量分别用于制件质量预测和模腔间成形差异监测[7-8]。模内压力与机台振动联合建模，以及模外感测驱动的自适应控制，进一步拓展了质量建模的信号来源[9-10]。在增材制造过程监测中，McKinney等采用对比学习对齐图像、音频、激光位置和激光功率信号[11]。针对工业过程变量采样周期不同的问题，Zhang等通过双尺度特征聚合开展质量预测[12]。在注塑场景中，软测量网络从过程信号提取重量预测特征，多任务编码器—解码器共享过程表征以预测多项质量指标[13-14]。Shi等采用红外热像获取注塑制件温度场，并利用卷积神经网络预测制件质量[15]。Cheng等提出面向后续成形周期的工艺参数优化方法，并以两组注塑数据开展计算验证[16]。这些研究为融合设定值与周期响应提供依据。对单件缺陷概率估计而言，还需在相同数据划分下测定周期特征相对于工艺设定和材料类别的判别增量。
+P0006 [5] 工况变化影响过程特征与制件质量之间的映射。小样本迁移研究采用双向门控循环单元融合多类特征，多工况预测研究通过少量目标工况样本微调融合模型[17-18]。Tsai等考察了注塑质量预测模型在不同机台间的迁移[19]。Lin等针对注塑光学镜片开展多阶段迁移学习，将仿真信息用于实际成形实验中的表面轮廓预测[20]。针对生产期间出现的工况漂移，已有注塑研究采用漂移检测与增量学习更新质量模型[21]。当目标工况质检标签尚未取得时，模型需在既有工况上训练，并在整组留出工况下评价。制造质量监测研究考察了数据漂移条件下模型置信度与错误预测识别之间的关系[22]。对限额检验而言，预测分数决定优先送检顺序，训练数据中的分数分布用于确定分层阈值。分层效果需通过留出工况中各层的观测不合格率与实际检出结果评价，预测值与观测频率之间的偏差另行报告。
+P0007 [5] 单件风险估计为检验资源配置提供输入。零缺陷制造研究将预测与检测视为互补环节，注塑产线的自适应视觉检验已利用生产参数预测缺陷类型，据此选择机器人相机的检查视角[23-24]。多工序制造研究结合尺寸预测分布与公差界限估计制件合格概率和不合格概率，为按异常情况安排检验提供依据[25]。钢材生产研究依据力学性能预测的不确定性选择抽检对象[26]。面向检验资源约束，Ronchi等将检测技术选择与抽检比例纳入同一优化模型[27]。Lario等综合检验设备投入、运行成本和一次合格率改善，估算检验技术投资回收期[28]。联合生产、维护与质量控制研究考虑检验误判，两阶段量测策略研究比较初检和追加检验的安排[29-30]。批次接收抽样研究依据抽样量、验收风险或检验成本设计抽样计划[31-32]。本文所关注的决策对象为单件制件，比较口径为相同检验件数下的缺陷检出与漏检。保留低风险抽审名额会改变进入检验清单的制件组成，需在同一组预测概率和同等覆盖率下量化其对检出结果的影响。
+P0008 [5] 针对注塑制件检验名额受限条件下的缺陷优先识别问题，本文将智能制造质量管理的研究任务限定为过程记录驱动的单件风险估计与检验名额分配。融合工艺设定、材料类别与成形阶段响应，在工况分组验证中选择预测配置。给定检验覆盖率和低风险抽审比例，以内层留出折的缺陷检出总数选择风险阈值，并通过等名额离线回放比较随机抽检、直接概率排序和分层检验。本文从完整预测流程、输入表征和检验规则三个层面开展评价。在工况分组留出条件下，比较完整流程与外部基线的预测表现，通过消融考察周期信号与阶段划分的指标变化，并在相同检验名额下量化低风险抽审对应的检出变化。研究贡献集中于预测流程评价及抽审约束下的检验资源权衡。
+P0009 [] 2 方法
+P0010 [] 2.1 设定值—周期响应融合与缺陷概率估计
+P0011 [5] 本节以单件注塑制件为分析单位，将工艺设定、材料类别与周期响应统计量组合为16维基础视图和127维增强视图。各外层训练折通过内层分组验证选择输入视图、预测器与概率融合权重，输出单件不合格概率，整体结构如图1所示。
+P0013 [5] 图1 注塑设定值—周期响应双视图构建与不合格概率估计框架
+P0014 [5] 按`MET_MachineCycleID`对齐工艺设定、机台序列与人工质检记录。读取料筒温度、模具温度、一级保压压力和注射速度设定值，将PP与ABS分别编码为0和1。提取注射压力、注射速度和模腔压力三路实测序列，同步读取注射、保压、冷却和开模四路事件触发序列，以`LBL_NOK`作为监督标签，构建制件样本：
+P0015 [5] D=xistat,Si,Ui,yii=1N,xistat=Tibarrel,Timold,Piset,Viset,miT,Si(t)=piinj(t),viinj(t),picav(t)T,Ui(t)=ui,inj(t),ui,hold(t),ui,cool(t),ui,open(t)T,Si=(Si(t))t=0Li−1,  Ui=(Ui(t))t=0Li−1.#(1)
+P0016 [5] 在式（1）中，D为对齐后的样本集，N为制件数，xistat为第i件制件的静态特征向量，Tibarrel、Timold、Piset和Viset分别为料筒温度、模具温度、一级保压压力和注射速度设定值，mi为材料编码。piinj(t)、viinj(t)和picav(t)分别为第t个采样点的注射压力、注射速度和模腔压力，Li为第i件制件的周期采样点数，t为从0起算的采样下标。Ui为第i件制件的事件触发序列。ui,s(t)∈{0,1}为事件s在采样点t的触发状态，四路触发序列分别对应注射、保压、冷却和开模。yi=0表示合格，yi=1表示不合格。制件标识与试验编号仅用于记录对齐和数据划分。
+P0017 [5] 变长工业批次序列的质量预测研究采用带掩码的卷积网络处理不同长度的时序信号，并识别与质量预测相关的时段[33]。从`DXP_TrigInj1`、`DXP_TrigHld1`、`DXP_TrigCool`和`DXP_TrigClpOpn`读取首次由0跳变为1的采样位置，依次确定注射、保压、冷却和开模的起始位置。以相邻触发位置划分阶段区间，开模起始位置作为冷却区间的右边界，得到各阶段采样点集合：
+P0018 [5] bi,s=min t∈ℤ∣1≤t<Li, ui,s(t−1)=0, ui,s(t)=1,s∈{inj,hold,cool,open},ℐi,inj=[bi,inj, bi,hold)∩ℤ,ℐi,hold=[bi,hold, bi,cool)∩ℤ,ℐi,cool=[bi,cool, bi,open)∩ℤ.#(2)
+P0019 [5] 在式（2）中，ui,s(t)为制件i对应事件s在采样点t的触发值，bi,s为触发序列首次由0跳变为1时的采样下标，Ii,s为阶段s对应的采样点集合。各区间采用左闭右开形式，相邻阶段的采样点互不重叠。
+P0020 [5] 压力曲线积分已用于构建注塑质量预测特征[34]。在注射阶段计算压力峰值、速度均值和速度标准差，在保压阶段计算模腔压力均值、末端压力和压力积分，在冷却阶段计算模腔末端压力和平均压降速率。保留各阶段持续时间，按注射、保压、冷却顺序拼接为动态特征：
+P0021 [] ni,s=ℐi,s,  di,s=ni,sΔt,s∈{inj,hold,cool},  xiinj=(di,inj,maxt∈ℐi,injpiinj(t),meanℐi,inj(viinj),sdℐi,inj(viinj))T,  xihold=(di,hold,meanℐi,hold(picav),picav(bi,cool−1),Δtt∈ℐi,holdpicav(t))T,  xicool=di,cool,picav(bi,open−1),picav(bi,cool)−picav(bi,open−1)(ni,cool−1)ΔtT,  xidyn=((xiinj)T,(xihold)T,(xicool)T)T.  #(3)
+P0022 [5] 在式（3）中，Ii,s为式（2）确定的第i件制件在阶段s内的采样点集合，ni,s为集合内的采样点数，di,s为阶段持续时间，采样间隔Δt=5 ms。564件制件的注射、保压和冷却阶段最少分别含255、3003和2800个采样点，均满足ni,s≥2。冷却阶段首末采样点的时间间隔为正，各阶段的前、后半段均有采样点，且各阶段均有相邻采样点对。区间标准差按总体标准差计算，压力积分采用矩形求和。冷却阶段平均压降速率为首末采样点压力差与两点时间间隔之比，正值表示模腔压力下降。4项工艺设定、1项材料编码与11项阶段特征组成16维基础视图。
+P0023 [5] Nguyen等比较了主成分分析与自编码器提取的注塑过程特征[35]。Ke等比较了基于工艺知识构建的压力指标与自编码器提取的局部压力特征[36]。本文在相同缺陷预测任务下比较16维基础视图与127维增强视图。增强视图保留基础视图全部特征。对3个成形阶段内的3路信号分别计算均值、总体标准差、最小值、最大值、第10、50和90百分位数、首值、末值、前半段均值、后半段均值和相邻采样点绝对差的均值，共108项。前半段取向下取整后的半数采样点，余点计入后半段。补充注射压力峰值与一级保压压力设定值之比、注射速度均值与注射速度设定值之比、保压阶段模腔压力均值与一级保压压力设定值之比。各比值的分母取对应设定值与10−6中的较大值，增强视图共127维。
+P0024 [5] 同一工况的重复观测按组进入训练折或留出折，以减少重复样本引起的信息泄漏[37-38]。TabPFN v2适用于小样本表格预测[39]。后验概率校准用于将分类分数转换为概率估计[40]。候选预测器采用TabPFN v2、极端随机树、直方图梯度提升树和径向基核支持向量机。径向基核支持向量机的分类分数在相应训练子集内实施分组概率校准。候选单模型直接输出概率，双模型组合对两路概率加权求和。每个外层训练折依据内层分组验证结果确定候选模型及权重，并在完整外层训练集上重新拟合入选模型。单件不合格概率计算如下：
+P0025 [5] pi=pi,1,q=1,w1pi,1+w2pi,2,q=2.#(4)
+P0026 [5] 在式（4）中，q为入选预测器数量，pi,k为第k个入选预测器对第i件制件输出的不合格概率，k=1,…,q。当q=1时，单件不合格概率pi取入选预测器的输出pi,1。当q=2时，w1与w2为两路预测概率的融合权重，其中w1∈{0.25,0.50,0.75}，w2=1-w1。pi用于风险分层与检验排序。支持向量机分支采用训练子集内的分组概率校准。最终预测输出由入选单模型直接给出，或由两路预测概率加权组合。最终输出的概率偏差通过Brier分数、ECE与可靠性曲线共同评价。
+P0027 [5] 2.2 检验覆盖率约束下的风险分层与名额分配
+P0028 [5] 本节以式（4）输出的单件不合格概率为输入，将检验名额配置表述为给定覆盖率与抽审约束下的候选方案选择问题。检验覆盖率决定总名额，低风险抽审比例决定预留名额。训练阶段以各内层留出折的缺陷检出总数最大化为选择准则，在预设分位数构成的有限阈值集合中搜索。检出数并列时，以高风险件数与优先检验名额的差距处理并列。外层测试固定所选阈值与配置，通过等名额回放评价方案表现。
+P0029 [5] 概率校准评价用于检验预测概率与观测频率的一致性[41]。成本敏感校准研究将风险高估与低估的不同代价纳入校准评价[42]。在各外层训练集内，汇总入选预测配置的4折内层留出概率。取其第20、30和40百分位数作为低阈值候选，第70、80和90百分位数作为高阈值候选，保留低阈值严格小于高阈值的组合。按候选阈值将待检制件划分为低风险、复核风险和高风险三组：
+P0030 [5] L={i∈B∣pi<τL},M={i∈B∣τL≤pi<τH},H={i∈B∣pi≥τH}.#(5)
+P0031 [5] 在式（5）中，B为当前待检制件集合，pi为制件i的预测不合格概率，τL和τH分别为低、高风险阈值，L、M和H分别为低风险、复核风险和高风险制件集合。
+P0032 [5] 选择性分类研究在给定预测覆盖率下确定接受预测的样本范围[43]。工业缺陷图像主动学习研究比较了按预测不确定性、样本多样性和随机机制选择待标注图像的策略[44]。对总检验名额及10%低风险预留名额均按四舍五入取整。扣除低风险预留名额后，按概率降序安排高风险件与复核风险件。低风险件少于预留名额时，将余量转至优先检验。高风险与复核风险件不足以填满相应名额时，从低风险层无放回随机补足。概率相同的制件按制件标识升序排列，抽审种子设为61。各层名额计算如下：
+P0033 [5] K=c|B|+0.5,KA=min rK+0.5,|L|,KH=min |H|,K-KA,KM=min |M|,K-KA-KH,KL=K-KH-KM.#(6)
+P0034 [5] 在式（6）中，c为预设检验覆盖率，K为总检验名额，r=0.10为低风险抽审名额预留比例，KA为受低风险层制件数约束后的实际预留抽审名额。KH、KM和KL分别为高风险、复核风险和低风险层的最终入检数。优先检验名额有余量时，低风险层补位件数为KL-KA。低风险阈值、总检验名额与抽审规则固定时，高风险阈值决定高风险层与复核风险层的划分，以及优先检验名额在两层间的归属。两层均按预测不合格概率降序取件，概率相同时按制件标识升序排列。按高风险层、复核风险层依次取件，等价于将两层合并排序后取相同数量的制件。在此条件下，调整高风险阈值仅改变制件的风险层级和入检名额归属，送检名单保持一致。风险层级依据训练阶段选定的分数阈值划分，用于安排优先检验、复核补位和低风险抽审。外层测试固定阈值数值，各风险层的实际不合格率由留出质检标签计算。分层阈值的评价依据为检出结果与层内观测风险。
+P0035 [5] 类别比例会影响分类评价指标的解释[45]。本文在相同预设检验覆盖率下比较各策略的缺陷检出数与漏检件数。在30%预设检验覆盖率下，对每组候选阈值逐内层留出折回放检验策略，汇总各折检出的不合格件数，保留检出数最多的组合。在低风险阈值相同的候选组合中，高风险阈值的变化仅调整高风险层与复核风险层的划分，各组合的检出数相同。检出数并列时，计算各折高风险件数与K-⌊rK+0.5⌋的绝对差，取各折绝对差之和最小的组合。其中，⌊rK+0.5⌋为名义预留抽审名额。若绝对差之和仍相同，按低风险阈值升序排列，低风险阈值相同时按高风险阈值升序排列，取排序首组。外层测试采用固定阈值，以同一预测概率构建直接排序对照，并以等名额随机抽检的理论期望作为参照。各策略按人工质检标签计算实际覆盖率、缺陷召回率与漏检件数：
+P0036 [5] C=|S||B|,R=i∈Syii∈Byi,Nmiss=i∈B \ Syi.#(7)
+P0037 [5] 在式（7）中，S为策略生成的入检制件集合，yi为制件i的人工质检标签，C为实际检验覆盖率，R为缺陷召回率，Nmiss为未进入检验清单的不合格件数。风险分层检验另设r=0的对照情景，用于比较预留低风险抽审名额前后的缺陷检出差异。检验覆盖率约束下的风险阈值确定与检验名额分配流程如图2所示。
+P0039 [5] 图2检验覆盖率约束下的质量风险分层与名额分配框架
+P0040 [5] 在训练阶段，依据内层折外不合格概率的分位数构造候选双阈值，在30%预设检验覆盖率下逐折回放，选取缺陷检出数最多的阈值组合。在检验分配阶段，使用选定阈值将待检制件划分为高风险、复核风险和低风险三层，按目标覆盖率确定总检验名额，并预留其中的10%用于低风险随机抽审。其余名额按不合格概率降序优先分配给高风险制件，剩余名额由复核风险制件按同一顺序补足。若低风险制件数少于预留名额，未用名额转回优先检验。汇总各层入检制件，形成最终检验清单。
+P0041 [5] 3 实验设置
+P0042 [5] 3.1 数据集、注塑信号与工况划分
+P0043 [5] 以ProBayes注塑数据（https://b2share.eudat.eu/records/k0v7s-jf859）为实验对象，按制件核验质检标签与机台序列，以材料和工艺设定组合为单位划分训练、验证与测试数据。读取ProBayes v2发布的`dataset_V2.parquet`，按`MET_MachineCycleID`升序排列记录。按Parquet文件的字段结构统计，原始文件含564条制件记录和364个字段，其中143个为列表类型的序列字段。字段总数计入周期标识、时间戳、试验编号和质量标签。本文选取同一注塑机台记录的4项工艺设定、材料类别，以及注射压力、注射速度和模腔压力3路实测信号构建预测输入。4路事件触发序列用于定位注射、保压、冷却和开模边界。工艺设定与材料类别组成静态输入，3路实测信号经阶段统计形成周期响应表征，两部分共同构成设定值—周期响应融合输入。人工质检标签用于监督训练和结果评价。564个制件标识均唯一，人工质检标签`LBL_NOK`无缺失，其中合格409件、不合格155件，总不合格率为27.48%。以材料类别和原始试验编号组合标识试验组，共得到47组，其中34组全部合格，13组全部不合格。将材料类别、料筒温度、模具温度、一级保压压力和注射速度设定值相同的制件归入同一工况，共得到39种设定组合。五项分组字段均无缺失。各材料的样本与工况分布见表1。
+P0044 [5] 表1 ProBayes注塑制件与试验工况分布
+T00
+Material | Parts | OK | NOK | NOK rate | Trial groups | Trial groups with NOK | Setting combinations
+PP | 360 | 253 | 107 | 29.72% | 30 | 9 | 25
+ABS | 204 | 156 | 48 | 23.53% | 17 | 4 | 14
+Total | 564 | 409 | 155 | 27.48% | 47 | 13 | 39
+P0045 [5] 逐件核对注射压力、注射速度、模腔压力及四路触发序列。564件制件的七路序列在各自周期内长度一致，单周期含8041至12079个采样点。各制件的触发顺序均为注射开始、保压开始、冷却开始和开模开始。以机台周期时长与序列点数交叉核对，绘图采样间隔取5ms。图3选取工艺设定相同的两件ABS制件，其中编号19598为合格件，编号19581为不合格件。两件制件分别以注射开始时刻为零点，采样点t对应的横轴时间为(t-bi,inj)Δt，其中bi,inj为第i件制件的注射起始采样下标，Δt=0.005 s。保压、冷却和开模的起始时刻按同一时间基准标示。图中按行绘制注射压力、模腔压力和注射速度，按列呈现两件制件的曲线，同一行采用统一坐标范围，用于展示阶段划分及特征提取区间。
+P0047 [5] 图3同工况ABS制件注塑周期实测曲线与阶段划分
+P0048 [5] 使用`scikit-learn 1.7.2`中的`StratifiedGroupKFold`，按39种设定组合执行外层五折和内层四折交叉验证，两层均启用随机打乱。划分固定前，仅依据各折标签计数筛选随机种子。在0至127中保留内外层训练与留出子集均含两类样本的划分，以外层各测试折不合格件数相对目标值31件的最大绝对偏差为准则，选取偏差最小的划分，并列时取较小种子。最终内外层统一使用种子61。五个外层测试折分别含8、8、7、8和8种设定组合，制件数分别为120、108、132、96和108，不合格件数分别为36、36、23、24和36。标准化、超参数选择、融合器拟合与风险阈值确定均在各外层训练集内完成。各模型共用同一外层划分，每件制件仅保留一次外层测试预测，用于模型对比与检验策略回放。
+P0049 [5] 3.2 对比模型与消融方案
+P0050 [5] 各模型共用固定的工况划分与人工质检标签。TabPFN v2与Hydra＋逻辑回归采用原始对照配置。直接拼接逻辑回归与静态、动态逻辑回归后融合列为历史架构对照。增设独立的127维TabPFN v2，用于比较相同增强视图输入下的单模型与自适应组合。
+P0051 [5] 独立TabPFN v2分别输入16维基础视图与127维增强视图。两种配置均使用tabpfn2.2.1和固定检查点tabpfn-v2-classifier.ckpt，材料列指定为类别变量，集成成员数设为8，种子设为61。各折使用对应训练样本作为上下文，预训练权重固定。
+P0052 [5] Hydra＋逻辑回归使用与本文模型相同的三路实测信号。按注射、保压和冷却触发位置截取各阶段，对每个阶段线性插值至128点，按阶段顺序拼接为每通道384点。对注射压力、注射速度和模腔压力分别执行Hydra变换，每通道设64个卷积核组，每组8个卷积核，随机种子为61。采用原实现的`SparseScaler`处理卷积特征，随后拼接4项工艺设定、材料编码及3项原始阶段时长，输入L2正则化逻辑回归。阶段时长按重采样前的采样点数计算。
+P0053 [5] 候选预测器由18项单模型配置组成。极端随机树与直方图梯度提升树仅使用增强视图。支持向量机在两种视图上分别搜索惩罚参数与核参数，连续输入经训练子集标准化，概率校准采用训练子集内的三折工况划分和Sigmoid映射。双模型组合的首分支为任一视图上的TabPFN v2，次分支为增强视图TabPFN v2或任一树模型、支持向量机候选，组合内两项配置互异。两种视图及模型配置见表2。
+P0054 [5] 消融沿用各外层训练折选定的模型配置与融合权重，在对应训练子集重新拟合。材料消融将材料列置零并保留列位置。静态消融仅保留4项工艺设定与材料类别。等分窗口对照将注射开始至开模开始的序列等分为三段，并重新计算相应视图全部周期特征。整周期对照对三路信号分别计算均值、总体标准差、最大值、末值与矩形积分，再加入总时长及5项静态输入，共21维。各消融的分类阈值与风险阈值由自身内层留出概率确定。
+P0055 [5] 表2 多视图候选模型与消融实验配置
+T01
+Configuration | Input | Model or modification | Parameters | Role
+TabPFN v2 | 16 or 127 | Fixed v2 checkpoint | 8 ensemble members | Candidate and baseline
+ExtraTrees | 127 | Extremely randomized trees | 400 trees; leaf size: 1, 3; feature fraction: 0.5, 1.0 | Candidate
+HistGradientBoosting | 127 | Histogram gradient boosting | 150 iterations; max leaves: 7, 15; L2: 1, 10; min leaf size: 10 | Candidate
+Calibrated RBF SVM | 16 or 127 | Grouped sigmoid calibration | C: 1, 10; gamma: scale, 0.01; 3 folds | Candidate
+Hydra + logistic regression | 3 signals + 8 scalar features | Channel-wise Hydra transform | 128 points per stage; 64 groups; 8 kernels per group | Baseline
+Direct logistic regression | 16 | Single L2 logistic regression | C: 0.01, 0.1, 1, 10, 100 | Historical control
+Original logistic fusion | 16 | Two-branch logistic stacking | C: 0.01, 0.1, 1, 10, 100 | Historical control
+Without material | 16 or 127 | Material column set to zero | Frozen configuration and weights | Ablation
+Static only | 5 | Cycle features removed | Frozen configuration and weights | Ablation
+Equal windows | 16 or 127 | Three equal temporal windows | Frozen configuration and weights | Ablation
+Whole cycle | 21 | Whole-cycle statistics | Frozen configuration and weights | Ablation
+P0056 [5] 每个外层训练折对各候选配置生成4折内层留出概率，按4折平均AP降序选择，依次以汇总Brier分数较低、分支较少及候选枚举顺序作为并列判据。入选配置随后在完整外层训练集上重新拟合。各历史逻辑回归对照沿用原始内层选参结果及留出预测。标准化、稀疏缩放与支持向量机概率校准均使用对应训练子集，模型随机种子统一设为61。
+P0057 [5] 3.3 评价指标与统计口径
+P0058 [5] 本节汇总五个外层测试折的预测结果，计算缺陷排序、概率误差与二分类指标，并在相同检验名额下回放各检验策略。全部评价以人工质检标签`LBL_NOK`为判定依据。
+P0059 [5] 合并五个外层测试折的预测概率，每件制件仅计入一次。以不合格为正类，按预测概率降序构建精确率–召回率曲线，概率相同的制件在同一阈值处计入。以平均精确率评价缺陷排序，以Brier分数评价概率误差，计算如下：
+P0060 [5] AP=j=1J(Rj-Rj-1)Pj,BS=1Ni=1N(pi-yi)2.#(8)
+P0061 [5] 在式（8）中，J为不同预测概率对应的阈值数，阈值按预测概率从高到低排列。Pj和Rj分别为第j个阈值下的精确率与召回率，其中j=1,…,J，R0=0为初始召回率。汇总制件数为564。可靠性曲线以0.10为间隔划分10个概率区间，各区间左闭右开，末区间纳入概率1。逐区间计算平均预测概率、实测不合格率与制件数，空区间略去。
+P0062 [5] 在每个外层训练集内，按模型汇总内层折外概率，遍历不同概率值，以Matthews相关系数最大为准则确定二分类阈值。指标并列时取较高阈值。将阈值固定后用于对应的外层测试折，汇总五折混淆矩阵，再计算精确率、召回率、F1分数和Matthews相关系数：
+P0063 [5] Precision=TPTP+FP,Recall=TPTP+FN,F1=2TP2TP+FP+FN,MCC=TP TN-FP FN(TP+FP)(TP+FN)(TN+FP)(TN+FN).#(9)
+P0064 [5] 在式（9）中，TP、FP、TN和FN分别为真正例、假正例、真负例和假负例数，分母为0时对应指标记为0。二分类阈值仅用于计算式（9）中的指标。风险分层检验采用双阈值与名额规则。
+P0065 [5] 采用与可靠性曲线相同的10个等宽概率区间计算期望校准误差：
+P0066 [5] ECE=j=1,nj>0 10njNpj−yj.#(10)
+P0067 [5] 在式（10）中，N为汇总留出制件数，nj为第j个概率区间的制件数，pj和yj分别为该区间的平均预测概率与观测不合格率。ECE按各区间样本占比加权，空区间略去。Brier分数衡量逐件预测概率与二元标签之间的均方误差，ECE衡量分箱后的预测概率与观测频率偏差。
+P0068 [5] 在各外层测试折按式（6）计算整数名额，以5%为步长回放5%至100%的预设覆盖率，重点报告20%、30%和40%三个节点。比较风险分层检验、同模型直接概率排序、固定比例随机抽检与外部模型直接排序。各外层折依据内层平均AP在16维TabPFN v2与Hydra＋逻辑回归中选定外部排序模型，AP相同时选取Brier分数较低者。五个外层折均选中16维TabPFN v2。在各预设检验覆盖率下，分别按检验策略跨折汇总件数，再计算实际检验覆盖率与缺陷召回率。设f=1,…,5为外层测试折，Nf、Kf、NNOK,f和Ndet,f分别为第f折的制件总数、入检件数、不合格件数和检出不合格件数。实际检验覆盖率为fKf/fNf，缺陷召回率为fNdet,f/fNNOK,f，漏检件数为f(NNOK,f-Ndet,f)。固定比例随机抽检的跨折期望检出件数为f(Kf/Nf)NNOK,f。计算随机抽检的期望缺陷召回率与期望漏检件数时，以各折期望检出件数(Kf/Nf)NNOK,f代入Ndet,f。AP和Brier分数的差值按舍入前的指标计算，结果保留四位小数。
+P0069 [5] 以材料与工艺设定组合作为重采样单位，在各外层测试折内有放回抽取与原折数量相同的工况，保留每个抽中工况内的全部制件。固定外层测试预测、分类阈值与入检标记，各比较方案共享同一组重采样索引。以61为随机种子重复2000次，每次计算AP、Brier分数、各预设覆盖率下的缺陷召回率及30%预设覆盖率下各风险层的观测不合格率。计算缺陷召回率时略去无不合格件的重采样，计算风险层观测不合格率时略去对应风险层为空的重采样。取第2.5和97.5百分位数构成95%置信区间。方案差值在每次配对重采样中计算，以保留同一工况下各方案评价结果的对应关系。
+P0070 [5] 模型结构调整发生在查看同一数据的早期外层评估之后。本轮结果用于探索性比较。配对重采样区间反映固定预测和入检标记下的工况抽样波动，独立工况仍需用于确认泛化表现。
+P0071 [5] 4 结果分析
+P0072 [5] 4.1 未见工况下的缺陷预测与概率质量
+P0073 [5] 按材料与工艺设定组合实施外层五折验证，汇总各折留出工况中564件注塑制件的预测结果，其中155件不合格。以不合格为正类，计算平均精确率（AP）和Brier分数，并依据各模型对应的分类阈值计算精确率、召回率、F1分数和Matthews相关系数（MCC）。各模型的评价结果见表3。
+P0074 [5] 表3 留出工况下的缺陷预测结果
+T02
+Model | AP | Brier score | ECE | Precision | Recall | F1 | MCC
+Direct logistic regression | 0.4804 | 0.1820 | 0.0565 | 0.6471 | 0.1419 | 0.2328 | 0.2112
+Hydra + logistic regression | 0.6442 | 0.1505 | 0.0593 | 0.7903 | 0.3161 | 0.4516 | 0.4058
+TabPFN v2 (16 features) | 0.7484 | 0.1331 | 0.0928 | 0.9016 | 0.3548 | 0.5093 | 0.4890
+TabPFN v2 (127 features) | 0.7899 | 0.1271 | 0.1232 | 0.8548 | 0.3419 | 0.4885 | 0.4566
+Original logistic fusion | 0.4553 | 0.1905 | 0.0775 | 0.7727 | 0.1097 | 0.1921 | 0.2247
+Full model | 0.9671 | 0.0583 | 0.1036 | 1.0000 | 0.7032 | 0.8258 | 0.7951
+P0075 [5] 图4(a)比较各模型的精确率–召回率曲线，图4(b)对照完整模型与127维TabPFN v2在各概率区间内的平均预测概率和观测不合格率。
+P0077 [5] 图4 留出工况下的精确率–召回率曲线与概率可靠性曲线(a)精确率–召回率曲线(b)预测概率可靠性曲线
+P0078 [5] 表3显示，完整模型的AP为0.9671，较表列基线中AP最高的127维TabPFN v2高0.1771，差值的配对95%区间为[0.0846，0.3137]。完整模型在各折联合选择输入视图、预测器与融合权重，AP差值反映整套预测流程的排序差异。在既定分类阈值下，完整模型正确判出109件不合格制件，假正例为0，另有46件不合格制件低于对应折的分类阈值，召回率为70.32%。
+P0079 [5] 完整模型的Brier分数为0.0583，较127维TabPFN v2低0.0687，表明本组留出预测的均方概率误差较低。完整模型的ECE为0.1036，低于127维TabPFN v2的0.1232，高于直接逻辑回归和Hydra＋逻辑回归的0.0565和0.0593。图4(b)显示，完整模型在0.40至0.50区间的平均预测概率为45.23%，观测不合格率为12.50%（5/40），呈现高估。在0.50至0.60区间，平均预测概率为53.24%，观测不合格率为80.56%（29/36），呈现低估。Brier分数、ECE与分箱结果共同反映，完整模型的逐件概率误差与局部校准偏差具有不同表现，风险阈值的解释需结合对应层的观测不合格率。
+P0080 [5] 4.2 设定值、材料类别与周期表征的消融分析
+P0081 [5] 在相同的五折工况划分下，固定各外层折选定的预测器、超参数和融合权重。材料消融将材料编码置零，静态输入对照仅保留工艺设定与材料编码，等分窗口对照以三个等长区间替代注射、保压和冷却事件区间，整周期对照以注射开始至开模开始的信号统计量替代分阶段特征。各配置在对应训练子集重新拟合，并汇总留出工况的预测结果。在30%预设检验覆盖率下，各配置逐折按预测概率降序选取相同数量的制件。消融结果见表4。
+P0082 [5] 表4 输入组成与周期表征的消融结果
+T03
+Configuration | AP | AP difference vs. full model | Paired 95% interval | Brier score | Defect recall at 30% coverage
+Full model | 0.9671 | 0.0000 | — | 0.0583 | 94.84%
+Without material | 0.9693 | +0.0022 | [−0.0086, 0.0201] | 0.0548 | 94.84%
+Static input only | 0.8625 | −0.1046 | [−0.2643, 0.0065] | 0.0866 | 80.00%
+Equal windows | 0.9206 | −0.0465 | [−0.1475, 0.0034] | 0.0760 | 89.68%
+Whole-cycle statistics | 0.8771 | −0.0899 | [−0.2534, 0.0014] | 0.0861 | 89.68%
+P0083 [5] 仅保留静态输入后，AP由0.9671降至0.8625，Brier分数由0.0583增至0.0866。在169个检验名额下，缺陷检出数由147件降至124件，召回率下降14.84个百分点。等分窗口保留原有输入维数，AP降至0.9206，Brier分数增至0.0760，等名额检验少检出8件不合格制件。该差异主要反映统计窗口边界改变后的预测表现。整周期统计同时改变窗口范围、统计量构成和输入维数，其AP为0.8771，等名额检验同样少检出8件。材料编码置零后，AP点估计增加0.0022，Brier分数降至0.0548，等名额检验仍检出147件不合格制件。
+P0084 [5] 各项消融的AP差值置信区间均跨越0。现有结果主要反映不同输入配置下的预测变化，尚不足以确认材料编码、周期响应和事件分段各自带来的独立增益。完整流程相对于外部基线的差异涉及输入视图、预测器选择和概率组合的共同作用，各模块的贡献仍需独立工况验证。
+P0085 [5] 4.3 检验覆盖率与缺陷召回率的权衡
+P0086 [5] 在五个外层测试折内，按式（6）分别计算各预设覆盖率下的整数检验名额。固定比例随机抽检按各折入检比例计算期望检出数，外部对照按16维TabPFN v2预测概率排序，完整模型分别执行直接概率排序和预留低风险抽审名额的分层检验。各策略在同一测试折使用相同名额，检出数与漏检数跨折汇总。图5给出预设检验覆盖率从5%增至100%时各检验策略的缺陷召回率。
+P0088 [5] 图5 不同检验策略的预设检验覆盖率与缺陷召回率关系(a)不同检验策略的预设检验覆盖率与缺陷召回率曲线(b)20%、30%和40%预设检验覆盖率下的缺陷召回率及其95%置信区间
+P0089 [5] 表5列出预设检验覆盖率为20%、30%和40%时的检验结果。逐折取整后，各策略在三个节点的入检件数分别为113、169和225件，占564件制件的20.04%、29.96%和39.89%。
+P0090 [5] 表5 相同检验名额下各策略的缺陷检出与漏检结果
+T04
+Target coverage | Strategy | Inspected | Defects detected | Defects missed | Defect recall | Low-risk parts inspected
+20% | Random sampling (expected) | 113 | 31.15 | 123.85 | 20.09% | —
+20% | TabPFN v2 ranking (16 features) | 113 | 83 | 72 | 53.55% | —
+20% | Full model ranking | 113 | 103 | 52 | 66.45% | —
+20% | Risk-stratified inspection | 113 | 93 | 62 | 60.00% | 11
+30% | Random sampling (expected) | 169 | 46.35 | 108.65 | 29.91% | —
+30% | TabPFN v2 ranking (16 features) | 169 | 104 | 51 | 67.10% | —
+30% | Full model ranking | 169 | 147 | 8 | 94.84% | —
+30% | Risk-stratified inspection | 169 | 137 | 18 | 88.39% | 17
+40% | Random sampling (expected) | 225 | 61.80 | 93.20 | 39.87% | —
+40% | TabPFN v2 ranking (16 features) | 225 | 119 | 36 | 76.77% | —
+40% | Full model ranking | 225 | 155 | 0 | 100.00% | —
+40% | Risk-stratified inspection | 225 | 155 | 0 | 100.00% | 22
+P0091 [5] 低风险入检数仅适用于分层检验，按各外层折的KL加总，计入预留抽审与低风险补位两类制件。“—”表示该列不适用于对应策略。在30%预设覆盖率下，分层检验检出137件不合格制件，召回率为88.39%，较随机抽检的期望召回率高58.48个百分点。直接排序检出147件。分层检验抽审17件低风险制件，五个外层折均未发生低风险补位。与直接排序相比，分层检验少检出10件，召回率低6.45个百分点。两种策略召回率差值的配对95%区间为[−13.55，0.00]个百分点。
+P0092 [5] 预设检验覆盖率由20%提高至30%时，检验名额增加56个，直接排序与分层检验均多检出44件不合格制件。预设检验覆盖率由30%提高至40%时，两种策略分别多检出8件和18件，均检出全部155件不合格制件。在20%、30%和40%三个预设检验覆盖率节点，取消低风险预留名额后，分层检验与直接排序在五个外层测试折的入检清单均一致。预设检验覆盖率为20%和30%时，两种策略的召回率差异对应低风险抽审对优先检验名额的占用。
+P0093 [5] 4.4 风险等级区分与检验名额分布
+P0094 [5] 在五个外层测试折内，采用各折训练阶段确定的高、低风险阈值，将564件制件划分为低风险、复核风险和高风险三层。依据人工质检标签统计各层制件数及观测不合格率，并在30%预设覆盖率下汇总各层入检件数、缺陷检出数与漏检数。风险等级分布及检验结果见图6。
+P0096 [5] 图6各风险等级的观测不合格率与检验处置结果(a)各风险等级的观测不合格率(b)30%预设检验覆盖率下各风险等级的检验处置结果
+P0097 [5] 图6(a)显示，低风险层184件中未观察到不合格件，复核风险层250件中有26件不合格，高风险层130件中有129件不合格。三层观测不合格率分别为0.00%、10.40%和99.23%。高风险层占全部制件的23.05%，集中了83.23%的不合格件，表明分层规则在留出工况中将多数不合格件归入优先检验范围。
+P0098 [5] 图6(b)显示，169个检验名额中，高风险层使用111个，均检出不合格件。复核风险层使用41个，检出该层全部26件不合格制件。低风险层抽审17件，均为合格件。五个测试折中有三个折的高风险件数超过扣除抽审预留后剩余的检验名额，18件漏检制件均来自高风险层。漏检主要发生在折内名额不足以覆盖全部高风险件时，评价风险分层规则时需同时核对高风险层的不合格率与实际入检比例。
+P0099 [5] 5 讨论
+P0100 [5] 5.1 周期表征与缺陷风险估计
+P0101 [5] 在各折固定预测器、超参数和融合权重后，将完整输入替换为静态输入，AP由0.9671降至0.8625，169个检验名额下的缺陷检出数由147件降至124件。两项指标的变化方向一致，提示周期压力与速度信号提供了工艺设定之外的判别信息。以等分窗口替代注射、保压和冷却事件窗口后，输入维数相同，Brier分数由0.0583增至0.0760。该差异主要反映统计窗口边界对阶段响应表征的影响。输入消融考察同一机台内工艺设定、材料类别与周期响应的组合效果。不同配置之间的指标差异主要反映输入组成和时序表征变化，跨设备及跨检测系统的信息融合仍需进一步验证。
+P0102 [5] 完整模型的ECE为0.1036，且相邻概率区间分别出现高估和低估，表明最终输出仍存在校准偏差。检验策略评价主要依据等名额条件下的缺陷检出数与漏检数，风险层级的解释依据各层观测不合格率。后续研究需在训练数据内部对最终预测输出实施分组后验校准，并联合评价校准误差、排序表现及检验清单变化。
+P0103 [5] 5.2 检验名额分配与适用范围
+P0104 [5] 在30%预设检验覆盖率下，直接概率排序检出147件不合格制件。分层检验将17个名额用于低风险抽审，检出137件，18件漏检制件均来自高风险层。取消低风险预留名额后，20%、30%和40%三个预设检验覆盖率节点的分层检验与直接排序在五个测试折的入检清单一致。在本组留出预测中，以固定名额下的缺陷检出数评价策略，直接概率排序在20%和30%预设检验覆盖率下检出更多不合格制件。分层检验将部分名额用于低风险抽审，其管理作用体现为执行抽审要求及记录各风险层的检验去向。抽审比例需结合检验名额与漏检容许水平设定。在40%预设检验覆盖率下，两种策略均检出全部155件不合格制件，表明抽审对应的检出变化随检验名额而变化。
+P0105 [5] 实验对象为同一机台生产的单类注塑制件，564件制件来自39种材料与工艺设定组合。工况分组留出与离线检验回放用于评价受控条件下的风险排序和名额配置表现，结论适用于该试验范围。模型结构调整参考了同一数据的早期评估信息，跨机台、跨制件及连续生产条件下的表现仍需独立验证。本文按入检件数约束资源，在固定抽审比例和有限阈值集合内选择方案。现场检验耗时、误判损失和流程执行成本尚待实测，后续研究需据此建立成本目标并评价部署效果。
+P0106 [5] 6 结论
+P0107 [5] 本文融合注塑工艺设定、材料类别与分阶段机台信号，构建单件不合格概率估计与分层检验方法。留出工况下，完整模型的平均精确率为0.9671，仅用静态输入时为0.8625。在30%预设覆盖率下，两种策略均检验169件，直接排序检出147件不合格制件，分层检验保留17个低风险抽审名额并检出137件。等名额比较量化了低风险抽审与缺陷检出之间的权衡，为设定检验优先级和抽审比例提供依据。研究结果为受控注塑工况下的检验排序与抽审名额配置提供参考。评价范围限于单一机台、单类制件的离线回放，方案选择以检验件数为约束。后续研究需在独立机台和制件上开展验证，并依据现场检验耗时与漏检损失建立成本目标，评价连续生产条件下的应用效果。
+P0108 [5] 参考文献
+P0109 [] [1] TERCAN H, MEISEN T. Machine learning and deep learning based predictive quality in manufacturing: a systematic review[J]. Journal of Intelligent Manufacturing, 2022, 33(7): 1879-1905. DOI:10.1007/s10845-022-01963-8.
+P0110 [] [2] AZAMFIREI V, PSAROMMATIS F, LAGROSEN Y. Application of automation for in-line quality inspection, a zero-defect manufacturing approach[J]. Journal of Manufacturing Systems, 2023, 67: 1-22. DOI:10.1016/j.jmsy.2022.12.010.
+P0111 [] [3] ZHAO N Y, LIAN J Y, WANG P F, XU Z B. Recent progress in minimizing the warpage and shrinkage deformations by the optimization of process parameters in plastic injection molding: a review[J]. The International Journal of Advanced Manufacturing Technology, 2022, 120(1-2): 85-101. DOI:10.1007/s00170-022-08859-0.
+P0112 [] [4] ZHANG L, CHANG T L, TSAO C C, HSIEH K C, HSU C Y. Analysis and optimization of injection molding process on warpage based on Taguchi design and PSO algorithm[J]. The International Journal of Advanced Manufacturing Technology, 2025, 137(1-2): 981-988. DOI:10.1007/s00170-025-15099-5.
+P0113 [] [5] ARAÚJO C, PEREIRA D, DIAS D, MARQUES R, CRUZ S. In-cavity pressure measurements for failure diagnosis in the injection moulding process and correlation with numerical simulation[J]. The International Journal of Advanced Manufacturing Technology, 2023, 126(1-2): 291-300. DOI:10.1007/s00170-023-11100-1.
+P0114 [] [6] HORVÁTH S, KOVÁCS J G. Real-time product weight estimation based on internal pressure monitoring in injection molding[J]. Polymer Engineering & Science, 2025, 65(4): 1693-1701. DOI:10.1002/pen.27078.
+P0115 [] [7] BOGEDALE L, DOERFEL S, SCHRODT A, HEIM H P. Online prediction of molded part quality in the injection molding process using high-resolution time series[J]. Polymers, 2023, 15(4): 978. DOI:10.3390/polym15040978.
+P0116 [] [8] PÁRIZS R D, TÖRÖK D, AGEYEVA T, KOVÁCS J G. Multiple in-mold sensors for quality and process control in injection molding[J]. Sensors, 2023, 23(3): 1735. DOI:10.3390/s23031735.
+P0117 [] [9] KIM J, LEE J Y. Development of a quality prediction algorithm for an injection molding process considering cavity sensor and vibration data[J]. International Journal of Precision Engineering and Manufacturing, 2023, 24(6): 901-914. DOI:10.1007/s12541-023-00792-w.
+P0118 [] [10] CHENG F J, CHANG C H, WEN C H, HWANG S J, PENG H S, CHU H Y. Out-of-mold sensor-based process parameter optimization and adaptive process quality control for hot runner thin-walled injection-molded parts[J]. Polymers, 2024, 16(8): 1057. DOI:10.3390/polym16081057.
+P0119 [] [11] MCKINNEY M, GARLAND A, CILLESSEN D, ADAMCZYK J, BOLINTINEANU D, HEIDEN M, et al.. Unsupervised multimodal fusion of in-process sensor data for advanced manufacturing process monitoring[J]. Journal of Manufacturing Systems, 2025, 78: 271-282. DOI:10.1016/j.jmsy.2024.12.003.
+P0120 [] [12] ZHANG K, LI L, LI X, DING J, YIN S. Adaptive multiresampling learning based on dual-scale feature aggregation for industrial quality prediction[J]. IEEE Transactions on Industrial Informatics, 2025, 21(6): 4606-4616. DOI:10.1109/TII.2025.3545055.
+P0121 [] [13] DING W, ALI H, GAO K, ZHANG Z, GAO F. Novel deep learning based soft sensor feature extraction for part weight prediction in injection molding processes[J]. Journal of Manufacturing Systems, 2025, 78: 58-68. DOI:10.1016/j.jmsy.2024.11.011.
+P0122 [] [14] MUAZ M, YU H, SUNG W L, LIU C, DRESCHER B. A multitask encoder–decoder model for quality prediction in injection moulding[J]. Journal of Manufacturing Processes, 2023, 103: 238-247. DOI:10.1016/j.jmapro.2023.08.030.
+P0123 [] [15] SHI H, GAO R, ZHANG C, CAO Y, XU Y, JIN L, et al.. Product quality prediction for injection molding based on temperature field infrared thermography and convolutional neural network[J]. Journal of Manufacturing Processes, 2024, 125: 11-24. DOI:10.1016/j.jmapro.2024.07.021.
+P0124 [] [16] CHENG Y K, ZHAN H F, YU J H, WANG R. Data-driven online prediction and control method for injection molding product quality[J]. Journal of Manufacturing Processes, 2025, 145: 252-273. DOI:10.1016/j.jmapro.2025.04.054.
+P0125 [] [17] QIAN Q J, YU J H, ZHAN H F, WANG R. A novel DL-BiGRU multi-feature fusion and deep transfer learning based modeling approach for quality prediction of injection molded products using small-sample datasets[J]. Journal of Manufacturing Processes, 2024, 120: 272-285. DOI:10.1016/j.jmapro.2024.04.030.
+P0126 [] [18] FU C Y, YU J H. A multi-operating conditions injection molding product quality prediction method based on multi-feature fusion and fine-tuned transfer learning[J]. The International Journal of Advanced Manufacturing Technology, 2025, 141(5-6): 2877-2902. DOI:10.1007/s00170-025-16824-w.
+P0127 [] [19] TSAI J Y, HUANG M S. Transfer learning for cross-machine quality prediction in injection molding[J]. Journal of Manufacturing Processes, 2026, 169: 165-177. DOI:10.1016/j.jmapro.2026.04.072.
+P0128 [] [20] LIN C Y, GIM J, SHOTWELL D, LIN M T, LIU J H, TURNG L S. Explainable artificial intelligence and multi-stage transfer learning for injection molding quality prediction[J]. Journal of Intelligent Manufacturing, 2025, 36(5): 3587-3606. DOI:10.1007/s10845-024-02436-w.
+P0129 [] [21] SHEN G, LI S, ZHANG Y, ZHOU H, LI M. Dynamic monitoring method of polymer injection molding product quality based on operating condition drift detection and incremental learning[J]. Polymers, 2025, 17(22): 3025. DOI:10.3390/polym17223025.
+P0130 [] [22] BAUER J C, TRATTNIG S, VIELTORF F, DAUB R. Handling data drift in deep learning-based quality monitoring: evaluating calibration methods using the example of friction stir welding[J]. Journal of Intelligent Manufacturing, 2026, 37(2): 759-774. DOI:10.1007/s10845-025-02569-6.
+P0131 [] [23] PSAROMMATIS F, MAY G, AZAMFIREI V. Zero defect manufacturing in 2024: a holistic literature review for bridging the gaps and forward outlook[J]. International Journal of Production Research, 2026, 64(17): 7395-7431. DOI:10.1080/00207543.2024.2388217.
+P0132 [] [24] LONČAREVIĆ Z, REBERŠEK S, ŠELA S, SKVARČ J, UDE A, GAMS A. Adaptive visual quality inspection based on defect prediction from production parameters[J]. IEEE Access, 2024, 12: 93899-93910. DOI:10.1109/ACCESS.2024.3424664.
+P0133 [] [25] PAPANANIAS M, MCLEAY T E, MAHFOUF M, KADIRKAMANATHAN V. A probabilistic framework for product health monitoring in multistage manufacturing using unsupervised artificial neural networks and Gaussian processes[J]. Proceedings of the Institution of Mechanical Engineers, Part B: Journal of Engineering Manufacture, 2023, 237(9): 1295-1310. DOI:10.1177/09544054221136510.
+P0134 [] [26] SONG Y, LI F, WANG Z, ZHANG B, ZHANG B. Uncertainty quantification of data-driven quality prediction model for realizing the active sampling inspection of mechanical properties in steel production[J]. International Journal of Computational Intelligence Systems, 2024, 17(1): 74. DOI:10.1007/s44196-024-00451-6.
+P0135 [] [27] RONCHI M, CAFARELLA C, GABELLINI M, REGATTIERI A, GAMBERI M. An MILP model for optimizing quality inspection allocation with technology selection and variable sampling rates[J]. Applied Sciences, 2025, 15(10): 5255. DOI:10.3390/app15105255.
+P0136 [] [28] LARIO J, MATEOS J, PSAROMMATIS F, ORTIZ Á. A cost model for the investment feasibility of quality inspection technologies in the zero defect manufacturing era[J]. International Journal of Production Research, 2026, 64(17): 7359-7374. DOI:10.1080/00207543.2024.2383780.
+P0137 [] [29] AIT EL CADI A, GHARBI A, DHOUIB K, ARTIBA A. Joint production, maintenance, and quality control in manufacturing systems with imperfect inspection[J]. Journal of Manufacturing Systems, 2024, 77: 848-858. DOI:10.1016/j.jmsy.2024.10.020.
+P0138 [] [30] DAUZÈRE-PÉRÈS S, HASSOUN M. Two-phase inspection policies on an imperfect metrology tool[J]. European Journal of Operational Research, 2026, 332(1): 309-321. DOI:10.1016/j.ejor.2025.11.017.
+P0139 [] [31] KRAPAVICKAITĖ D. Modified acceptance sampling for statistical quality control[J]. METRON, 2025, 83(1): 93-109. DOI:10.1007/s40300-024-00277-4.
+P0140 [] [32] WU C W, WANG Z H. A cost-effective sampling strategy by variables inspection for lot disposition[J]. Annals of Operations Research, 2025, 349(1): 219-235. DOI:10.1007/s10479-023-05776-7.
+P0141 [] [33] SCHNEIDER M, GREIFZU N, WANG L, WALTHER C, WENZEL A, LI P. An end-to-end machine learning approach with explanation for time series with varying lengths[J]. Neural Computing and Applications, 2024, 36(13): 7491-7508. DOI:10.1007/s00521-024-09473-9.
+P0142 [] [34] PÁRIZS R D, TÖRÖK D, AGEYEVA T, KOVÁCS J G. Machine learning in injection molding: an Industry 4.0 method of quality prediction[J]. Sensors, 2022, 22(7): 2704. DOI:10.3390/s22072704.
+P0143 [] [35] NGUYEN V H, NGUYEN H S, HOANG T D, NGUYEN T M, TRAN N T, VU D T. Comparison of deep feature extraction for quality prediction in injection molding[J]. Production Engineering Archives, 2026, 32(1): 96-102. DOI:10.30657/pea.2026.32.8.
+P0144 [] [36] KE K C, WANG J C, NIAN S C. Data-driven quality prediction in injection molding: an autoencoder and machine learning approach[J]. Polymer Engineering & Science, 2024, 64(9): 4520-4538. DOI:10.1002/pen.26866.
+P0145 [] [37] SMAKOVA N S, ISKAKOV Y M, BURNAYEV Z R, ZHEXENBINOV B N, KALYSHEV A T, KARMYSSOVA G A, et al.. Machine learning on small experimental datasets in manufacturing: a review of data leakage, grouped validation, and uncertainty quantification[J]. Information, 2026, 17(11): 1095. DOI:10.3390/info17111095.
+P0146 [] [38] KIRÁLY P, TÓTH G. Being aware of data leakage and cross-validation scaling in chemometric model validation[J]. Journal of Chemometrics, 2025, 39(4): 1-12. DOI:10.1002/cem.70026.
+P0147 [] [39] HOLLMANN N, MÜLLER S, PURUCKER L, KRISHNAKUMAR A, KÖRFER M, HOO S B, et al.. Accurate predictions on small data with a tabular foundation model[J]. Nature, 2025, 637(8045): 319-326. DOI:10.1038/s41586-024-08328-6.
+P0148 [] [40] OJEDA F M, JANSEN M L, THIÉRY A, BLANKENBERG S, WEIMAR C, SCHMID M, et al.. Calibrating machine learning approaches for probability estimation: a comprehensive comparison[J]. Statistics in Medicine, 2023, 42(29): 5451-5478. DOI:10.1002/sim.9921.
+P0149 [] [41] SILVA FILHO T, SONG H, PERELLO-NIETO M, SANTOS-RODRIGUEZ R, KULL M, FLACH P. Classifier calibration: a survey on how to assess and improve predicted class probabilities[J]. Machine Learning, 2023, 112(9): 3211-3260. DOI:10.1007/s10994-023-06336-7.
+P0150 [] [42] YANG M, BI X. Cost-aware calibration of classifiers[J]. INFORMS Journal on Data Science, 2025, 4(2): 101-113. DOI:10.1287/ijds.2024.0038.
+P0151 [] [43] FRANC V, PRUSA D, VORACEK V. Optimal strategies for reject option classifiers[J]. Journal of Machine Learning Research, 2023, 24(11): 1-49. https://jmlr.org/papers/v24/21-0048.html
+P0152 [] [44] GARCIA GONZALEZ D, NASCIMENTO R, ROCHA C D, SILVA M F, FILIPE V, ROCHA L F, et al.. Active learning for industrial defect detection: a study on hybrid sampling strategies[J]. The International Journal of Advanced Manufacturing Technology, 2026, 142(11-12): 5993-6003. DOI:10.1007/s00170-025-17378-7.
+P0153 [] [45] GAUDREAULT J G, BRANCO P. Empirical analysis of performance assessment for imbalanced classification[J]. Machine Learning, 2024, 113(8): 5533-5575. DOI:10.1007/s10994-023-06497-5.

@@ -1,0 +1,1547 @@
+{
+  "name": "音素条件局部注意力与可靠性门控",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "口部与声音",
+        "音素条件",
+        "评分与区间"
+      ],
+      "steps": [
+        "输入画面 声音与歌词来自同一表演",
+        "局部对应同时考虑时间与音素",
+        "总评分与偏差发生位置同时保留"
+      ],
+      "code": [
+        [
+          "输入 = 唇部序列、音频、歌词、时间戳"
+        ],
+        [
+          "融合 = 门控(几何, 声学, 局部交互)"
+        ],
+        [
+          "返回(双评分, 偏差类别, 起止时间)"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是音素条件局部注意力与可靠性门控。",
+        "给定同一演唱片段的口部视频、音频和目标歌词。",
+        "先编码几何和声谱，在音素邻域内双向交互，再按观测可靠性融合。",
+        "输出包含口型、咬字评分，以及偏差类别和时间区间。",
+        "下面从输入准备讲起。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "同一歌词片段的口部变化",
+          "path": "assets/course_images/input.png",
+          "takeaway": "输入画面 声音与歌词来自同一表演",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "围绕目标音素交换两路信息",
+          "nodes": [
+            "几何与声谱",
+            "音素条件交互",
+            "可靠性融合"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "局部对应同时考虑时间与音素",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "片段评分与局部偏差共同输出",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "片段评分",
+              "value": "口型与咬字两项"
+            },
+            {
+              "label": "帧级输出",
+              "value": "正常及偏差类别"
+            },
+            {
+              "label": "时间结果",
+              "value": "偏差起止区间"
+            },
+            {
+              "label": "证据",
+              "value": "有效性与音素索引"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "总评分与偏差发生位置同时保留",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：口部 歌词与时间对齐",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "关键点",
+        "音素序列",
+        "时间映射"
+      ],
+      "steps": [
+        "跟踪同一张脸 保留关键点有效性",
+        "自动边界是局部对应的初始参照",
+        "插值系数0.75，得到声学值2.50"
+      ],
+      "code": [
+        [
+          "口部点 = 面部关键点[唇部索引]"
+        ],
+        [
+          "目标音素 → 带起止时刻的扩展单元"
+        ],
+        [
+          "a(40) = (1−0.75)×1 + 0.75×3"
+        ]
+      ],
+      "narration": [
+        "视频逐帧提取口部轮廓并连续跟踪。",
+        "目标歌词与实际演唱记录分别保留，避免把漏字预先改正确。",
+        "歌词按语种转为音素，再获得初始时间区间。",
+        "保留静音等扩展单元，边界需要与观测一起核对。",
+        "音频分析时刻和视频帧通常不同。",
+        "根据真实时间插值，把声学表示映射到视频时刻，而不是按行号拼接。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从口部轮廓提取几何",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "跟踪同一张脸 保留关键点有效性",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "歌词映射为音素与时间区间",
+          "path": "assets/course_images/core.png",
+          "takeaway": "自动边界是局部对应的初始参照",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "按实际时间建立两路对应",
+          "rows": [
+            "声学时刻ms",
+            "给定值"
+          ],
+          "columns": [
+            "左邻帧",
+            "右邻帧"
+          ],
+          "values": [
+            [
+              32.5,
+              42.5
+            ],
+            [
+              1.0,
+              3.0
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "插值系数0.75，得到声学值2.50",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：几何运动与声谱编码",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "几何归一",
+        "动态拼接",
+        "声谱编码"
+      ],
+      "steps": [
+        "坐标参考在整个输入链中保持一致",
+        "坐标与形态量拼接后再加时间差分",
+        "几何与声学编码映射到共同特征维度"
+      ],
+      "code": [
+        [
+          "标准口部点 = 眼线旋转(唇点 − 鼻尖) / 眼距"
+        ],
+        [
+          "几何输入 = 静态几何 ‖ 实际时间导数"
+        ],
+        [
+          "Hv = 几何编码(g)；Ha = 声谱编码(S)"
+        ]
+      ],
+      "narration": [
+        "以鼻尖为原点，按双眼中心的距离与方向归一化口部坐标，统一平移、尺度和面内旋转。",
+        "二十个二维点加六项形态量组成静态向量，再拼接实际时间差分，形成几何运动输入。",
+        "声谱编码提取时间变化，几何编码提取口部动态。",
+        "两路投影到共同维度后进入交互。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先统一口部坐标参考",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "坐标原点",
+              "value": "鼻尖点30"
+            },
+            {
+              "label": "尺度与朝向",
+              "value": "双眼中心间距及眼连线方向"
+            },
+            {
+              "label": "静态向量",
+              "value": "20×2坐标 + 6形态量 = 46维"
+            },
+            {
+              "label": "运动输入",
+              "value": "46维静态 + 46维时间差分"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "坐标参考在整个输入链中保持一致",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "静态形态与运动变化共同表示口型",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "坐标与形态量拼接后再加时间差分",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "声音编码保留随时间变化的频带结构",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "几何与声学编码映射到共同特征维度",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "交互：音素与时间共同限域",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "加入音素",
+        "限定候选",
+        "双向交互"
+      ],
+      "steps": [
+        "音素条件添加到两路特征表示",
+        "合法候选同时满足三种条件",
+        "交互把另一模态证据加入当前位置"
+      ],
+      "code": [
+        [
+          "条件特征 = 模态表示 + 音素条件编码"
+        ],
+        [
+          "候选 = 时间邻域 ∩ 相邻音素单元 ∩ 有效位置"
+        ],
+        [
+          "交互 = 投影(几何查声学 ‖ 声学查几何)"
+        ]
+      ],
+      "narration": [
+        "同样的开口在不同音素中含义不同。",
+        "先给两路表示加入当前音素及语种条件。",
+        "候选同时满足时间邻近、音素单元邻近和观测有效。",
+        "任何一个条件不满足，都不进入注意力集合。",
+        "几何查询声学，声学也查询几何，两种方向分别计算，再将交互结果拼接投影。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "同一唇形需要结合当前音素理解",
+          "path": "assets/course_images/core.png",
+          "takeaway": "音素条件添加到两路特征表示",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "时间与音素邻域求交集",
+          "path": "assets/mechanism.png",
+          "takeaway": "合法候选同时满足三种条件",
+          "source": "按原文机制绘制；同一合成样例A",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "两种查询方向分别进行交互",
+          "nodes": [
+            "几何查声学",
+            "声学查几何",
+            "拼接并投影"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "交互把另一模态证据加入当前位置",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "门控：只让可靠证据参与融合",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "分支可靠性",
+        "归一门控",
+        "联合任务"
+      ],
+      "steps": [
+        "可靠性与特征数值分别保存",
+        "几何无效时，交互分支也不得参与融合",
+        "同一融合序列支持两个层次的输出"
+      ],
+      "code": [
+        [
+          "可靠性 = [几何有效, 声学有效, 两者皆有效]"
+        ],
+        [
+          "α = softmax(门控分数 + log[几何有效,声学有效,二者皆有效])"
+        ],
+        [
+          "L = 评分损失 + 帧分类损失 + 辅助任务损失"
+        ]
+      ],
+      "narration": [
+        "可靠性描述证据能否使用。",
+        "几何、声学和交互分别生成可靠性，无效分支先屏蔽。",
+        "当前几何无效而声学有效，交互也无效。",
+        "门控归一化后只有声学分支权重为一。",
+        "融合序列一方面汇聚成片段评分，另一方面预测帧级偏差。",
+        "训练同时利用评分与事件监督。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "为三条分支生成可靠性",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "几何",
+              "value": "检测置信度与姿态状态"
+            },
+            {
+              "label": "声学",
+              "value": "有效声学观测"
+            },
+            {
+              "label": "交互",
+              "value": "两路同时有效"
+            },
+            {
+              "label": "插值",
+              "value": "保留插值来源标识"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "可靠性与特征数值分别保存",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "无效分支退出门控归一化",
+          "rows": [
+            "分支有效",
+            "门控权重"
+          ],
+          "columns": [
+            "几何",
+            "声学",
+            "交互"
+          ],
+          "values": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "几何无效时，交互分支也不得参与融合",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "融合序列接受片段与帧级监督",
+          "nodes": [
+            "可靠性融合",
+            "双评分与帧分类",
+            "联合损失"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "同一融合序列支持两个层次的输出",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：评分与偏差区间",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "双评分",
+        "筛选响应",
+        "合并区间"
+      ],
+      "steps": [
+        "两个评分头独立映射到0—100分",
+        "阈值筛选后，合并40与80ms响应",
+        "非插入事件裁剪至单元；插入事件另行合并"
+      ],
+      "code": [
+        [
+          "口型 = 100σ(f_m(u))；咬字 = 100σ(f_d(u))"
+        ],
+        [
+          "有效偏差帧 = (类别后验 ≥ 类别阈值)"
+        ],
+        [
+          "非插入区间 = 初始中点区间 ∩ 目标单元范围"
+        ]
+      ],
+      "narration": [
+        "设两个评分头响应为一和零点五，分别经逻辑函数乘一百，得到口型与咬字两项分数。",
+        "帧级概率超过对应类别阈值时形成活动响应，并保留类别、时间与音素单元索引。",
+        "同单元同类别的连续非插入响应先合并，再用中点形成边界并裁剪到单元。",
+        "插入事件按时间连续性另行合并。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "两个评分头分别映射到百分制",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "口型头logit",
+              "value": "1.0（给定）"
+            },
+            {
+              "label": "咬字头logit",
+              "value": "0.5（给定）"
+            },
+            {
+              "label": "口型评分",
+              "value": "100×sigmoid(1) ≈ 73.11"
+            },
+            {
+              "label": "咬字评分",
+              "value": "100×sigmoid(0.5) ≈ 62.25"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "两个评分头独立映射到0—100分",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "将帧级偏差响应转成活动位置",
+          "labels": [
+            "0ms",
+            "40ms",
+            "80ms",
+            "120ms",
+            "160ms"
+          ],
+          "values": [
+            0.1,
+            0.8,
+            0.9,
+            0.2,
+            0.1
+          ],
+          "scale": 1,
+          "unit": "非插入偏差后验",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "阈值筛选后，合并40与80ms响应",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "按事件规则整理起止时间",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "有效响应帧",
+              "value": "40ms与80ms"
+            },
+            {
+              "label": "相邻时刻中点",
+              "value": "[20,100]ms"
+            },
+            {
+              "label": "音素单元范围",
+              "value": "[30,90]ms"
+            },
+            {
+              "label": "最终非插入区间",
+              "value": "[30,90]ms"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "非插入事件裁剪至单元；插入事件另行合并",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：插值与可靠性加权",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "时刻插值",
+        "屏蔽分支",
+        "评分变换"
+      ],
+      "steps": [
+        "插值系数0.75，得到声学值2.50",
+        "几何无效时，交互分支也不得参与融合",
+        "两个评分头独立映射到0—100分"
+      ],
+      "code": [
+        [
+          "a(40) = (1−0.75)×1 + 0.75×3"
+        ],
+        [
+          "α = softmax(门控分数 + log[几何有效,声学有效,二者皆有效])"
+        ],
+        [
+          "口型 = 100σ(f_m(u))；咬字 = 100σ(f_d(u))"
+        ]
+      ],
+      "narration": [
+        "四十毫秒位于三十二点五与四十二点五之间，插值系数为零点七五。",
+        "两端值一和三映射为二点五。",
+        "门控中给无效分支加入负无穷掩码，再归一化。",
+        "有效分支的权重之和为一。",
+        "评分头的输出先经过逻辑函数，再换算成零至一百分。",
+        "两项评分各自计算，不强制相同。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "用真实时间计算插值系数",
+          "rows": [
+            "声学时刻ms",
+            "给定值"
+          ],
+          "columns": [
+            "左邻帧",
+            "右邻帧"
+          ],
+          "values": [
+            [
+              32.5,
+              42.5
+            ],
+            [
+              1.0,
+              3.0
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "插值系数0.75，得到声学值2.50",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "在有效分支内计算融合权重",
+          "rows": [
+            "分支有效",
+            "门控权重"
+          ],
+          "columns": [
+            "几何",
+            "声学",
+            "交互"
+          ],
+          "values": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "几何无效时，交互分支也不得参与融合",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "将各评分头独立映射到分数范围",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "口型头logit",
+              "value": "1.0（给定）"
+            },
+            {
+              "label": "咬字头logit",
+              "value": "0.5（给定）"
+            },
+            {
+              "label": "口型评分",
+              "value": "100×sigmoid(1) ≈ 73.11"
+            },
+            {
+              "label": "咬字评分",
+              "value": "100×sigmoid(0.5) ≈ 62.25"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "两个评分头独立映射到0—100分",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "局部处理：响应到事件边界",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "活动帧",
+        "中点边界",
+        "单元裁剪"
+      ],
+      "steps": [
+        "阈值筛选后，合并40与80ms响应",
+        "边界用相邻时刻中点表示",
+        "非插入事件裁剪至单元；插入事件另行合并"
+      ],
+      "code": [
+        [
+          "有效偏差帧 = (类别后验 ≥ 类别阈值)"
+        ],
+        [
+          "边界 = 相邻非活动与活动时刻的中点"
+        ],
+        [
+          "非插入区间 = 初始中点区间 ∩ 目标单元范围"
+        ]
+      ],
+      "narration": [
+        "取同一音素单元内四十和八十毫秒的连续活动帧。",
+        "先把它们合成一个非插入事件。",
+        "左边界取前一非活动采样与首活动采样的中点，右边界同理，得到二十到一百毫秒。",
+        "如果所属单元是三十到九十毫秒，就将非插入区间裁剪为三十到九十。",
+        "跨单元插入事件不套用这一步。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "bars",
+          "caption": "同类别连续响应先合并",
+          "labels": [
+            "0ms",
+            "40ms",
+            "80ms",
+            "120ms",
+            "160ms"
+          ],
+          "values": [
+            0.1,
+            0.8,
+            0.9,
+            0.2,
+            0.1
+          ],
+          "scale": 1,
+          "unit": "非插入偏差后验",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "阈值筛选后，合并40与80ms响应",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "用相邻采样位置的中点定边界",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "活动帧",
+              "value": "40、80ms"
+            },
+            {
+              "label": "前后采样",
+              "value": "0、120ms"
+            },
+            {
+              "label": "初始左边界",
+              "value": "(0+40)/2 = 20ms"
+            },
+            {
+              "label": "初始右边界",
+              "value": "(80+120)/2 = 100ms"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "边界用相邻时刻中点表示",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "非插入区间保留在所属音素单元内",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "有效响应帧",
+              "value": "40ms与80ms"
+            },
+            {
+              "label": "相邻时刻中点",
+              "value": "[20,100]ms"
+            },
+            {
+              "label": "音素单元范围",
+              "value": "[30,90]ms"
+            },
+            {
+              "label": "最终非插入区间",
+              "value": "[30,90]ms"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "非插入事件裁剪至单元；插入事件另行合并",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(音视频, 歌词, 评分与事件) → 权重"
+        ],
+        [
+          "推理(片段, 歌词) → 双评分与帧响应"
+        ],
+        [
+          "整理(帧响应, 时间, 单元) → 偏差区间"
+        ]
+      ],
+      "narration": [
+        "训练入口使用评分与偏差事件监督。",
+        "同时保留音素条件与观测可靠性。",
+        "推理入口提取几何和声谱，完成音素条件交互与门控，返回评分和帧级偏差响应。",
+        "事件入口按类别和单元合并连续响应，分别处理非插入与插入事件边界。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "同步音视频",
+            "联合任务训练",
+            "保存评测权重"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "新演唱片段",
+            "局部交互门控",
+            "评分与帧级响应"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "帧响应与单元",
+            "合并并定边界",
+            "偏差区间"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按歌手与表演分组"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "音素条件"
+            },
+            {
+              "label": "待检验2",
+              "value": "局部注意"
+            },
+            {
+              "label": "待检验3",
+              "value": "可靠性门控"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "口型与咬字MAE"
+            },
+            {
+              "label": "指标2",
+              "value": "帧级偏差F1"
+            },
+            {
+              "label": "指标3",
+              "value": "事件F1与边界误差"
+            },
+            {
+              "label": "指标4",
+              "value": "伴奏 遮挡 同步变化"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "活动帧相同 单元约束改变边界",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "同一响应",
+        "初始边界",
+        "裁剪边界"
+      ],
+      "steps": [
+        "先把活动采样归成一个事件",
+        "活动帧相同 初始区间跨出单元",
+        "按所属单元裁剪 不改变活动帧"
+      ],
+      "code": [
+        [
+          "非插入事件 = 初始区间 ∩ 所属音素单元"
+        ],
+        [
+          "非插入事件 = 初始区间 ∩ 所属音素单元"
+        ],
+        [
+          "非插入事件 = 初始区间 ∩ 所属音素单元"
+        ]
+      ],
+      "narration": [
+        "看四十和八十毫秒的两个活动采样。",
+        "它们属于三十到九十毫秒的同一音素单元。",
+        "用前后采样的中点定边界，初始区间变成二十到一百毫秒，超出了所属单元。",
+        "非插入事件与单元区间取交集，得到三十到九十毫秒。",
+        "活动帧没有变，变化的是边界规则。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "interval_demo",
+          "caption": "同一单元内两个连续活动采样",
+          "unit": [
+            30,
+            90
+          ],
+          "event": [
+            40,
+            80
+          ],
+          "samples": [
+            0,
+            40,
+            80,
+            120,
+            160
+          ],
+          "active": [
+            40,
+            80
+          ],
+          "xmax": 160,
+          "takeaway": "先把活动采样归成一个事件",
+          "source": "event boundary arithmetic",
+          "source_display": ""
+        },
+        {
+          "type": "interval_demo",
+          "caption": "中点法先给出20到100毫秒",
+          "unit": [
+            30,
+            90
+          ],
+          "event": [
+            20,
+            100
+          ],
+          "samples": [
+            0,
+            40,
+            80,
+            120,
+            160
+          ],
+          "active": [
+            40,
+            80
+          ],
+          "xmax": 160,
+          "takeaway": "活动帧相同 初始区间跨出单元",
+          "source": "event boundary arithmetic",
+          "source_display": ""
+        },
+        {
+          "type": "interval_demo",
+          "caption": "非插入事件裁剪回30到90毫秒",
+          "unit": [
+            30,
+            90
+          ],
+          "event": [
+            30,
+            90
+          ],
+          "samples": [
+            0,
+            40,
+            80,
+            120,
+            160
+          ],
+          "active": [
+            40,
+            80
+          ],
+          "xmax": 160,
+          "takeaway": "按所属单元裁剪 不改变活动帧",
+          "source": "event boundary arithmetic",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "坐标参考",
+        "双路失效",
+        "事件边界"
+      ],
+      "steps": [
+        "坐标参考",
+        "双路失效",
+        "事件边界"
+      ],
+      "code": [
+        [
+          "几何 = 固定参考下的坐标与时间导数"
+        ],
+        [
+          "双路无效 → z=0，m=0"
+        ],
+        [
+          "非插入裁剪；插入跨单元连续合并"
+        ]
+      ],
+      "narration": [
+        "几何归一化统一使用鼻尖、眼中心和既定点索引。",
+        "差分保持真实时间单位。",
+        "两路均无效时，将融合值置零，并从后续聚合中排除该位置。",
+        "非插入事件裁剪到所属单元，跨单元插入事件按时间连续性合并并保留完整区间。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "坐标参考",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "口部点与眼部参考"
+            },
+            {
+              "label": "预期行为",
+              "value": "鼻尖原点与眼距尺度"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "坐标参考",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "双路失效",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "几何声学都无效"
+            },
+            {
+              "label": "预期行为",
+              "value": "融合零且掩码为零"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "双路失效",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "事件边界",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "非插入与插入事件"
+            },
+            {
+              "label": "预期行为",
+              "value": "分别执行边界规则"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "事件边界",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "同步输入",
+        "音素可靠性融合",
+        "双评分与事件"
+      ],
+      "steps": [
+        "同步输入",
+        "音素可靠性融合",
+        "双评分与事件"
+      ],
+      "code": [
+        [
+          "训练(音视频, 歌词, 评分与事件) → 权重"
+        ],
+        [
+          "推理(片段, 歌词) → 双评分与帧响应"
+        ],
+        [
+          "整理(帧响应, 时间, 单元) → 偏差区间"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "同步输入",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "同步输入",
+            "音素可靠性融合",
+            "双评分与事件"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "音素可靠性融合",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "双评分与事件",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "38b4841b41a18e5f92e1640267fcbb93fa5be33734478624ac28b2e7f2c9c7dc",
+  "synthetic_example": {
+    "video_query": 0.04,
+    "audio_neighbors": [
+      0.0325,
+      0.0425
+    ],
+    "audio_values": [
+      1,
+      3
+    ],
+    "beta": 0.7499999999999998,
+    "interpolated_audio": 2.499999999999999,
+    "branch_validity": [
+      0,
+      1,
+      0
+    ],
+    "alpha": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "pre_layernorm": [
+      0.0,
+      2.0
+    ],
+    "fused": [
+      -0.9999950000374997,
+      0.9999950000374997
+    ],
+    "time": [
+      0.0,
+      0.04,
+      0.08,
+      0.12,
+      0.16
+    ],
+    "deviation_probability": [
+      0.1,
+      0.8,
+      0.9,
+      0.2,
+      0.1
+    ],
+    "initial_event": [
+      0.02,
+      0.1
+    ],
+    "event": [
+      0.03,
+      0.09
+    ],
+    "event_type": "非插入偏差",
+    "scores": [
+      73.10585786300048,
+      62.245933120185455
+    ]
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "基于面部几何关键点与声谱特征融合的声乐发声口型与咬字智能评测方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "音素条件局部注意力与可靠性门控"
+  },
+  "image_enhancement": {
+    "course_picture_states": 7,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "007",
+    "title": "活动帧相同 单元约束改变边界",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

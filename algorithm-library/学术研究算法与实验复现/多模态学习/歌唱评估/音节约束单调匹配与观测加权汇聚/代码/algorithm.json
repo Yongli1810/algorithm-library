@@ -1,0 +1,1559 @@
+{
+  "name": "音节约束单调匹配与观测加权汇聚",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "乐句输入",
+        "音节匹配",
+        "关系与评分"
+      ],
+      "steps": [
+        "歌词为两路事件提供音节顺序",
+        "匹配保留自然先行与滞后",
+        "乐句分数与局部证据共同返回"
+      ],
+      "code": [
+        [
+          "输入 = 乐句视频、音频、歌词、有效观测"
+        ],
+        [
+          "事件匹配 → 时差、时长比、相邻间隔差"
+        ],
+        [
+          "返回(四项评分, 匹配关系, 候选事件)"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是音节约束单调匹配与观测加权汇聚。",
+        "给定同一乐句的音视频、歌词和时间戳。",
+        "先提取两路事件，再按音节顺序和发音类别配对，保留动作与声音的自然先后关系。",
+        "关系经观测加权汇聚后参与四项评分，事件记录则保留歌词与时间位置，供局部复核。",
+        "下面沿数据流展开。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一乐句的口部与声音开始",
+          "path": "assets/course_images/input.png",
+          "takeaway": "歌词为两路事件提供音节顺序",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "先配对事件 再描述时序关系",
+          "nodes": [
+            "音节候选",
+            "单调一对一匹配",
+            "关系编码"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "匹配保留自然先行与滞后",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "四项评分与可回查事件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "乐句评分",
+              "value": "时机、衔接、韵律、整体"
+            },
+            {
+              "label": "评分范围",
+              "value": "各项1—5分"
+            },
+            {
+              "label": "局部记录",
+              "value": "匹配事件及歌词位置"
+            },
+            {
+              "label": "候选复核",
+              "value": "与训练参照的统计差异"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "乐句分数与局部证据共同返回",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：共同时间与音节区间",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "共同时间",
+        "缺失标记",
+        "音节边界"
+      ],
+      "steps": [
+        "重采样记录不抹掉两路自然时差",
+        "缺失规则进入特征与事件的有效性判断",
+        "同音节和兼容发音类别才可能配对"
+      ],
+      "code": [
+        [
+          "共同网格 = 按原始媒体时间映射(音视频)"
+        ],
+        [
+          "变化率有效 = 当前与相邻观测都有效"
+        ],
+        [
+          "候选对 = 音节相容 且 发音类别相容"
+        ]
+      ],
+      "narration": [
+        "音视频映射到共同时间网格，同时保存原始时刻和重采样来源，不先强制消除唇声差。",
+        "可修复的短缺口按规则插值，长缺口保持无效。",
+        "变化率不跨越无效段计算。",
+        "歌词转成发音类别并对齐到音节区间。",
+        "音节顺序和类别共同限定两路事件的候选对应。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "口部与声音保持原始对应",
+          "path": "assets/course_images/input.png",
+          "takeaway": "重采样记录不抹掉两路自然时差",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "短缺口与长缺口分别处理",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "短缺口",
+              "value": "两端有效时插值"
+            },
+            {
+              "label": "长缺口",
+              "value": "持续保持无效"
+            },
+            {
+              "label": "变化率",
+              "value": "不跨越长缺口求导"
+            },
+            {
+              "label": "质量",
+              "value": "观测置信度单独保存"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "缺失规则进入特征与事件的有效性判断",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "歌词限定事件候选范围",
+          "nodes": [
+            "歌词发音转换",
+            "强制对齐",
+            "音节区间与类别"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "同音节和兼容发音类别才可能配对",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：运动 韵律与事件候选",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "唇部运动",
+        "声学韵律",
+        "候选事件"
+      ],
+      "steps": [
+        "几何轨迹保留静态形态与动态变化",
+        "声谱图帮助观察 六维量进入声学分支",
+        "候选事件同时保留位置与观测质量"
+      ],
+      "code": [
+        [
+          "视觉输入 = 口高、口宽、比例、口高导数、口宽导数"
+        ],
+        [
+          "声学输入 = 音高、强度及导数、通量、清浊概率"
+        ],
+        [
+          "事件 = 起始、结束、类别、置信度"
+        ]
+      ],
+      "narration": [
+        "视觉分支使用口高、口宽、比例及变化率，编码嘴唇开合与动作转换。",
+        "声学分支读取音高、强度及变化率，再加入谱通量与清浊音概率，形成六维序列。",
+        "两路序列分别编码并提取事件候选。",
+        "每个候选保留起止、类别、峰值位置和观测置信度。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "口高 口宽与变化率描述动作",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "几何轨迹保留静态形态与动态变化",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "音高与强度变化提供韵律线索",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "声谱图帮助观察 六维量进入声学分支",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "两路编码后分别提取事件",
+          "nodes": [
+            "运动与声学编码",
+            "事件候选峰",
+            "时间与置信度"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "候选事件同时保留位置与观测质量",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "匹配：音节约束的单调动态规划",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "候选代价",
+        "单调顺序",
+        "一对一对应"
+      ],
+      "steps": [
+        "候选范围先由音节与类别限定",
+        "单调路径不能把事件顺序倒置",
+        "回溯后同时保存未匹配事件"
+      ],
+      "code": [
+        [
+          "总代价 = 配对代价 + 遗漏惩罚"
+        ],
+        [
+          "DP = 合法匹配与遗漏转移的最小累计代价"
+        ],
+        [
+          "回溯 → 匹配对 + 遗漏事件"
+        ]
+      ],
+      "narration": [
+        "只对合法候选计算时间、类别和置信度相关代价，另设遗漏惩罚，允许某个事件不匹配。",
+        "动态规划沿两路事件顺序推进，在匹配与遗漏之间选择，保证对应顺序一致。",
+        "回溯得到一对一匹配，每个事件最多使用一次。",
+        "没有合法对应的事件保留遗漏标记。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "先为合法候选计算配对代价",
+          "nodes": [
+            "同音节候选",
+            "时间与置信度",
+            "配对代价"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "候选范围先由音节与类别限定",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "动态规划保留事件先后顺序",
+          "nodes": [
+            "当前事件",
+            "匹配或遗漏",
+            "累计最小代价"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "单调路径不能把事件顺序倒置",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "每个事件最多对应另一侧一个事件",
+          "path": "assets/course_images/output.png",
+          "takeaway": "回溯后同时保存未匹配事件",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "关系：时差 时长与观测加权",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "关系特征",
+        "关系编码",
+        "可靠度汇聚"
+      ],
+      "steps": [
+        "起始 持续与相邻间隔分别保留",
+        "显式时序关系参与局部表示",
+        "观测权重0.9与0.6，和为1.5"
+      ],
+      "code": [
+        [
+          "时长对数比 = log((声音时长+ε)/(视觉时长+ε))"
+        ],
+        [
+          "z事件 = 关系编码(峰值 ‖ 关系 ‖ 类别 ‖ 时间)"
+        ],
+        [
+          "协同表示 = Σ(有效×观测权重×关系表示) / 权重和"
+        ]
+      ],
+      "narration": [
+        "匹配后分别计算起始时差、持续时间比和相邻事件间隔差。",
+        "时间差按音节时长归一化，时长比取对数。",
+        "把两路事件峰值特征、关系量、发音类别与时间编码组合，再用关系编码器连接多个匹配事件。",
+        "每个有效匹配对按视觉置信度和声学观测可靠度加权，再除以总权重，形成乐句协同表示。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "三类关系分别表示不同时间结构",
+          "rows": [
+            "视觉时长秒",
+            "声音时长秒",
+            "时长比"
+          ],
+          "columns": [
+            "事件1",
+            "事件2"
+          ],
+          "values": [
+            [
+              0.1,
+              0.15
+            ],
+            [
+              0.12,
+              0.18
+            ],
+            [
+              1.2,
+              1.2
+            ]
+          ],
+          "active_cells": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "起始 持续与相邻间隔分别保留",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "局部关系与两路峰值表示共同编码",
+          "nodes": [
+            "峰值特征与关系",
+            "类别与时间编码",
+            "关系Transformer"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "显式时序关系参与局部表示",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "可靠观测在汇聚中占更大权重",
+          "rows": [
+            "关系截面",
+            "观测权重"
+          ],
+          "columns": [
+            "事件1",
+            "事件2"
+          ],
+          "values": [
+            [
+              1.0,
+              3.0
+            ],
+            [
+              0.9,
+              0.6
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "观测权重0.9与0.6，和为1.5",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：四维评分与候选复核",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "独立评分",
+        "参照区间",
+        "事件记录"
+      ],
+      "steps": [
+        "整体分由独立头预测",
+        "区间外候选不是自动认定的教学错误",
+        "候选位置可以回到具体音节复核"
+      ],
+      "code": [
+        [
+          "四项分数[d] = 1 + 4 × sigmoid(评分头[d])"
+        ],
+        [
+          "候选 = (观测权重 ≥ 阈值) 且 (特征超出参照区间)"
+        ],
+        [
+          "事件记录 = 音节索引、起止、关系、有效性"
+        ]
+      ],
+      "narration": [
+        "视觉、声学和协同表示拼接后，进入四个独立评分头，分别映射到一至五分。",
+        "整体头有独立监督。",
+        "同类高分训练乐句提供统计参照。",
+        "关系量超出区间且观测可靠时，生成候选记录，不直接认定为发音错误。",
+        "把歌词位置、两路起止和关系量一起保存，连同遗漏与覆盖率输出，便于回到具体音节复核。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "四个评分头分别输出对应维度",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "咬字时机",
+              "value": "1+4σ(时机头响应)"
+            },
+            {
+              "label": "音节衔接",
+              "value": "1+4σ(衔接头响应)"
+            },
+            {
+              "label": "韵律协调",
+              "value": "1+4σ(韵律头响应)"
+            },
+            {
+              "label": "整体表现",
+              "value": "1+4σ(整体头响应)"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "整体分由独立头预测",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "统计参照用于筛选复核候选",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "参照来源",
+              "value": "当前训练集同发音类别高分乐句"
+            },
+            {
+              "label": "参照区间",
+              "value": "第5—95百分位数"
+            },
+            {
+              "label": "标记条件",
+              "value": "观测权重足够且关系量在区间外"
+            },
+            {
+              "label": "解释边界",
+              "value": "统计偏离只是候选，仍需逐事件判断"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "区间外候选不是自动认定的教学错误",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "局部结果保留歌词与时间索引",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "歌词位置",
+              "value": "音节编号与发音类别"
+            },
+            {
+              "label": "时间位置",
+              "value": "两路事件起止"
+            },
+            {
+              "label": "关系量",
+              "value": "时差、时长比、间隔差"
+            },
+            {
+              "label": "观测状态",
+              "value": "置信度、遗漏与覆盖率"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "候选位置可以回到具体音节复核",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：三类时序关系怎样计算",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "有符号时差",
+        "时长对数比",
+        "相邻间隔差"
+      ],
+      "steps": [
+        "+40ms与+80ms表示视觉先行",
+        "时长比1.2与起始时差是不同测量",
+        "首事件的间隔差保持缺失而不是零"
+      ],
+      "code": [
+        [
+          "δ_j = ξ_j起始 − τ_j起始"
+        ],
+        [
+          "时长对数比 = log((声音时长+ε)/(视觉时长+ε))"
+        ],
+        [
+          "间隔差 = (声学间隔 − 视觉间隔) / 音节时长"
+        ]
+      ],
+      "narration": [
+        "第一组声音起始零点一四秒减视觉起始零点一秒，得到正四十毫秒；正号表示视觉先行。",
+        "声音持续零点一二秒，视觉持续零点一秒，比值为一点二，再取对数作为持续关系。",
+        "相邻间隔差比较两路事件之间的空隙。",
+        "首个事件没有前项，因此该分量标缺失，而不是补零。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "bars",
+          "caption": "起始时差保留方向",
+          "labels": [
+            "事件1",
+            "事件2"
+          ],
+          "values": [
+            40.00000000000001,
+            79.99999999999996
+          ],
+          "scale": 100,
+          "unit": "起始时差（ms，正值视觉先行）",
+          "highlight": 1,
+          "digits": 0,
+          "takeaway": "+40ms与+80ms表示视觉先行",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "持续时间比与起始偏移分别计算",
+          "rows": [
+            "视觉时长秒",
+            "声音时长秒",
+            "时长比"
+          ],
+          "columns": [
+            "事件1",
+            "事件2"
+          ],
+          "values": [
+            [
+              0.1,
+              0.15
+            ],
+            [
+              0.12,
+              0.18
+            ],
+            [
+              1.2,
+              1.2
+            ]
+          ],
+          "active_cells": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "时长比1.2与起始时差是不同测量",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "相邻事件间隔差也按音节时长归一",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "视觉间隔",
+              "value": "当前视觉起始−前一视觉结束"
+            },
+            {
+              "label": "声学间隔",
+              "value": "当前声音起始−前一声音结束"
+            },
+            {
+              "label": "归一化",
+              "value": "两种间隔之差 / 当前音节时长"
+            },
+            {
+              "label": "首个事件",
+              "value": "没有前事件，该分量缺失"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "首事件的间隔差保持缺失而不是零",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "乐句汇聚：有效事件共同形成表示",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "有效事件",
+        "加权求和",
+        "分母归一"
+      ],
+      "steps": [
+        "观测权重0.9与0.6，和为1.5",
+        "权重乘关系表示后再相加",
+        "分母只统计有效匹配的观测权重"
+      ],
+      "code": [
+        [
+          "协同表示 = Σ(有效×观测权重×关系表示) / 权重和"
+        ],
+        [
+          "加权和 = 0.9×1 + 0.6×3"
+        ],
+        [
+          "协同表示 = 有效加权和 / 有效权重和"
+        ]
+      ],
+      "narration": [
+        "取两组关系表示一和三，观测权重为零点九和零点六。",
+        "先排除无效匹配，再保留这些权重。",
+        "两项加权分量为零点九和一点八，分子合计二点七，分母是有效权重之和一点五。",
+        "二点七除一点五得到一点八。",
+        "若整段没有有效匹配，则使用缺失状态表示并记录覆盖率。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "匹配有效性与观测权重共同参与",
+          "rows": [
+            "关系截面",
+            "观测权重"
+          ],
+          "columns": [
+            "事件1",
+            "事件2"
+          ],
+          "values": [
+            [
+              1.0,
+              3.0
+            ],
+            [
+              0.9,
+              0.6
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "观测权重0.9与0.6，和为1.5",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "先求加权分子",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "关系表示",
+              "value": "1、3"
+            },
+            {
+              "label": "观测权重",
+              "value": "0.9、0.6"
+            },
+            {
+              "label": "加权分量",
+              "value": "0.9、1.8"
+            },
+            {
+              "label": "加权和",
+              "value": "2.7"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "权重乘关系表示后再相加",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "归一化后形成协同表示",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "分子",
+              "value": "2.7"
+            },
+            {
+              "label": "分母",
+              "value": "0.9+0.6 = 1.5"
+            },
+            {
+              "label": "协同值",
+              "value": "2.7/1.5 = 1.8"
+            },
+            {
+              "label": "无有效对",
+              "value": "使用缺失状态嵌入并记录覆盖"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "分母只统计有效匹配的观测权重",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(乐句, 教师评分) → 权重与关系参照"
+        ],
+        [
+          "预测(音视频, 歌词) → 评分与匹配事件"
+        ],
+        [
+          "筛选(事件关系, 类别参照) → 复核候选"
+        ]
+      ],
+      "narration": [
+        "训练入口按演唱者分组。",
+        "学习两路编码、关系编码与四评分头，建立同类训练参照。",
+        "预测入口完成两路事件提取、一对一匹配与观测汇聚，返回四项独立评分。",
+        "复核入口按发音类别比较关系与训练参照，保存可靠的统计偏离候选和时间索引。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "乐句与教师评分",
+            "联合评分训练",
+            "保存编码与参照"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "新乐句与歌词",
+            "提事件并匹配",
+            "四维评分"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "事件与参照",
+            "可靠度筛选",
+            "时间候选记录"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按演唱者分组"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "音节约束"
+            },
+            {
+              "label": "待检验2",
+              "value": "局部时序关系"
+            },
+            {
+              "label": "待检验3",
+              "value": "观测加权"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "四项评分MAE"
+            },
+            {
+              "label": "指标2",
+              "value": "一致性相关系数"
+            },
+            {
+              "label": "指标3",
+              "value": "事件匹配与覆盖"
+            },
+            {
+              "label": "指标4",
+              "value": "外部歌手及伴奏条件"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "时差相同 音节归一化关系不同",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "相同时差",
+        "不同时长",
+        "关系归一"
+      ],
+      "steps": [
+        "相同绝对时差可以处于不同时间语境",
+        "音节越长 同一时差占比越小",
+        "自然先行需要结合持续时间与类别理解"
+      ],
+      "code": [
+        [
+          "绝对时差甲 = 绝对时差乙 = 0.04秒"
+        ],
+        [
+          "归一时差 = 绝对时差 / 音节时长"
+        ],
+        [
+          "关系输入 = 时差/D ‖ 时长比 ‖ 类别"
+        ]
+      ],
+      "narration": [
+        "设两处声音都比唇动晚四十毫秒。",
+        "一个音节长零点四秒，另一个长零点八秒。",
+        "分别除以音节时长，得到零点一与零点零五。",
+        "同样四十毫秒，在两个音节中占据的比例不同。",
+        "因此保留原始方向，并把归一关系、持续时间和发音类别共同编码，不用单一时差直接判好坏。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "两处视觉先行都为40毫秒",
+          "rows": [
+            "音节甲",
+            "音节乙"
+          ],
+          "columns": [
+            "时差秒",
+            "音节时长秒"
+          ],
+          "values": [
+            [
+              0.04,
+              0.4
+            ],
+            [
+              0.04,
+              0.8
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "digits": 2,
+          "takeaway": "相同绝对时差可以处于不同时间语境",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "按各自音节时长归一化",
+          "labels": [
+            "0.4秒音节",
+            "0.8秒音节"
+          ],
+          "values": [
+            0.1,
+            0.05
+          ],
+          "scale": 0.15,
+          "unit": "归一化起始时差",
+          "highlight": 0,
+          "digits": 2,
+          "takeaway": "音节越长 同一时差占比越小",
+          "source": "teaching calculation with specified inputs",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "时差需要与音节语境共同编码",
+          "nodes": [
+            "原始有符号差",
+            "音节尺度归一",
+            "局部关系编码"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "自然先行需要结合持续时间与类别理解",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "时差符号",
+        "首项缺失",
+        "全无匹配"
+      ],
+      "steps": [
+        "时差符号",
+        "首项缺失",
+        "全无匹配"
+      ],
+      "code": [
+        [
+          "δ = 声音起始 − 视觉起始"
+        ],
+        [
+          "无前驱 → 间隔差缺失"
+        ],
+        [
+          "无有效对 → 缺失状态嵌入"
+        ]
+      ],
+      "narration": [
+        "时差始终用声音起始减视觉起始。",
+        "正负方向和单位在各模块中保持一致。",
+        "首事件没有前驱，相邻间隔差保持缺失；长缺失段不跨越求导。",
+        "整句没有有效匹配时使用缺失状态嵌入，记录覆盖率，不强行补配事件。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "时差符号",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "声音0.14 唇动0.10秒"
+            },
+            {
+              "label": "预期行为",
+              "value": "正40ms：视觉先行"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "时差符号",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "首项缺失",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "首个匹配事件"
+            },
+            {
+              "label": "预期行为",
+              "value": "相邻间隔差缺失"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "首项缺失",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "全无匹配",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "整句没有有效事件对"
+            },
+            {
+              "label": "预期行为",
+              "value": "缺失状态与覆盖率"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "全无匹配",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "音节与事件",
+        "单调关系编码",
+        "加权评分复核"
+      ],
+      "steps": [
+        "音节与事件",
+        "单调关系编码",
+        "加权评分复核"
+      ],
+      "code": [
+        [
+          "训练(乐句, 教师评分) → 权重与关系参照"
+        ],
+        [
+          "预测(音视频, 歌词) → 评分与匹配事件"
+        ],
+        [
+          "筛选(事件关系, 类别参照) → 复核候选"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "音节与事件",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "音节与事件",
+            "单调关系编码",
+            "加权评分复核"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "单调关系编码",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "加权评分复核",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "12e91c5839b07db47b1c6f67b77f6a2d28c02da262b70c30c904a47112d734c2",
+  "synthetic_example": {
+    "visual_on": [
+      0.1,
+      0.5
+    ],
+    "visual_off": [
+      0.2,
+      0.65
+    ],
+    "audio_on": [
+      0.14,
+      0.58
+    ],
+    "audio_off": [
+      0.26,
+      0.76
+    ],
+    "syllable_duration": [
+      0.4,
+      0.4
+    ],
+    "delta_ms": [
+      40.00000000000001,
+      79.99999999999996
+    ],
+    "normalized_delta": [
+      0.10000000000000002,
+      0.1999999999999999
+    ],
+    "duration_ratio": [
+      1.2,
+      1.2000000000000002
+    ],
+    "log_duration_ratio": [
+      0.1823215567939546,
+      0.1823215567939548
+    ],
+    "normalized_gap": [
+      null,
+      0.09999999999999981
+    ],
+    "joint_weight": [
+      0.9,
+      0.6
+    ],
+    "relation_values": [
+      1,
+      3
+    ],
+    "pooled": 1.7999999999999998,
+    "scores": [
+      3.0,
+      4.0,
+      3.4000000000000004,
+      3.4898373248074184
+    ],
+    "reference_interval": [
+      0.05,
+      0.15
+    ],
+    "candidate": [
+      false,
+      true
+    ]
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "面向音乐教育的声乐演唱唇动时序与声学韵律协同评估方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "音节约束单调匹配与观测加权汇聚"
+  },
+  "image_enhancement": {
+    "course_picture_states": 6,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "011",
+    "title": "时差相同 音节归一化关系不同",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

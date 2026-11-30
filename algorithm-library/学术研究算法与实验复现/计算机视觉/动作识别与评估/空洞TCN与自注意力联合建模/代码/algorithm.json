@@ -1,0 +1,1562 @@
+{
+  "name": "空洞TCN与自注意力联合建模",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "视频骨架",
+        "时序识别",
+        "技术评分"
+      ],
+      "steps": [
+        "输入是一位运动员的连续姿态",
+        "同时判断动作阶段与转换位置",
+        "先确定阶段，再在阶段内比较动作"
+      ],
+      "code": [
+        [
+          "视频 → 带置信度与时间戳的关键点"
+        ],
+        [
+          "Z = 自注意力(空洞时序卷积(X))"
+        ],
+        [
+          "阶段区间 → 模板比较 → 分项偏差与评分"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是空洞TCN与自注意力联合建模。",
+        "给定一段跳跃视频，先把同一位运动员转成连续骨架。",
+        "空洞时序卷积提取局部动态，自注意力连接较远时刻，再分别预测阶段与边界。",
+        "随后按阶段与参考模板比较，将五类技术偏差换算成评分。",
+        "下面沿这条数据流展开。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从连续跳跃画面开始",
+          "path": "assets/course_images/input.png",
+          "takeaway": "输入是一位运动员的连续姿态",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "局部运动与跨阶段联系",
+          "nodes": [
+            "运动特征",
+            "时序编码",
+            "阶段与边界"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "同时判断动作阶段与转换位置",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "把识别结果接到技术测量",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "阶段",
+              "value": "助跑、起跳、腾空、落地"
+            },
+            {
+              "label": "参考",
+              "value": "同项目标准动作模板"
+            },
+            {
+              "label": "测量",
+              "value": "五类技术偏差"
+            },
+            {
+              "label": "输出",
+              "value": "规范性评分与分项偏差"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "先确定阶段，再在阶段内比较动作",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "关键点：修复并统一坐标",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "连续跟踪",
+        "短缺口修复",
+        "空间归一"
+      ],
+      "steps": [
+        "相邻帧必须属于同一位运动员",
+        "先按时间修复，再平滑有效轨迹",
+        "空间统一后仍保留真实时间间隔"
+      ],
+      "code": [
+        [
+          "关键点 = 坐标、置信度、时间戳"
+        ],
+        [
+          "p(t) = (1−a) p左 + a p右"
+        ],
+        [
+          "p标准 = (p − 首帧髋中点) / 序列尺度"
+        ]
+      ],
+      "narration": [
+        "先通过相邻帧的位置关联保持身份连续。",
+        "每个关节保留坐标、置信度和原始时刻。",
+        "短缺口两侧都有有效观测时，按时间插值。",
+        "中间点从零和四恢复为二，长缺口仍保留无效状态。",
+        "以首帧髋中点为原点，用固定序列尺度归一化，再做平滑与时间重采样。",
+        "实际时长留给后续速度计算。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "关键点需要保持运动员身份",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "相邻帧必须属于同一位运动员",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "两端有效时修复短缺口",
+          "rows": [
+            "修复坐标",
+            "尺度归一"
+          ],
+          "columns": [
+            "0秒",
+            "0.5秒",
+            "1秒"
+          ],
+          "values": [
+            [
+              0.0,
+              2.0,
+              4.0
+            ],
+            [
+              0.0,
+              1.0,
+              2.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "先按时间修复，再平滑有效轨迹",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "固定原点与序列尺度",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "坐标原点",
+              "value": "首帧髋部中点"
+            },
+            {
+              "label": "统一尺度",
+              "value": "序列身体尺度中位数"
+            },
+            {
+              "label": "轨迹平滑",
+              "value": "在有效短时段内进行"
+            },
+            {
+              "label": "时间重采样",
+              "value": "统一长度，保留实际时长"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "空间统一后仍保留真实时间间隔",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "从骨架到逐帧运动特征",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "位移速度",
+        "角度中心",
+        "逐帧拼接"
+      ],
+      "steps": [
+        "姿态和变化速度共同描述运动",
+        "每项特征必须对应同一个时刻",
+        "同一时刻的运动信息沿特征维汇合"
+      ],
+      "code": [
+        [
+          "位移 = 坐标 − 固定参考位置"
+        ],
+        [
+          "中心 = (左肩 + 右肩 + 左髋 + 右髋) / 4"
+        ],
+        [
+          "X[t] = 拼接(位移, 速度, 角度, 中心)"
+        ]
+      ],
+      "narration": [
+        "骨架位置描述当前姿态，相邻位置差描述运动速度。",
+        "两者回答的是不同问题。",
+        "关节角补充屈伸状态，肩髋均值描述身体中心。",
+        "拼接前，所有特征先对齐到同一个时刻。",
+        "将位移、速度、关节角和中心轨迹沿特征维拼接，再线性投影，形成时序编码器的逐帧输入。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "同一动作在不同阶段的骨架",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "姿态和变化速度共同描述运动",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "补充关节角与身体中心",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "关节角",
+              "value": "用非退化肢体向量计算"
+            },
+            {
+              "label": "身体中心",
+              "value": "肩、髋四点坐标均值"
+            },
+            {
+              "label": "速度",
+              "value": "位移差除实际时间差"
+            },
+            {
+              "label": "逐帧对齐",
+              "value": "各项来自同一采样时刻"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "每项特征必须对应同一个时刻",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "把不同运动量拼成一个向量",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "位移",
+              "value": "20关节 × 2维 = 40"
+            },
+            {
+              "label": "速度",
+              "value": "按实际重采样间隔求导：40维"
+            },
+            {
+              "label": "关节角度",
+              "value": "10个非退化角度"
+            },
+            {
+              "label": "身体中心",
+              "value": "肩、髋四点均值：2维"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "同一时刻的运动信息沿特征维汇合",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "时序：局部动态与全局联系",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "局部卷积",
+        "全局注意",
+        "双头预测"
+      ],
+      "steps": [
+        "卷积沿时间读取邻近与较远位置",
+        "同一动作的远距离时刻可以相互关联",
+        "分类概率与边界概率属于不同输出"
+      ],
+      "code": [
+        [
+          "H[t] = 卷积(当前及历史采样位置)"
+        ],
+        [
+          "Z = H + softmax(QKᵀ / √d) V"
+        ],
+        [
+          "阶段 = argmax(阶段概率)；边界 = sigmoid(边界分数)"
+        ]
+      ],
+      "narration": [
+        "时序卷积沿时间处理特征。",
+        "增大的空洞间隔让局部编码看到更长的运动范围。",
+        "自注意力比较不同时刻的编码，让起跳、腾空和落地之间建立联系，再保留残差表示。",
+        "共享表示送入两个头。",
+        "类别头沿阶段类别归一化，边界头单独估计当前位置是否接近转换点。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "空洞卷积扩大时间感受野",
+          "nodes": [
+            "逐帧输入",
+            "空洞时序卷积",
+            "局部动态"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "卷积沿时间读取邻近与较远位置",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "自注意力连接不同时刻",
+          "nodes": [
+            "局部编码",
+            "时间自注意力",
+            "共享表示"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "同一动作的远距离时刻可以相互关联",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "阶段类别与转换边界分别预测",
+          "rows": [
+            "类别概率"
+          ],
+          "columns": [
+            "助跑",
+            "起跳",
+            "腾空",
+            "落地"
+          ],
+          "values": [
+            [
+              0.1,
+              0.7,
+              0.15,
+              0.05
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "分类概率与边界概率属于不同输出",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "监督：阶段与边界共同学习",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "阶段标签",
+        "边界标签",
+        "联合损失"
+      ],
+      "steps": [
+        "阶段监督回答当前处于哪个动作环节",
+        "边界监督让转换位置单独进入训练",
+        "共享特征同时接收两类监督"
+      ],
+      "code": [
+        [
+          "L阶段 = 有效帧阶段交叉熵"
+        ],
+        [
+          "L边界 = 有效位置的二元交叉熵"
+        ],
+        [
+          "L = L阶段 + λ边界 × L边界"
+        ]
+      ],
+      "narration": [
+        "训练时，每个有效帧都有阶段标签。",
+        "类别头对这些标签计算交叉熵，学习阶段的区分。",
+        "根据阶段转换位置形成边界目标。",
+        "边界头负责学习短时切换，不能直接拿类别波动替代它。",
+        "将阶段损失与加权边界损失相加，共同更新编码器。",
+        "评分模板和偏差尺度则只在训练数据中建立。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "逐帧阶段监督",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入",
+              "value": "每帧共享编码"
+            },
+            {
+              "label": "目标",
+              "value": "该帧所属动作阶段"
+            },
+            {
+              "label": "类别头",
+              "value": "Softmax概率"
+            },
+            {
+              "label": "监督",
+              "value": "有效帧交叉熵"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "阶段监督回答当前处于哪个动作环节",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "在转换附近提供额外目标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "相邻标签",
+              "value": "检查阶段是否发生转换"
+            },
+            {
+              "label": "边界目标",
+              "value": "转换位置的局部监督"
+            },
+            {
+              "label": "边界头",
+              "value": "Sigmoid概率"
+            },
+            {
+              "label": "用途",
+              "value": "强化短时阶段切换"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "边界监督让转换位置单独进入训练",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "两个任务更新共享表示",
+          "nodes": [
+            "阶段损失",
+            "加权相加",
+            "更新共享网络"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "共享特征同时接收两类监督",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "从阶段结果到技术评分",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "阶段区间",
+        "模板比较",
+        "返回评分"
+      ],
+      "steps": [
+        "评分先明确各技术环节的范围",
+        "各阶段分别重采样后比较姿态",
+        "总分必须能够追溯到各项扣分"
+      ],
+      "code": [
+        [
+          "阶段序列 → 连续阶段区间"
+        ],
+        [
+          "阶段对齐 = 线性重采样(当前阶段, 参考长度)"
+        ],
+        [
+          "S = 100 × (1−Σ 权重[k] × d[k])"
+        ]
+      ],
+      "narration": [
+        "预测完成后，把逐帧类别和边界信息整理为阶段区间。",
+        "后续技术比较在对应阶段内进行。",
+        "不同动作的持续时间并不相同。",
+        "每个阶段分别线性重采样，再与同项目参考模板比较。",
+        "把五类偏差归一化后加权扣分，输出总分，同时保存每项偏差及主要扣分位置。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "把逐帧结果整理为阶段区间",
+          "nodes": [
+            "类别与边界",
+            "确定阶段区间",
+            "阶段内序列"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "评分先明确各技术环节的范围",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "不同持续时间先对齐到同一阶段",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "各阶段分别重采样后比较姿态",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "评分和分项偏差一起输出",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "初始满分",
+              "value": "100分"
+            },
+            {
+              "label": "加权总扣分",
+              "value": "30分"
+            },
+            {
+              "label": "技术规范性评分",
+              "value": "70分"
+            },
+            {
+              "label": "主要偏差",
+              "value": "落地稳定性项"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "总分必须能够追溯到各项扣分",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：速度与归一化偏差",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "实际时间",
+        "求速度",
+        "统一量纲"
+      ],
+      "steps": [
+        "速度的分母使用实际时间差",
+        "归一化位移1 ÷ 0.5秒 = 速度2",
+        "不同单位先归一化，不能直接相加"
+      ],
+      "code": [
+        [
+          "时间 = [0, 0.5, 1]；归一坐标 = [0, 1, 2]"
+        ],
+        [
+          "v[t] = (p[t]−p[t−1]) / Δt"
+        ],
+        [
+          "d[k] = min(D[k] / 上界[k], 1)"
+        ]
+      ],
+      "narration": [
+        "看三个采样时刻，归一化坐标为零、一、二，相邻间隔都是零点五秒。",
+        "接下来计算速度。",
+        "相邻坐标差为一，除以零点五秒得到速度二。",
+        "首帧没有前一帧，按初始化规则处理。",
+        "不同技术偏差的单位不同。",
+        "先各自除以训练内统计尺度，再截断到零与一，才可以加权汇合。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "统一坐标后保留采样时刻",
+          "rows": [
+            "修复坐标",
+            "尺度归一"
+          ],
+          "columns": [
+            "0秒",
+            "0.5秒",
+            "1秒"
+          ],
+          "values": [
+            [
+              0.0,
+              2.0,
+              4.0
+            ],
+            [
+              0.0,
+              1.0,
+              2.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "速度的分母使用实际时间差",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "逐帧位移差除以时间差",
+          "labels": [
+            "首帧",
+            "第二帧",
+            "第三帧"
+          ],
+          "values": [
+            0.0,
+            2.0,
+            2.0
+          ],
+          "scale": 3,
+          "unit": "归一化坐标单位/秒",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "归一化位移1 ÷ 0.5秒 = 速度2",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "技术偏差先分别归一化",
+          "labels": [
+            "起跳",
+            "摆臂",
+            "膝部",
+            "中心",
+            "落地"
+          ],
+          "values": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5
+          ],
+          "scale": 1,
+          "unit": "归一化偏差（0—1）",
+          "highlight": 4,
+          "digits": 2,
+          "takeaway": "不同单位先归一化，不能直接相加",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "分阶段：对齐后汇合扣分",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "分阶段对齐",
+        "分项扣分",
+        "评分汇总"
+      ],
+      "steps": [
+        "阶段对应一致后才计算技术差异",
+        "五项各占0.2，合计扣30分",
+        "得分70，连同分项偏差一起返回"
+      ],
+      "code": [
+        [
+          "同阶段配对 → 阶段内对齐"
+        ],
+        [
+          "扣分[k] = 100 × 权重[k] × d[k]"
+        ],
+        [
+          "S = 100 × (1−Σ 权重[k] × d[k])"
+        ]
+      ],
+      "narration": [
+        "先按阶段配对动作片段，再分别对齐。",
+        "这样比较的是同一技术环节，避免把腾空姿态对到落地姿态。",
+        "归一化偏差乘以各项权重，再乘一百，得到二、四、六、八、十的扣分贡献。",
+        "将各项扣分相加得到三十分，从满分一百减去它，得到七十分，并保留分项记录。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "助跑 起跳 腾空 落地分别比较",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "阶段对应一致后才计算技术差异",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "将五类偏差换算成扣分",
+          "labels": [
+            "起跳",
+            "摆臂",
+            "膝部",
+            "中心",
+            "落地"
+          ],
+          "values": [
+            2.0,
+            4.0,
+            6.0,
+            8.0,
+            10.0
+          ],
+          "scale": 12,
+          "unit": "扣分（分）",
+          "highlight": 4,
+          "digits": 0,
+          "takeaway": "五项各占0.2，合计扣30分",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "总扣分与规范性评分",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "初始满分",
+              "value": "100分"
+            },
+            {
+              "label": "加权总扣分",
+              "value": "30分"
+            },
+            {
+              "label": "技术规范性评分",
+              "value": "70分"
+            },
+            {
+              "label": "主要偏差",
+              "value": "落地稳定性项"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "得分70，连同分项偏差一起返回",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(骨架, 阶段标签, 边界标签) → 权重与模板"
+        ],
+        [
+          "推理(视频, 权重) → 阶段区间"
+        ],
+        [
+          "评分(阶段片段, 模板) → 分项偏差与总分"
+        ]
+      ],
+      "narration": [
+        "训练入口接收骨架、阶段和边界标签，联合优化两个定位任务。",
+        "参考模板与偏差尺度也从训练分区建立。",
+        "推理入口将新视频转成骨架，再用固定权重返回阶段与边界，并整理阶段区间。",
+        "评分入口按同阶段对齐，计算归一化偏差并汇总分数，不再更新网络参数。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "骨架与标签",
+            "联合训练",
+            "保存编码器"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "视频与权重",
+            "逐帧预测",
+            "阶段区间"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "阶段与模板",
+            "技术偏差",
+            "评分与分项"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按原视频分组"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "局部卷积"
+            },
+            {
+              "label": "待检验2",
+              "value": "自注意力"
+            },
+            {
+              "label": "待检验3",
+              "value": "边界监督"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "阶段Macro-F1"
+            },
+            {
+              "label": "指标2",
+              "value": "边界F1"
+            },
+            {
+              "label": "指标3",
+              "value": "评分MAE"
+            },
+            {
+              "label": "指标4",
+              "value": "分项目与遮挡条件"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "坐标相同 速度可以不同",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "相同位移",
+        "不同速度",
+        "保留时间"
+      ],
+      "steps": [
+        "相同位移序列可以对应不同执行速度",
+        "时间减半 同位移速度加倍",
+        "重采样后的姿态与真实节奏分别保存"
+      ],
+      "code": [
+        [
+          "坐标相同；采样时间不同"
+        ],
+        [
+          "v = 1 / Δt"
+        ],
+        [
+          "时序输入 = 姿态 ‖ 原实际速度"
+        ]
+      ],
+      "narration": [
+        "看同样的零、一、二坐标。",
+        "第一条相邻间隔零点五秒，第二条只有零点二五秒。",
+        "两条轨迹位移差都为一，速度分别为二和四。",
+        "只保留位置会丢掉执行快慢。",
+        "因此统一长度后仍保留实际时间，速度与姿态一起送入时序模型。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "curves",
+          "caption": "同一组坐标采用两种采样间隔",
+          "series": [
+            {
+              "label": "间隔0.5秒",
+              "x": [
+                0,
+                0.5,
+                1
+              ],
+              "y": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "label": "间隔0.25秒",
+              "x": [
+                0,
+                0.25,
+                0.5
+              ],
+              "y": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "xlabel": "实际时间（秒）",
+          "ylabel": "归一化坐标",
+          "xmax": 1,
+          "ymax": 2,
+          "takeaway": "相同位移序列可以对应不同执行速度",
+          "source": "computed classroom comparison",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "同位移除以不同时间",
+          "labels": [
+            "0.5秒",
+            "0.25秒"
+          ],
+          "values": [
+            2,
+            4
+          ],
+          "scale": 5,
+          "unit": "归一化坐标/秒",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "时间减半 同位移速度加倍",
+          "source": "teaching calculation with specified inputs",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "时间统一不能代替实际速度",
+          "nodes": [
+            "统一姿态长度",
+            "另存实际时间",
+            "保留原速率"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "重采样后的姿态与真实节奏分别保存",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "身份与缺口",
+        "速度时间",
+        "模板隔离"
+      ],
+      "steps": [
+        "身份与缺口",
+        "速度时间",
+        "模板隔离"
+      ],
+      "code": [
+        [
+          "短缺口且两端有效 → 插值"
+        ],
+        [
+          "速度 = 位移差 / 实际时间差"
+        ],
+        [
+          "评分配置 ← 训练分区确定"
+        ]
+      ],
+      "narration": [
+        "关键点缺失先核对两端和长度。",
+        "运动员身份变化时不能直接连接轨迹。",
+        "重采样后仍按实际时间求速度，同样位移在不同时长下应得到不同速度。",
+        "模板、偏差上界和权重先固定，再处理新动作，评分可以回查各项扣分。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "身份与缺口",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "两侧有效短缺口"
+            },
+            {
+              "label": "预期行为",
+              "value": "仅合规短缺口插值"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "身份与缺口",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "速度时间",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "位移1；间隔0.5秒"
+            },
+            {
+              "label": "预期行为",
+              "value": "速度为2"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "速度时间",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "模板隔离",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "测试动作参与评分"
+            },
+            {
+              "label": "预期行为",
+              "value": "模板来自训练分区"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模板隔离",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "骨架准备",
+        "时序识别",
+        "模板评分"
+      ],
+      "steps": [
+        "骨架准备",
+        "时序识别",
+        "模板评分"
+      ],
+      "code": [
+        [
+          "训练(骨架, 阶段标签, 边界标签) → 权重与模板"
+        ],
+        [
+          "推理(视频, 权重) → 阶段区间"
+        ],
+        [
+          "评分(阶段片段, 模板) → 分项偏差与总分"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "骨架准备",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "骨架准备",
+            "时序识别",
+            "模板评分"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "时序识别",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "模板评分",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "9c47d71a52cf25d8402069f04a17c93a01239ea9d7ad50a5903373d8e443bb9e",
+  "synthetic_example": {
+    "time": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "raw": [
+      0,
+      null,
+      4
+    ],
+    "repaired": [
+      0.0,
+      2.0,
+      4.0
+    ],
+    "normalized": [
+      0.0,
+      1.0,
+      2.0
+    ],
+    "velocity": [
+      0.0,
+      2.0,
+      2.0
+    ],
+    "deviation": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "upper": [
+      10.0,
+      10.0,
+      10.0,
+      10.0,
+      10.0
+    ],
+    "normalized_deviation": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "weights": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "deduction": [
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0
+    ],
+    "score": 70.0,
+    "main_deviation": "落地稳定性"
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "基于人体关键点时序建模的田径跳跃动作阶段识别与技术规范性评估方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "空洞TCN与自注意力联合建模"
+  },
+  "image_enhancement": {
+    "course_picture_states": 6,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "002",
+    "title": "坐标相同 速度可以不同",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

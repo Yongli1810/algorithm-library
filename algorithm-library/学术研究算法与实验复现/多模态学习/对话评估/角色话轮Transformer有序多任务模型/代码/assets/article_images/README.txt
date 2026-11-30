@@ -1,0 +1,3 @@
+﻿本目录为本篇源文内嵌图片的局部图。图片只做裁剪、等比例缩放与独立中文说明栏编排，未改写图内结果。
+原始图片仍完整保存在materials/source.docx内的word/media/中，可按provenance.json列出的embedded_file和SHA256提取核对。
+原文图片、原文报告值、合成样例A与本机机制演算分开标注。

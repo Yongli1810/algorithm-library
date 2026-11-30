@@ -1,0 +1,1692 @@
+{
+  "name": "音符节拍门控Transformer与Viterbi解码",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "MIDI音符",
+        "音符节拍融合",
+        "和弦区间"
+      ],
+      "steps": [
+        "输入来自音乐轨的音符与节拍结构",
+        "音符内容与节拍位置共同决定单元表示",
+        "先解码完整序列 再合并相邻同标签单元"
+      ],
+      "code": [
+        [
+          "输入 = 音高、起止、力度、记谱拍界"
+        ],
+        [
+          "单元表示 → 双向Transformer → 和弦概率"
+        ],
+        [
+          "Viterbi路径 → 相邻完整标签合并"
+        ]
+      ],
+      "narration": [
+        "大家好，本集讲解音符节拍门控Transformer。",
+        "再接Viterbi路径解码。",
+        "输入是MIDI中的音符和记谱节拍。",
+        "先按时间重叠聚合音符，再和节拍表示门控融合，利用双向Transformer预测逐单元和弦概率。",
+        "最后用Viterbi选择整条标签路径，再合并相邻相同的完整和弦。",
+        "下面从音符与时间单位讲起。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "音符在时间轴上形成持续区间",
+          "path": "assets/course_images/input.png",
+          "takeaway": "输入来自音乐轨的音符与节拍结构",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "局部音符与节拍共同进入编码",
+          "nodes": [
+            "音符聚合",
+            "节拍门控融合",
+            "双向时序编码"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "音符内容与节拍位置共同决定单元表示",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "将单元概率整理为连续和弦",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "序列解码",
+              "value": "综合概率与标签转移"
+            },
+            {
+              "label": "完整标签",
+              "value": "根音—性质—低音"
+            },
+            {
+              "label": "时间结果",
+              "value": "连续和弦起止区间"
+            },
+            {
+              "label": "无和弦",
+              "value": "保留N类别"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "先解码完整序列 再合并相邻同标签单元",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：音符区间与节拍单元",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "音乐音符",
+        "分析网格",
+        "时间交叠"
+      ],
+      "steps": [
+        "和弦标注只用于监督",
+        "记谱拍再划分为分析单元",
+        "持续跨单元的音符不能只按起点计入"
+      ],
+      "code": [
+        [
+          "音符 = 音高、起音、止音、力度"
+        ],
+        [
+          "分析单元 = 记谱拍内的等分区间"
+        ],
+        [
+          "活跃音符 = (起音 < 单元右端) 且 (止音 > 单元左端)"
+        ]
+      ],
+      "narration": [
+        "读取音乐轨的音高、起止时刻和力度。",
+        "和弦标注轨只提供训练目标，不能当作输入音符。",
+        "根据拍号构建记谱拍位置，再细分成分析单元。",
+        "拍内位置、小节起始和拍号保留为结构特征。",
+        "音符只要与当前单元有正的时间交叠，就参与表示。",
+        "跨单元的持续音不能只按起音位置计入。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "音符起始与持续时间同时保留",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "和弦标注只用于监督",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "记谱拍号确定时间网格",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "记谱拍再划分为分析单元",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "端点相接不算时间交叠",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "当前分析单元",
+              "value": "[0,0.125)秒"
+            },
+            {
+              "label": "C音",
+              "value": "音高60；[0,0.125)秒"
+            },
+            {
+              "label": "E音",
+              "value": "音高64；[0.0625,0.1875)秒"
+            },
+            {
+              "label": "G音",
+              "value": "音高67；[0,0.25)秒"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "持续跨单元的音符不能只按起点计入",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：音符内容与节拍位置",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "音符向量",
+        "持续音级",
+        "节拍嵌入"
+      ],
+      "steps": [
+        "音符表示保留起音 持续与力度",
+        "音高按模12累积，保留C、E、G的持续量",
+        "空音符单元也保留节拍表示"
+      ],
+      "code": [
+        [
+          "音符向量 = 编码(音高, 起音, 时长比, 力度)"
+        ],
+        [
+          "chroma[p mod 12] += d_i"
+        ],
+        [
+          "b = 嵌入(拍索引, 拍内位置, 小节起始, 拍号)"
+        ]
+      ],
+      "narration": [
+        "每个活跃音符编码音高、起音、单元内时长比与力度。",
+        "最低音级另外提供低音线索。",
+        "按音高对十二取模，将持续量累积到十二个音级。",
+        "起音和低音信息另外保留，避免全部压成一个总量。",
+        "节拍分支独立编码当前位置。",
+        "即使某个单元没有新音符，节拍结构仍然存在。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "钢琴卷帘同时表示音高与持续时间",
+          "path": "assets/course_images/input.png",
+          "takeaway": "音符表示保留起音 持续与力度",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "用音级统计描述当前和声内容",
+          "rows": [
+            "时长音级"
+          ],
+          "columns": [
+            "C",
+            "C#",
+            "D",
+            "D#",
+            "E",
+            "F",
+            "F#",
+            "G",
+            "G#",
+            "A",
+            "A#",
+            "B"
+          ],
+          "values": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.5,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "digits": 1,
+          "notes": [],
+          "takeaway": "音高按模12累积，保留C、E、G的持续量",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "节拍结构走独立分支",
+          "nodes": [
+            "拍索引与拍内位置",
+            "小节起始与拍号",
+            "节拍嵌入"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "空音符单元也保留节拍表示",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "融合：时长注意力与门控",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "时长注意",
+        "逐维门控",
+        "时序编码"
+      ],
+      "steps": [
+        "基础匹配相同时，时长比产生0.4、0.2、0.4",
+        "门控是逐维加权，不是拼接后直接判和弦",
+        "当前位置可以结合前后的和声语境"
+      ],
+      "code": [
+        [
+          "α_i = softmax(匹配分数 + log(d_i+ε))"
+        ],
+        [
+          "x = z ⊙ h_note + (1−z) ⊙ b"
+        ],
+        [
+          "P = softmax(分类头(双向Transformer(X)))"
+        ]
+      ],
+      "narration": [
+        "注意力分数加入对数时长比。",
+        "匹配分数相同时，持续更久的音符会分到更大的聚合权重。",
+        "音符与节拍表示通过逐维门控组合。",
+        "在一个维度上，音符值二、节拍值一，门控零点二五，融合为一点二五。",
+        "融合后的单元序列进入双向Transformer，结合前后语境，为每个完整和弦类别输出概率。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "bars",
+          "caption": "时长偏置参与音符聚合",
+          "labels": [
+            "C音",
+            "E音",
+            "G音"
+          ],
+          "values": [
+            0.4,
+            0.2,
+            0.4
+          ],
+          "scale": 1,
+          "unit": "音符注意力权重",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "基础匹配相同时，时长比产生0.4、0.2、0.4",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "两路表示逐维加权融合",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "音符加权值",
+              "value": "0.4×1+0.2×2+0.4×3=2"
+            },
+            {
+              "label": "节拍特征截面",
+              "value": "1（给定）"
+            },
+            {
+              "label": "门控截面",
+              "value": "0.25（给定）"
+            },
+            {
+              "label": "融合值",
+              "value": "0.25×2+0.75×1=1.25"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "门控是逐维加权，不是拼接后直接判和弦",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "双向Transformer利用前后单元",
+          "nodes": [
+            "融合单元序列",
+            "双向Transformer",
+            "完整和弦概率"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "当前位置可以结合前后的和声语境",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "学习：类别重加权与标签一致",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "类别统计",
+        "加权损失",
+        "同步移调"
+      ],
+      "steps": [
+        "权重只由训练类别频次确定",
+        "补齐位置不参与损失",
+        "移调同时改变音符 根音与低音"
+      ],
+      "code": [
+        [
+          "w类别 ∝ 1 / 有效样本数"
+        ],
+        [
+          "L = 有效单元的加权交叉熵"
+        ],
+        [
+          "移调(音符, 根音, 低音)；保持(性质, 时间)"
+        ]
+      ],
+      "narration": [
+        "统计训练集中各和弦类别的频次，用有效样本数形成权重，并限制过大权重，避免少数类别主导。",
+        "每个有效单元使用完整和弦标签计算加权交叉熵。",
+        "补齐位置退出损失，N与词表外类别分别处理。",
+        "训练时整曲移调，音符、标签根音和低音按相同半音数变化，和弦性质与时间不变。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "类别权重来自训练频次",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "统计范围",
+              "value": "当前训练曲目"
+            },
+            {
+              "label": "依据",
+              "value": "各类别有效样本数"
+            },
+            {
+              "label": "稀有类别",
+              "value": "提高损失贡献"
+            },
+            {
+              "label": "上限",
+              "value": "按配置截断过大权重"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "权重只由训练类别频次确定",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "有效单元进入加权监督",
+          "nodes": [
+            "完整和弦标签",
+            "类别权重交叉熵",
+            "更新编码器"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "补齐位置不参与损失",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "整曲移调保持标签与音乐一致",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "音符",
+              "value": "同步改变MIDI音高"
+            },
+            {
+              "label": "根音",
+              "value": "按同样半音数变化"
+            },
+            {
+              "label": "低音",
+              "value": "按同样半音数变化"
+            },
+            {
+              "label": "保持",
+              "value": "和弦性质与时间不变"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "移调同时改变音符 根音与低音",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：概率平均 路径解码与合并",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "窗口平均",
+        "路径搜索",
+        "区间合并"
+      ],
+      "steps": [
+        "同一单元的多次预测先平均",
+        "保留转移代价后，最优路径为C、C、C",
+        "只有完整标签相同才可以合并"
+      ],
+      "code": [
+        [
+          "P[t] = 平均(覆盖单元t的窗口概率)"
+        ],
+        [
+          "D[t,c] = log p[t,c] + max_a(D[t−1,a]+λlog A[a,c])"
+        ],
+        [
+          "相邻同完整标签 → [首单元开始, 末单元结束)"
+        ]
+      ],
+      "narration": [
+        "长曲分窗口预测后，先按原单元索引对齐。",
+        "重叠位置的类别概率平均后再解码。",
+        "Viterbi综合逐单元概率与训练转移概率，递推保留每个末类别的最优前驱，最后回溯整条路径。",
+        "解码后，将根音、性质、低音都相同的相邻单元合并，保存首尾时刻。",
+        "不能只看根音相同。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "长曲重叠窗口先对齐概率",
+          "nodes": [
+            "窗口预测",
+            "按单元索引对齐",
+            "重叠概率均值"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "同一单元的多次预测先平均",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "在整条序列上寻找最优标签路径",
+          "rows": [
+            "由C",
+            "由G"
+          ],
+          "columns": [
+            "转到C",
+            "转到G"
+          ],
+          "values": [
+            [
+              0.9,
+              0.1
+            ],
+            [
+              0.1,
+              0.9
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "保留转移代价后，最优路径为C、C、C",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "完整和弦标签按时间形成区间",
+          "path": "assets/course_images/output.png",
+          "takeaway": "只有完整标签相同才可以合并",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：交叠 时长比与音级",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "时间交叠",
+        "时长占比",
+        "音级累积"
+      ],
+      "steps": [
+        "持续跨单元的音符不能只按起点计入",
+        "占比为1、0.5、1，端点相接不算交叠",
+        "音高按模12累积，保留C、E、G的持续量"
+      ],
+      "code": [
+        [
+          "活跃音符 = (起音 < 单元右端) 且 (止音 > 单元左端)"
+        ],
+        [
+          "d_i = 交叠时长 / 当前单元时长"
+        ],
+        [
+          "chroma[p mod 12] += d_i"
+        ]
+      ],
+      "narration": [
+        "当前单元是零到零点一二五秒。",
+        "分别求三枚音符与它的交叠，端点之外的持续时间不计入本单元。",
+        "交叠时长除当前单元长度，三个音符得到一、零点五、一。",
+        "持续覆盖全单元的比例为一。",
+        "按音级把时长比累加，当前只有C、E、G非零。",
+        "它们保留持续量，后续再与起音和低音线索组合。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先求音符与单元的交叠区间",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "当前分析单元",
+              "value": "[0,0.125)秒"
+            },
+            {
+              "label": "C音",
+              "value": "音高60；[0,0.125)秒"
+            },
+            {
+              "label": "E音",
+              "value": "音高64；[0.0625,0.1875)秒"
+            },
+            {
+              "label": "G音",
+              "value": "音高67；[0,0.25)秒"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "持续跨单元的音符不能只按起点计入",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "交叠时长除以单元时长",
+          "labels": [
+            "C音",
+            "E音",
+            "G音"
+          ],
+          "values": [
+            1.0,
+            0.5,
+            1.0
+          ],
+          "scale": 1.2,
+          "unit": "音符持续占比",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "占比为1、0.5、1，端点相接不算交叠",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "按音高模12累积持续量",
+          "rows": [
+            "时长音级"
+          ],
+          "columns": [
+            "C",
+            "C#",
+            "D",
+            "D#",
+            "E",
+            "F",
+            "F#",
+            "G",
+            "G#",
+            "A",
+            "A#",
+            "B"
+          ],
+          "values": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.5,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "digits": 1,
+          "notes": [],
+          "takeaway": "音高按模12累积，保留C、E、G的持续量",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "序列处理：从逐点概率到最优路径",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "逐点选择",
+        "累计比较",
+        "路径回溯"
+      ],
+      "steps": [
+        "逐点最大概率为C、G、C，尚未使用转移",
+        "保留转移代价后，最优路径为C、C、C",
+        "序列解码后才合并，不丢失根音与低音"
+      ],
+      "code": [
+        [
+          "解码目标 = Σ log概率 + λ Σ log转移概率"
+        ],
+        [
+          "D[t,c] = log p[t,c] + max_a(D[t−1,a]+λlog A[a,c])"
+        ],
+        [
+          "连续相同完整标签 → [首单元左端, 末单元右端)"
+        ]
+      ],
+      "narration": [
+        "设三个单元的概率如图。",
+        "逐点取最大得到C、G、C，但这一步还没有使用相邻和弦的转移信息。",
+        "累计分数加上当前对数概率，再比较所有前驱类别的转移代价。",
+        "保持和弦的转移更大时，最优路径可变成C、C、C。",
+        "回溯得到整条路径后再合并区间。",
+        "三个相同完整标签合成零到零点三七五秒的连续和弦段。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "逐点最高概率不等于整条最优路径",
+          "rows": [
+            "单元1",
+            "单元2",
+            "单元3"
+          ],
+          "columns": [
+            "C类",
+            "G类"
+          ],
+          "values": [
+            [
+              0.6,
+              0.4
+            ],
+            [
+              0.45,
+              0.55
+            ],
+            [
+              0.6,
+              0.4
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "逐点最大概率为C、G、C，尚未使用转移",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "每个末类别保留最优前驱",
+          "rows": [
+            "由C",
+            "由G"
+          ],
+          "columns": [
+            "转到C",
+            "转到G"
+          ],
+          "values": [
+            [
+              0.9,
+              0.1
+            ],
+            [
+              0.1,
+              0.9
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "保留转移代价后，最优路径为C、C、C",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "先回溯整条标签 再合并时间段",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "逐点贪心",
+              "value": "C、G、C"
+            },
+            {
+              "label": "转移约束路径",
+              "value": "C、C、C"
+            },
+            {
+              "label": "合并区间",
+              "value": "[0,0.375)秒"
+            },
+            {
+              "label": "完整标签",
+              "value": "C:maj/C"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "序列解码后才合并，不丢失根音与低音",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(音乐轨, 和弦标签) → 权重、词表、转移"
+        ],
+        [
+          "预测(MIDI) → 单元类别概率"
+        ],
+        [
+          "解码(概率, 转移) → 完整和弦区间"
+        ]
+      ],
+      "narration": [
+        "训练入口用音乐轨做输入、标注轨做监督。",
+        "保存模型、类别词表和训练转移统计。",
+        "预测入口构建同样分析网格，按窗口输出单元概率，再对齐重叠位置求均值。",
+        "解码入口综合概率与转移，回溯完整标签，再合并连续相同标签并导出时间段。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "音符与和弦标签",
+            "加权训练",
+            "保存模型与转移"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "新MIDI音符",
+            "单元概率预测",
+            "重叠概率均值"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "概率与转移",
+            "Viterbi回溯",
+            "合并和弦区间"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按完整曲目划分"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "时长注意力"
+            },
+            {
+              "label": "待检验2",
+              "value": "节拍门控"
+            },
+            {
+              "label": "待检验3",
+              "value": "类别重加权"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "和弦Macro-F1"
+            },
+            {
+              "label": "指标2",
+              "value": "边界F1"
+            },
+            {
+              "label": "指标3",
+              "value": "段级F1"
+            },
+            {
+              "label": "指标4",
+              "value": "低频类与不同拍号"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "局部概率相同 路径选择可以不同",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "同样概率",
+        "转移约束",
+        "完整区间"
+      ],
+      "steps": [
+        "逐点最大概率为C、G、C，尚未使用转移",
+        "保留转移代价后，最优路径为C、C、C",
+        "序列解码后才合并，不丢失根音与低音"
+      ],
+      "code": [
+        [
+          "解码目标 = Σ log概率 + λ Σ log转移概率"
+        ],
+        [
+          "D[t,c] = log p[t,c] + max_a(D[t−1,a]+λlog A[a,c])"
+        ],
+        [
+          "连续相同完整标签 → [首单元左端, 末单元右端)"
+        ]
+      ],
+      "narration": [
+        "同样的三个单元概率，逐点选择会得到C、G、C。",
+        "现在保留这些概率，加入相邻和弦转移。",
+        "设保持当前和弦的转移概率更大，Viterbi累计比较后得到C、C、C。",
+        "它比较的是整条路径。",
+        "同一组局部概率可以得到不同路径。",
+        "解码后再合并，C、C、C成为一个完整和弦区间。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "先固定三组逐单元概率",
+          "rows": [
+            "单元1",
+            "单元2",
+            "单元3"
+          ],
+          "columns": [
+            "C类",
+            "G类"
+          ],
+          "values": [
+            [
+              0.6,
+              0.4
+            ],
+            [
+              0.45,
+              0.55
+            ],
+            [
+              0.6,
+              0.4
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "逐点最大概率为C、G、C，尚未使用转移",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "加入转移后重新比较整条路径",
+          "rows": [
+            "由C",
+            "由G"
+          ],
+          "columns": [
+            "转到C",
+            "转到G"
+          ],
+          "values": [
+            [
+              0.9,
+              0.1
+            ],
+            [
+              0.1,
+              0.9
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "保留转移代价后，最优路径为C、C、C",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "完整路径决定连续和弦段",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "逐点贪心",
+              "value": "C、G、C"
+            },
+            {
+              "label": "转移约束路径",
+              "value": "C、C、C"
+            },
+            {
+              "label": "合并区间",
+              "value": "[0,0.375)秒"
+            },
+            {
+              "label": "完整标签",
+              "value": "C:maj/C"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "序列解码后才合并，不丢失根音与低音",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "区间交叠",
+        "空单元",
+        "完整标签"
+      ],
+      "steps": [
+        "区间交叠",
+        "空单元",
+        "完整标签"
+      ],
+      "code": [
+        [
+          "重叠 = max(0, min结束 − max开始)"
+        ],
+        [
+          "空音符单元 → 音符零，节拍保留"
+        ],
+        [
+          "合并条件 = 完整标签完全相同"
+        ]
+      ],
+      "narration": [
+        "左闭右开的单元中。",
+        "只有正时长重叠才参与；仅在端点相接不计贡献。",
+        "没有音符时音符聚合为零，但节拍表示仍保留，补齐位置与真实空单元分开。",
+        "合并时比较根音、性质和低音；N和词表外类别也要分别保留。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "区间交叠",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "音符止音等于单元开始"
+            },
+            {
+              "label": "预期行为",
+              "value": "交叠为零"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "区间交叠",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "空单元",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "没有活跃音符"
+            },
+            {
+              "label": "预期行为",
+              "value": "保留节拍通道"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "空单元",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "完整标签",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "同根音但低音不同"
+            },
+            {
+              "label": "预期行为",
+              "value": "不直接合并"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "完整标签",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "音符节拍",
+        "概率学习",
+        "序列解码"
+      ],
+      "steps": [
+        "音符节拍",
+        "概率学习",
+        "序列解码"
+      ],
+      "code": [
+        [
+          "训练(音乐轨, 和弦标签) → 权重、词表、转移"
+        ],
+        [
+          "预测(MIDI) → 单元类别概率"
+        ],
+        [
+          "解码(概率, 转移) → 完整和弦区间"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "音符节拍",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "音符节拍",
+            "概率学习",
+            "序列解码"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "概率学习",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "序列解码",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "4c931ed251d74a008c571b2f4fb5332ca83d932612898f0568d0215ddf99bbe6",
+  "synthetic_example": {
+    "notes": [
+      [
+        60,
+        0,
+        0.125
+      ],
+      [
+        64,
+        0.0625,
+        0.1875
+      ],
+      [
+        67,
+        0,
+        0.25
+      ]
+    ],
+    "interval": [
+      0,
+      0.125
+    ],
+    "duration": [
+      1.0,
+      0.5,
+      1.0
+    ],
+    "chroma": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.5,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "attention": [
+      0.4,
+      0.2,
+      0.4
+    ],
+    "note_feature": 2.0,
+    "fusion_gate": 0.25,
+    "fused": 1.25,
+    "emissions": [
+      [
+        0.6,
+        0.4
+      ],
+      [
+        0.45,
+        0.55
+      ],
+      [
+        0.6,
+        0.4
+      ]
+    ],
+    "transitions": [
+      [
+        0.9,
+        0.1
+      ],
+      [
+        0.1,
+        0.9
+      ]
+    ],
+    "greedy": [
+      "C",
+      "G",
+      "C"
+    ],
+    "viterbi": [
+      "C",
+      "C",
+      "C"
+    ],
+    "merged_interval": [
+      0,
+      0.375
+    ],
+    "label": "C:maj/C"
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "融合音符—节拍结构与类别重加权学习的流行钢琴和弦序列识别方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "音符节拍门控Transformer与Viterbi解码"
+  },
+  "image_enhancement": {
+    "course_picture_states": 6,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "009",
+    "title": "局部概率相同 路径选择可以不同",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

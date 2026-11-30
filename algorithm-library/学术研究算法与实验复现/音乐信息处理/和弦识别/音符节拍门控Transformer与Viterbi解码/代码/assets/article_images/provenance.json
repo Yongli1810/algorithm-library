@@ -1,0 +1,236 @@
+[
+  {
+    "key": "input",
+    "source_document": "materials/source.docx",
+    "source_document_sha256": "4c931ed251d74a008c571b2f4fb5332ca83d932612898f0568d0215ddf99bbe6",
+    "embedded_file": "image6.png",
+    "embedded_sha256": "f0cacc0f2002925b79297386586c5784973f47b08c1ae9c389dbb73ab05bd9de",
+    "context": [
+      "5.6 Piano Excerpt Case Study",
+      "Segments 111 and 112 of piece number 254 from the complete test set are chosen for the purpose of figuring out about label continuity and transition localization within a continuous score. Figure 6 displays keyboard occurrences, beat placements, correct chords, and predictions from the model concerning analysis units 2640 to 2681, which represent ticks from 158400 to 160920 and cover 42 consecutive units.",
+      "",
+      "Figure 6. Note-beat structure and chord sequence predictions for an excerpt from piece 254",
+      "The data in Figure 6 shows chord recognition and note-beat structure for measures 111-112 of test piece 254 for units 2640-2681 and ticks 158400-160920. The upper piano roll presents both MIDI pitch and beat, which are found in vertical and horizontal position respectively. The colorful blocks in the different - colored lines show how long particular notes were being utilized. The blocks make vertical grid sections that helped to construct the beat and measure though they emphasize the duration and the note onset. In different panel sections, ground truth chords and their predictions are considered. The mentioned chords run between points of tick 159840 and 160560 that respectively connect beat 1 and 4 of measure 112. The predictions do not provide any wrong examples in this fragment since they combine the note content, duration information, and metrical position.",
+      "5.7 Discussion",
+      "As per Table 5, the suggested model achieved 48.6%, 73.9%, and 61.7% on the test macro-F1, boundary F1, and segment F1 scores, respectively. It performed 2.8, 2.0, and 2.9 points higher than Concat-Transformer, respectively. The results shown in Table 6 demonstrate a decrease in macro-F1 values by 5.2, 3.8, and 3.1 points respectively, when either bass information, note duration, or within-beat position is removed. This shows that while bass information is important in joint root–quality–bass label recognition, the other two features still hold significance in weeding out chord confusions."
+    ],
+    "output": "assets/article_images/input.png",
+    "output_sha256": "8b5a8b8cdcaac8f5eb26560dd9a7ac45784b6a6400dbfd6a1614323fc1453691",
+    "modification": "crop, proportional resize, separate Chinese explanation rail; original plotted values unmodified",
+    "original_size": [
+      7200,
+      4800
+    ],
+    "crop": [
+      0.006,
+      0.147,
+      0.985,
+      0.662
+    ],
+    "panel_size": [
+      1600,
+      620
+    ],
+    "crop_pixels": [
+      [
+        7049,
+        2472
+      ]
+    ]
+  },
+  {
+    "key": "focus",
+    "source_document": "materials/source.docx",
+    "source_document_sha256": "4c931ed251d74a008c571b2f4fb5332ca83d932612898f0568d0215ddf99bbe6",
+    "embedded_file": "image2.png",
+    "embedded_sha256": "1f0e3fede26b0900e141a64e607d9be01f477deca0b9280b516050c860a498d5",
+    "context": [
+      "",
+      "In Equation (13),  is the set of inference windows covering analysis unit ,  is the number of adjacent transitions from class  to class  in the training set,  is the smoothing coefficient, and  is the transition-term weight. Uniform initial-state weights are used, consistent with the decoding implementation. Dynamic programming yields , after which consecutive identical labels are merged into chord segments with start and end times [41]. Figure 2 shows the data flow between the note branch, beat branch, class-reweighted training, and transition-constrained decoding, using an excerpt from test piece 254 to illustrate the input and output.",
+      "",
+      "Figure 2. Internal structure of note-beat fusion and temporal recognition",
+      "In Figure 2, the note branch constructs event representations from pitch, onset, duration, and velocity, producing note vectors through duration-aware attention and bass embedding. The beat branch produces beat vectors from the beat index, within-beat position, downbeat indicator, and time signature. Gated fusion combines the vectors before a four-layer bidirectional Transformer and classifier output chord-class probabilities for each unit. Training computes class weights from the frequencies of 327 chord classes and optimizes the model with weighted cross-entropy. At inference, Viterbi decoding uses training-set label-transition probabilities, and adjacent units with the same class are merged. The excerpt from test piece 254 shows a chord boundary from A#:maj/A# to D#:min/D# near unit 2664.",
+      "3.4 Label Normalization and Class Reweighting",
+      "Note events are extracted from the music tracks in POP909-CL, and supervision is extracted from the chord-annotation track. Music tracks provide input features for each analysis unit; the annotation track is used only to determine target labels and change positions. Enharmonic spellings of chord roots are mapped to 12 pitch classes, chord qualities follow a common vocabulary, and the bass preserves inversion information. Each unit’s target label combines root, quality, and bass. The no-chord label is , while annotations outside the target quality vocabulary are assigned to OTHER; these labels remain separate. Only training-set pieces are used to train the model. Pitch transposition has been used for augmentation in symbolic music generation to expand the tonal range of training samples [42], and semitone transposition has also been used to broaden training pitch distributions in symbolic music classification [43]. Here, whole-piece semitone transposition updates MIDI pitches and chord-root and bass labels together. Note onset and offset times, metrical positions, and chord qualities remain unchanged. Transposition offsets  are restricted to those that keep all transposed pitches within the MIDI range:"
+    ],
+    "output": "assets/article_images/focus.png",
+    "output_sha256": "6b4ae85190266c76a07bea6155f019212318a1b0b50f1da528436dbca654f280",
+    "modification": "crop, proportional resize, separate Chinese explanation rail; original plotted values unmodified",
+    "original_size": [
+      2400,
+      2180
+    ],
+    "crop": [
+      0.025,
+      0.028,
+      0.487,
+      0.22
+    ],
+    "panel_size": [
+      1600,
+      620
+    ],
+    "crop_pixels": [
+      [
+        1109,
+        419
+      ]
+    ]
+  },
+  {
+    "key": "feature",
+    "source_document": "materials/source.docx",
+    "source_document_sha256": "4c931ed251d74a008c571b2f4fb5332ca83d932612898f0568d0215ddf99bbe6",
+    "embedded_file": "image2.png",
+    "embedded_sha256": "1f0e3fede26b0900e141a64e607d9be01f477deca0b9280b516050c860a498d5",
+    "context": [
+      "",
+      "In Equation (13),  is the set of inference windows covering analysis unit ,  is the number of adjacent transitions from class  to class  in the training set,  is the smoothing coefficient, and  is the transition-term weight. Uniform initial-state weights are used, consistent with the decoding implementation. Dynamic programming yields , after which consecutive identical labels are merged into chord segments with start and end times [41]. Figure 2 shows the data flow between the note branch, beat branch, class-reweighted training, and transition-constrained decoding, using an excerpt from test piece 254 to illustrate the input and output.",
+      "",
+      "Figure 2. Internal structure of note-beat fusion and temporal recognition",
+      "In Figure 2, the note branch constructs event representations from pitch, onset, duration, and velocity, producing note vectors through duration-aware attention and bass embedding. The beat branch produces beat vectors from the beat index, within-beat position, downbeat indicator, and time signature. Gated fusion combines the vectors before a four-layer bidirectional Transformer and classifier output chord-class probabilities for each unit. Training computes class weights from the frequencies of 327 chord classes and optimizes the model with weighted cross-entropy. At inference, Viterbi decoding uses training-set label-transition probabilities, and adjacent units with the same class are merged. The excerpt from test piece 254 shows a chord boundary from A#:maj/A# to D#:min/D# near unit 2664.",
+      "3.4 Label Normalization and Class Reweighting",
+      "Note events are extracted from the music tracks in POP909-CL, and supervision is extracted from the chord-annotation track. Music tracks provide input features for each analysis unit; the annotation track is used only to determine target labels and change positions. Enharmonic spellings of chord roots are mapped to 12 pitch classes, chord qualities follow a common vocabulary, and the bass preserves inversion information. Each unit’s target label combines root, quality, and bass. The no-chord label is , while annotations outside the target quality vocabulary are assigned to OTHER; these labels remain separate. Only training-set pieces are used to train the model. Pitch transposition has been used for augmentation in symbolic music generation to expand the tonal range of training samples [42], and semitone transposition has also been used to broaden training pitch distributions in symbolic music classification [43]. Here, whole-piece semitone transposition updates MIDI pitches and chord-root and bass labels together. Note onset and offset times, metrical positions, and chord qualities remain unchanged. Transposition offsets  are restricted to those that keep all transposed pitches within the MIDI range:"
+    ],
+    "output": "assets/article_images/feature.png",
+    "output_sha256": "fab0b304a238b8965eebccef6758b2394aa69367b6ce5035b16aefee6e5dfd00",
+    "modification": "crop, proportional resize, separate Chinese explanation rail; original plotted values unmodified",
+    "original_size": [
+      2400,
+      2180
+    ],
+    "crop": [
+      0.51,
+      0.028,
+      0.983,
+      0.22
+    ],
+    "panel_size": [
+      1600,
+      620
+    ],
+    "crop_pixels": [
+      [
+        1135,
+        419
+      ]
+    ]
+  },
+  {
+    "key": "core",
+    "source_document": "materials/source.docx",
+    "source_document_sha256": "4c931ed251d74a008c571b2f4fb5332ca83d932612898f0568d0215ddf99bbe6",
+    "embedded_file": "image2.png",
+    "embedded_sha256": "1f0e3fede26b0900e141a64e607d9be01f477deca0b9280b516050c860a498d5",
+    "context": [
+      "",
+      "In Equation (13),  is the set of inference windows covering analysis unit ,  is the number of adjacent transitions from class  to class  in the training set,  is the smoothing coefficient, and  is the transition-term weight. Uniform initial-state weights are used, consistent with the decoding implementation. Dynamic programming yields , after which consecutive identical labels are merged into chord segments with start and end times [41]. Figure 2 shows the data flow between the note branch, beat branch, class-reweighted training, and transition-constrained decoding, using an excerpt from test piece 254 to illustrate the input and output.",
+      "",
+      "Figure 2. Internal structure of note-beat fusion and temporal recognition",
+      "In Figure 2, the note branch constructs event representations from pitch, onset, duration, and velocity, producing note vectors through duration-aware attention and bass embedding. The beat branch produces beat vectors from the beat index, within-beat position, downbeat indicator, and time signature. Gated fusion combines the vectors before a four-layer bidirectional Transformer and classifier output chord-class probabilities for each unit. Training computes class weights from the frequencies of 327 chord classes and optimizes the model with weighted cross-entropy. At inference, Viterbi decoding uses training-set label-transition probabilities, and adjacent units with the same class are merged. The excerpt from test piece 254 shows a chord boundary from A#:maj/A# to D#:min/D# near unit 2664.",
+      "3.4 Label Normalization and Class Reweighting",
+      "Note events are extracted from the music tracks in POP909-CL, and supervision is extracted from the chord-annotation track. Music tracks provide input features for each analysis unit; the annotation track is used only to determine target labels and change positions. Enharmonic spellings of chord roots are mapped to 12 pitch classes, chord qualities follow a common vocabulary, and the bass preserves inversion information. Each unit’s target label combines root, quality, and bass. The no-chord label is , while annotations outside the target quality vocabulary are assigned to OTHER; these labels remain separate. Only training-set pieces are used to train the model. Pitch transposition has been used for augmentation in symbolic music generation to expand the tonal range of training samples [42], and semitone transposition has also been used to broaden training pitch distributions in symbolic music classification [43]. Here, whole-piece semitone transposition updates MIDI pitches and chord-root and bass labels together. Note onset and offset times, metrical positions, and chord qualities remain unchanged. Transposition offsets  are restricted to those that keep all transposed pitches within the MIDI range:"
+    ],
+    "output": "assets/article_images/core.png",
+    "output_sha256": "d964f17fd10e50d2dd812ab8208530b4d6768314c8411157e1b64a55c2f4881a",
+    "modification": "crop, proportional resize, separate Chinese explanation rail; original plotted values unmodified",
+    "original_size": [
+      2400,
+      2180
+    ],
+    "crop": [
+      0.276,
+      0.479,
+      0.72,
+      0.59
+    ],
+    "panel_size": [
+      1600,
+      620
+    ],
+    "crop_pixels": [
+      [
+        1066,
+        242
+      ]
+    ]
+  },
+  {
+    "key": "output",
+    "source_document": "materials/source.docx",
+    "source_document_sha256": "4c931ed251d74a008c571b2f4fb5332ca83d932612898f0568d0215ddf99bbe6",
+    "embedded_file": "image6.png",
+    "embedded_sha256": "f0cacc0f2002925b79297386586c5784973f47b08c1ae9c389dbb73ab05bd9de",
+    "context": [
+      "5.6 Piano Excerpt Case Study",
+      "Segments 111 and 112 of piece number 254 from the complete test set are chosen for the purpose of figuring out about label continuity and transition localization within a continuous score. Figure 6 displays keyboard occurrences, beat placements, correct chords, and predictions from the model concerning analysis units 2640 to 2681, which represent ticks from 158400 to 160920 and cover 42 consecutive units.",
+      "",
+      "Figure 6. Note-beat structure and chord sequence predictions for an excerpt from piece 254",
+      "The data in Figure 6 shows chord recognition and note-beat structure for measures 111-112 of test piece 254 for units 2640-2681 and ticks 158400-160920. The upper piano roll presents both MIDI pitch and beat, which are found in vertical and horizontal position respectively. The colorful blocks in the different - colored lines show how long particular notes were being utilized. The blocks make vertical grid sections that helped to construct the beat and measure though they emphasize the duration and the note onset. In different panel sections, ground truth chords and their predictions are considered. The mentioned chords run between points of tick 159840 and 160560 that respectively connect beat 1 and 4 of measure 112. The predictions do not provide any wrong examples in this fragment since they combine the note content, duration information, and metrical position.",
+      "5.7 Discussion",
+      "As per Table 5, the suggested model achieved 48.6%, 73.9%, and 61.7% on the test macro-F1, boundary F1, and segment F1 scores, respectively. It performed 2.8, 2.0, and 2.9 points higher than Concat-Transformer, respectively. The results shown in Table 6 demonstrate a decrease in macro-F1 values by 5.2, 3.8, and 3.1 points respectively, when either bass information, note duration, or within-beat position is removed. This shows that while bass information is important in joint root–quality–bass label recognition, the other two features still hold significance in weeding out chord confusions."
+    ],
+    "output": "assets/article_images/output.png",
+    "output_sha256": "710b6bee282eebf294dee9120a275d15cc4554eda0fe7b7d78fd227b14f14628",
+    "modification": "crop, proportional resize, separate Chinese explanation rail; original plotted values unmodified",
+    "original_size": [
+      7200,
+      4800
+    ],
+    "crop": [
+      0.005,
+      0.663,
+      0.986,
+      0.995
+    ],
+    "panel_size": [
+      1600,
+      620
+    ],
+    "crop_pixels": [
+      [
+        7063,
+        1594
+      ]
+    ]
+  },
+  {
+    "key": "error",
+    "source_document": "materials/source.docx",
+    "source_document_sha256": "4c931ed251d74a008c571b2f4fb5332ca83d932612898f0568d0215ddf99bbe6",
+    "embedded_file": "image3.png",
+    "embedded_sha256": "6a061a090a68bf450feee57a82a4983dfe3a7264732644d87357f9c921f719b2",
+    "context": [
+      "Table 1. POP909-CL data screening and split statistics",
+      "Figure 3 shows training-set analysis-unit frequencies and corresponding reweighting coefficients for each chord class.",
+      "",
+      "Figure 3. Training chord-class frequencies and reweighting coefficients: (a) ranked frequencies and corresponding class weights; (b) frequency–weight relationship",
+      "The figure depicts a relationship between the number of chord classes in the training set and the weights calculated based on the effective sample size. The first panel orders the classes, provides classification into three bands according to their frequencies, and shows the class weights on the right y-axis. The class with maximum frequency is G:maj/G with 43,742 instances while the class with minimum number of instances counts only four. The class with no chord N has 13,452 units while the class that cannot be matched OTHER has 2,137 units. As a result of the formula used in assigning weights, the rare classes get more weight than the common ones. The second panel captures the relationship between the chord class frequencies and the normalized weights of the classes. The axes have different scales since the frequency is on a logarithmic scale. It is obvious that the correlation is negative since weighted value of common classes may reach zero while the value for the rare classes increases rapidly. The maximum weight for the samples is equal to 8.85 considering the upper limit of weights introduced.",
+      "4.2 Comparison Models and Ablation Experiments",
+      "All models use the data split and analysis units in Table 1 and the same 327-class training vocabulary. Comparison models have temporal encoder outputs of the same dimensionality and use the same classification layer, class-reweighted loss, and transition-decoding rules. The pitch-class statistics model evaluates a fixed pitch-class representation, while the note-only and direct-concatenation models evaluate beat information and gated fusion, respectively. Table 2 lists their configurations."
+    ],
+    "output": "assets/article_images/error.png",
+    "output_sha256": "620125bb67b81a52976a42eb9e462aa1bfe126a6adb8e094466243b67a9a4049",
+    "modification": "crop, proportional resize, separate Chinese explanation rail; original plotted values unmodified",
+    "original_size": [
+      8700,
+      4920
+    ],
+    "crop": [
+      0.005,
+      0.005,
+      0.995,
+      0.98
+    ],
+    "panel_size": [
+      1600,
+      620
+    ],
+    "crop_pixels": [
+      [
+        8612,
+        4797
+      ]
+    ]
+  }
+]

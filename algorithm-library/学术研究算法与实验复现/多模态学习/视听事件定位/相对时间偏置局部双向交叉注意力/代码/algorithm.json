@@ -1,0 +1,1581 @@
+{
+  "name": "相对时间偏置局部双向交叉注意力",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "同步音视频",
+        "局部交互",
+        "事件时间"
+      ],
+      "steps": [
+        "视频与音频共同描述发音过程",
+        "视频线索与声学线索互相补充",
+        "事件时刻与事件间隔分别返回"
+      ],
+      "code": [
+        [
+          "输入 = 音节视频、音频、原始时间戳"
+        ],
+        [
+          "局部交互 → 唇释放、爆破、元音起始"
+        ],
+        [
+          "返回(三事件时刻, 视听时差, 起音间隔)"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是相对时间偏置局部双向交叉注意力。",
+        "给定同一音节的口部视频和音频，保留两路原始时间。",
+        "先提取口部运动和声学特征，再在真实时间邻域内交换信息，分别定位三类事件。",
+        "最终输出双唇释放、声学爆破和元音起始时刻，再计算视听时差与起音间隔。",
+        "下面按顺序展开。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一音节的口部与声音开始",
+          "path": "assets/course_images/input.png",
+          "takeaway": "视频与音频共同描述发音过程",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "两路证据在局部时间内交互",
+          "nodes": [
+            "口部与声谱",
+            "局部双向注意力",
+            "三个事件头"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "视频线索与声学线索互相补充",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "三类事件导出两种时间间隔",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "视觉事件",
+              "value": "双唇首次可见分离"
+            },
+            {
+              "label": "声学事件",
+              "value": "爆破与元音起始"
+            },
+            {
+              "label": "视听时差",
+              "value": "爆破减双唇释放"
+            },
+            {
+              "label": "起音间隔",
+              "value": "元音起始减爆破"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "事件时刻与事件间隔分别返回",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：保留两路时间坐标",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "音节窗口",
+        "原始时刻",
+        "有效观测"
+      ],
+      "steps": [
+        "视觉事件只落在实际观测时刻",
+        "音频窗中心与视频时刻分别保存",
+        "80毫秒虽给定高响应，但无效帧须排除"
+      ],
+      "code": [
+        [
+          "视频记录 = 帧时刻、口部点、观测有效性"
+        ],
+        [
+          "t音频 = 窗起点 + 窗长/2"
+        ],
+        [
+          "唇释放 = argmax(有效视频候选中的概率)"
+        ]
+      ],
+      "narration": [
+        "先取同一音节窗口内的视频和音频。",
+        "视频保留每一帧的实际采样时刻，不用帧号代替时间。",
+        "音频以分析窗中心表示时间，两路不必拥有相同帧数。",
+        "建立对应时直接比较真实时刻。",
+        "观测无效的帧退出候选集合。",
+        "即使某处响应很高，也不能用无效画面确定唇释放。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "口部构形沿视频帧变化",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "视觉事件只落在实际观测时刻",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "音频分析时刻位于窗中心",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "音频分帧",
+              "value": "短窗提取声学特征"
+            },
+            {
+              "label": "时间位置",
+              "value": "窗起点加半个窗长"
+            },
+            {
+              "label": "视频位置",
+              "value": "媒体帧时间戳"
+            },
+            {
+              "label": "对应依据",
+              "value": "两路真实时间差"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "音频窗中心与视频时刻分别保存",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "有效性先于峰值选择",
+          "rows": [
+            "候选概率",
+            "帧有效性"
+          ],
+          "columns": [
+            "0ms",
+            "40ms",
+            "80ms",
+            "120ms"
+          ],
+          "values": [
+            [
+              0.1,
+              0.7,
+              0.9,
+              0.2
+            ],
+            [
+              1,
+              1,
+              0,
+              1
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "80毫秒虽给定高响应，但无效帧须排除",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：口部运动与声学变化",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "几何归一",
+        "运动变化",
+        "声学变化"
+      ],
+      "steps": [
+        "空间尺度变化先于运动量计算处理",
+        "按相邻有效帧的实际间隔求速度",
+        "声学分支同时读取稳定结构与快速变化"
+      ],
+      "code": [
+        [
+          "口部标准坐标 = 旋转(坐标−参考点) / 参考尺度"
+        ],
+        [
+          "开口速度 = 开口度差 / 实际时间差"
+        ],
+        [
+          "声学输入 = 对数梅尔谱 ‖ 正向谱变化"
+        ]
+      ],
+      "narration": [
+        "口部坐标以双眼内眦中点为参考，按内眦间距和眼连线统一尺度与平面方向。",
+        "开口度表示双唇分离程度，速度表示变化。",
+        "速度只在相邻有效观测间计算，保留变化方向。",
+        "对数梅尔谱描述时频结构，正向谱变化突出快速增加的声学能量，两者共同进入声学编码。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "用眼部参考统一口部尺度",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "空间尺度变化先于运动量计算处理",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "开口度与开口速度提供不同证据",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "按相邻有效帧的实际间隔求速度",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "频谱结构与瞬态变化共同描述声音",
+          "path": "assets/course_images/input.png",
+          "takeaway": "声学分支同时读取稳定结构与快速变化",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "交互：局部候选与相对时间",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "筛选候选",
+        "时间偏置",
+        "双向残差"
+      ],
+      "steps": [
+        "候选同时满足时间邻近与观测有效",
+        "有符号时间差进入注意力分数",
+        "加权结果2，再加查询原特征1得到3"
+      ],
+      "code": [
+        [
+          "候选集合 = 有效且 |音频时刻−视频时刻| ≤ W"
+        ],
+        [
+          "时间偏置索引 ← 音频时刻 − 视频时刻"
+        ],
+        [
+          "交互表示 = 查询特征 + Σ α[j] × 值[j]"
+        ]
+      ],
+      "narration": [
+        "一个视频查询只读取附近的有效音频位置；反向交互同样先筛局部视频候选。",
+        "声音早于或晚于查询，使用不同的相对时间偏置。",
+        "偏置保留符号，不先把所有事件强行移到同一时刻。",
+        "沿有效局部候选归一化注意力，再加权另一模态的值向量。",
+        "结果与查询原特征相加，形成残差交互表示。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "先确定另一模态的局部候选",
+          "path": "assets/mechanism.png",
+          "takeaway": "候选同时满足时间邻近与观测有效",
+          "source": "按原文机制绘制；同一合成样例A",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "相对时间差保留先后方向",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "查询视频时刻",
+              "value": "40ms"
+            },
+            {
+              "label": "候选声学时刻",
+              "value": "12.5、52.5、82.5ms"
+            },
+            {
+              "label": "有符号差",
+              "value": "−27.5、+12.5、+42.5ms"
+            },
+            {
+              "label": "局部范围",
+              "value": "使用固定时间窗口"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "有符号时间差进入注意力分数",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "局部加权后保留查询侧残差",
+          "rows": [
+            "值截面",
+            "加权分量"
+          ],
+          "columns": [
+            "候选1",
+            "候选2",
+            "候选3"
+          ],
+          "values": [
+            [
+              1.0,
+              2.0,
+              3.0
+            ],
+            [
+              0.25,
+              1.0,
+              0.75
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "加权结果2，再加查询原特征1得到3",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "定位：三个事件分别学习",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "释放定位",
+        "爆破定位",
+        "元音约束"
+      ],
+      "steps": [
+        "视觉事件保持视频采样分辨率",
+        "声学事件在自己的时间轴上定位",
+        "元音候选不能早于预测爆破"
+      ],
+      "code": [
+        [
+          "L唇 = 有效释放标签的负对数概率"
+        ],
+        [
+          "t爆破 = argmax(有效声学爆破概率)"
+        ],
+        [
+          "元音 = argmax_{t ≥ 爆破时刻}(有效候选概率)"
+        ]
+      ],
+      "narration": [
+        "视觉头在实际有效帧上学习释放概率。",
+        "标签缺失时跳过该事件监督，不用零时刻补齐。",
+        "爆破头沿声学分析窗预测。",
+        "它读取声学瞬态与交互表示，不把视觉帧时刻直接当作爆破时刻。",
+        "元音头在预测爆破及之后搜索起始位置。",
+        "三个事件损失各自使用有效标记，空交互保留查询特征。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "视觉头定位双唇释放",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "时间轴",
+              "value": "有效视频帧时刻"
+            },
+            {
+              "label": "事件",
+              "value": "双唇首次可见分离"
+            },
+            {
+              "label": "概率",
+              "value": "沿有效视觉候选归一化"
+            },
+            {
+              "label": "监督",
+              "value": "有效释放时刻标签"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "视觉事件保持视频采样分辨率",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "声学头定位爆破",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "时间轴",
+              "value": "音频分析窗中心"
+            },
+            {
+              "label": "事件",
+              "value": "短时爆破"
+            },
+            {
+              "label": "线索",
+              "value": "声谱与正向谱变化"
+            },
+            {
+              "label": "输出",
+              "value": "各有效声学候选概率"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "声学事件在自己的时间轴上定位",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "元音起始搜索带时间顺序约束",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "元音搜索",
+              "value": "仅在预测爆破及之后"
+            },
+            {
+              "label": "无效事件标签",
+              "value": "不求对数概率，跳过该损失"
+            },
+            {
+              "label": "空候选交互",
+              "value": "返回查询侧原始特征"
+            },
+            {
+              "label": "无有效监督批次",
+              "value": "跳过事件损失及对应更新"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "元音候选不能早于预测爆破",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：三类事件与两种间隔",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "读取峰值",
+        "视听时差",
+        "起音间隔"
+      ],
+      "steps": [
+        "三个峰值分别从对应有效时间轴读取",
+        "爆破减唇释放得到有符号视听差",
+        "起音间隔使用两个声学事件计算"
+      ],
+      "code": [
+        [
+          "t_lip、t_burst、t_vowel分别在对应候选轴上取峰值"
+        ],
+        [
+          "Δ = t爆破 − t唇释放"
+        ],
+        [
+          "D = t元音 − t爆破"
+        ]
+      ],
+      "narration": [
+        "分别从视觉与声学时间轴读取峰值。",
+        "当前释放为四十毫秒，爆破为五十二点五，元音为八十二点五。",
+        "爆破减去双唇释放，得到正十二点五毫秒，表示可见口部释放先于声音爆破。",
+        "元音起始减去爆破得到三十毫秒。",
+        "它和视听时差使用不同事件，必须分别记录。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "从三个定位头读取对应时刻",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "双唇释放",
+              "value": "40.0ms"
+            },
+            {
+              "label": "声学爆破",
+              "value": "52.5ms"
+            },
+            {
+              "label": "元音起始",
+              "value": "82.5ms"
+            },
+            {
+              "label": "约束核查",
+              "value": "82.5 ≥ 52.5，满足搜索顺序"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "三个峰值分别从对应有效时间轴读取",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "视觉与声音进入的先后关系",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "双唇释放",
+              "value": "40ms"
+            },
+            {
+              "label": "声学爆破",
+              "value": "52.5ms"
+            },
+            {
+              "label": "视听时差",
+              "value": "+12.5ms"
+            },
+            {
+              "label": "方向",
+              "value": "正值表示视觉先行"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "爆破减唇释放得到有符号视听差",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "爆破到元音起始的持续时间",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "声学爆破",
+              "value": "52.5ms"
+            },
+            {
+              "label": "元音起始",
+              "value": "82.5ms"
+            },
+            {
+              "label": "起音间隔",
+              "value": "30ms"
+            },
+            {
+              "label": "记录",
+              "value": "保留三时刻及有效标记"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "起音间隔使用两个声学事件计算",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：局部注意力怎样加权",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "时间差",
+        "局部归一",
+        "残差求和"
+      ],
+      "steps": [
+        "相对时间差保留正负，不先强制同步为零",
+        "权重仅在局部候选集合内归一化",
+        "加权结果2，再加查询原特征1得到3"
+      ],
+      "code": [
+        [
+          "时间偏置索引 ← 音频时刻 − 视频时刻"
+        ],
+        [
+          "α = softmax(相似度 + 有符号相对时间偏置)"
+        ],
+        [
+          "交互表示 = 查询特征 + Σ α[j] × 值[j]"
+        ]
+      ],
+      "narration": [
+        "以四十毫秒视频时刻为查询，三个声学候选的时间差分别为负二十七点五、正十二点五和正四十二点五毫秒。",
+        "设局部匹配权重为零点二五、零点五、零点二五。",
+        "窗口外与无效候选都不参加归一化。",
+        "候选值为一、二、三，加权和为二。",
+        "再加查询原特征一，交互结果为三。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "从两路时刻计算有符号差",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "查询视频时刻",
+              "value": "40ms"
+            },
+            {
+              "label": "候选声学时刻",
+              "value": "12.5、52.5、82.5ms"
+            },
+            {
+              "label": "有符号差",
+              "value": "−27.5、+12.5、+42.5ms"
+            },
+            {
+              "label": "局部范围",
+              "value": "使用固定时间窗口"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "相对时间差保留正负，不先强制同步为零",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "bars",
+          "caption": "只在合法候选集合内归一化",
+          "labels": [
+            "候选1",
+            "候选2",
+            "候选3"
+          ],
+          "values": [
+            0.25,
+            0.5,
+            0.25
+          ],
+          "scale": 1,
+          "unit": "局部候选注意力权重",
+          "highlight": 1,
+          "digits": 2,
+          "takeaway": "权重仅在局部候选集合内归一化",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "另一模态加权和加查询残差",
+          "rows": [
+            "值截面",
+            "加权分量"
+          ],
+          "columns": [
+            "候选1",
+            "候选2",
+            "候选3"
+          ],
+          "values": [
+            [
+              1.0,
+              2.0,
+              3.0
+            ],
+            [
+              0.25,
+              1.0,
+              0.75
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "加权结果2，再加查询原特征1得到3",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "局部处理：候选 掩码与搜索",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "局部窗口",
+        "空集回退",
+        "顺序搜索"
+      ],
+      "steps": [
+        "局部范围按时刻选择 不按行号选择",
+        "没有交互证据不等于事件发生在零时刻",
+        "空交互保留查询，事件无效不等于时刻零"
+      ],
+      "code": [
+        [
+          "候选 = 观测有效 且 时间差位于局部范围"
+        ],
+        [
+          "空候选 → 交互表示 = 查询特征"
+        ],
+        [
+          "元音 = argmax_{t ≥ 爆破时刻}(有效候选概率)"
+        ]
+      ],
+      "narration": [
+        "局部窗口按时间距离定义，因此音视频分辨率不同也能正确选出候选。",
+        "范围外位置直接屏蔽。",
+        "若局部集合为空，直接保留查询原特征。",
+        "事件标签或输出缺失则单独标无效，不把它解释成零时刻。",
+        "爆破定位完成后才确定元音搜索区间，再读出元音峰值。",
+        "时间顺序约束在候选选择时执行。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "同一局部时间窗内对照运动变化",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "局部范围按时刻选择 不按行号选择",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "没有候选时保留查询特征",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "候选非空",
+              "value": "归一化并加权另一模态"
+            },
+            {
+              "label": "候选为空",
+              "value": "不执行空集合Softmax"
+            },
+            {
+              "label": "回退结果",
+              "value": "返回查询原始特征"
+            },
+            {
+              "label": "事件缺失",
+              "value": "保留无效标记"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "没有交互证据不等于事件发生在零时刻",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "先定位爆破 再约束元音候选",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "元音搜索",
+              "value": "仅在预测爆破及之后"
+            },
+            {
+              "label": "无效事件标签",
+              "value": "不求对数概率，跳过该损失"
+            },
+            {
+              "label": "空候选交互",
+              "value": "返回查询侧原始特征"
+            },
+            {
+              "label": "无有效监督批次",
+              "value": "跳过事件损失及对应更新"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "空交互保留查询，事件无效不等于时刻零",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(音视频, 事件标签, 有效性) → 权重"
+        ],
+        [
+          "定位(音节窗口, 权重) → 三事件时刻"
+        ],
+        [
+          "测量(三事件时刻) → 视听差与起音间隔"
+        ]
+      ],
+      "narration": [
+        "训练入口接收时间对齐记录与三事件标签。",
+        "逐事件屏蔽缺失监督，再保存定位模型。",
+        "推理入口保留两路真实时间，计算局部交互，在各自候选轴返回三个时刻。",
+        "测量入口不再调用网络，按事件时间差计算视听时差和起音间隔，并保留有效性。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "有效音视频",
+            "三事件监督",
+            "保存定位模型"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "新音节窗口",
+            "局部双向交互",
+            "三类事件时刻"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "事件与有效性",
+            "计算两种间隔",
+            "局部测量记录"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按归档组与歌手划分"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "视觉线索"
+            },
+            {
+              "label": "待检验2",
+              "value": "时间偏置"
+            },
+            {
+              "label": "待检验3",
+              "value": "局部窗口"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "三事件定位MAE"
+            },
+            {
+              "label": "指标2",
+              "value": "视听时差MAE"
+            },
+            {
+              "label": "指标3",
+              "value": "起音间隔误差"
+            },
+            {
+              "label": "指标4",
+              "value": "有效率与不同偏移条件"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "音频整体后移 两种间隔变化不同",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "同移音频",
+        "视听差变化",
+        "起音间隔不变"
+      ],
+      "steps": [
+        "唇释放不变 爆破与元音一起后移",
+        "声音相对视觉的位置改变",
+        "一起移动的两个时刻 相减后抵消平移"
+      ],
+      "code": [
+        [
+          "视听差 = 爆破 − 唇释放；起音间隔 = 元音 − 爆破"
+        ],
+        [
+          "(爆破+40) − 唇 = 原视听差+40"
+        ],
+        [
+          "(元音+40) − (爆破+40) = 原起音间隔"
+        ]
+      ],
+      "narration": [
+        "原事件为四十、五十二点五和八十二点五毫秒。",
+        "只将两个声学事件一起后移四十毫秒。",
+        "视觉时刻不变，爆破后移，所以视听差从十二点五变成五十二点五毫秒。",
+        "但元音与爆破同时后移，相减仍是三十毫秒。",
+        "由此看出视听时差和起音间隔测量的对象不同。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "event_timeline",
+          "caption": "只将两个声学事件整体后移",
+          "rows": [
+            {
+              "label": "原事件",
+              "times": [
+                40,
+                52.5,
+                82.5
+              ]
+            },
+            {
+              "label": "音频后移40ms",
+              "times": [
+                40,
+                92.5,
+                122.5
+              ]
+            }
+          ],
+          "xmax": 140,
+          "highlight": 0,
+          "takeaway": "唇释放不变 爆破与元音一起后移",
+          "source": "time-difference arithmetic, not a new model prediction",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "视听差增加40毫秒",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "原视听差",
+              "value": "52.5−40 = 12.5ms"
+            },
+            {
+              "label": "后移视听差",
+              "value": "92.5−40 = 52.5ms"
+            },
+            {
+              "label": "变化",
+              "value": "+40ms"
+            },
+            {
+              "label": "原因",
+              "value": "视觉时刻没有同步移动"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "声音相对视觉的位置改变",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "两个声学事件的间隔保持30毫秒",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "原起音间隔",
+              "value": "82.5−52.5 = 30ms"
+            },
+            {
+              "label": "后移起音间隔",
+              "value": "122.5−92.5 = 30ms"
+            },
+            {
+              "label": "变化",
+              "value": "0ms"
+            },
+            {
+              "label": "结论",
+              "value": "整体时移与内部时长分开"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "一起移动的两个时刻 相减后抵消平移",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "时间基准",
+        "候选缺失",
+        "事件顺序"
+      ],
+      "steps": [
+        "时间基准",
+        "候选缺失",
+        "事件顺序"
+      ],
+      "code": [
+        [
+          "统一单位(音频窗中心, 视频帧时刻)"
+        ],
+        [
+          "空候选 → 返回查询原特征"
+        ],
+        [
+          "元音搜索时刻 ≥ 爆破时刻"
+        ]
+      ],
+      "narration": [
+        "音频用窗中心、视频用帧时间戳。",
+        "计算时差前统一为同一时间单位。",
+        "没有合法候选时直接回退查询，不能对空集合Softmax，也不生成零时刻事件。",
+        "元音起始搜索不得早于预测爆破；两类间隔按定义使用不同事件。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "时间基准",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "音频分析窗与视频帧"
+            },
+            {
+              "label": "预期行为",
+              "value": "各自保存真实时刻"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "时间基准",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "候选缺失",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "局部集合为空"
+            },
+            {
+              "label": "预期行为",
+              "value": "保留查询原特征"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "候选缺失",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "事件顺序",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "元音候选早于爆破"
+            },
+            {
+              "label": "预期行为",
+              "value": "退出元音搜索"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "事件顺序",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "几何与声学",
+        "局部交互定位",
+        "两种事件间隔"
+      ],
+      "steps": [
+        "几何与声学",
+        "局部交互定位",
+        "两种事件间隔"
+      ],
+      "code": [
+        [
+          "训练(音视频, 事件标签, 有效性) → 权重"
+        ],
+        [
+          "定位(音节窗口, 权重) → 三事件时刻"
+        ],
+        [
+          "测量(三事件时刻) → 视听差与起音间隔"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "几何与声学",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "几何与声学",
+            "局部交互定位",
+            "两种事件间隔"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "局部交互定位",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "两种事件间隔",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "71fee69cdc1ee10e690d15bf9312bb8d2af6f42e2fc9023423d5e784858eb334",
+  "synthetic_example": {
+    "video_time": [
+      0,
+      40,
+      80,
+      120
+    ],
+    "valid": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "lip_probability": [
+      0.1,
+      0.7,
+      0.9,
+      0.2
+    ],
+    "audio_time": [
+      12.5,
+      22.5,
+      32.5,
+      42.5,
+      52.5,
+      62.5,
+      72.5,
+      82.5,
+      92.5,
+      102.5
+    ],
+    "burst_probability": [
+      0.02,
+      0.02,
+      0.04,
+      0.08,
+      0.6,
+      0.08,
+      0.04,
+      0.04,
+      0.04,
+      0.04
+    ],
+    "vowel_probability": [
+      0.01,
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.08,
+      0.1,
+      0.6,
+      0.06,
+      0.04
+    ],
+    "lip": 40.0,
+    "burst": 52.5,
+    "vowel": 82.5,
+    "lag": 12.5,
+    "vot_like": 30.0,
+    "local_attention": [
+      0.25,
+      0.5,
+      0.25
+    ],
+    "cross_feature": 2.0,
+    "query_residual": 3.0
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "基于面部关键点动态与频谱特征对齐的声乐演唱咬字特征智能分析方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "相对时间偏置局部双向交叉注意力"
+  },
+  "image_enhancement": {
+    "course_picture_states": 7,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "006",
+    "title": "音频整体后移 两种间隔变化不同",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

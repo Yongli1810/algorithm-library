@@ -1,0 +1,1718 @@
+{
+  "name": "受约束DTW与XGBoost回归",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "三维骨架",
+        "模板对齐",
+        "回归与解释"
+      ],
+      "steps": [
+        "输入同时包含空间姿态与原始时间",
+        "不同节奏的动作先建立可比较位置",
+        "总分和贡献分别回答结果与组成"
+      ],
+      "code": [
+        [
+          "输入 = 时间戳、关节坐标、动作类别"
+        ],
+        [
+          "骨架 → DTW对应 → 姿态与动态特征"
+        ],
+        [
+          "返回(评分, 对齐路径, 特征贡献)"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是受约束DTW与XGBoost回归。",
+        "给定带时间戳的三维骨架和动作类别。",
+        "先统一空间参考，再与同类动作模板做受约束时间对齐，同时保留原始运动速度。",
+        "特征进入XGBoost得到评分，再用加和贡献展示输出组成。",
+        "下面沿准备、对齐和回归展开。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "同一动作的骨架随时间变化",
+          "path": "assets/course_images/input.png",
+          "takeaway": "输入同时包含空间姿态与原始时间",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "先建立时间对应 再提取差异",
+          "nodes": [
+            "空间统一",
+            "模板DTW对齐",
+            "动态与残差特征"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "不同节奏的动作先建立可比较位置",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "预测分数与特征贡献一起输出",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "回归",
+              "value": "XGBoost预测代理评分"
+            },
+            {
+              "label": "解释",
+              "value": "TreeSHAP加和贡献"
+            },
+            {
+              "label": "展示",
+              "value": "区域与时间区间"
+            },
+            {
+              "label": "追溯",
+              "value": "对齐路径和输入特征"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "总分和贡献分别回答结果与组成",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：修复坐标并保留时间",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "关节拓扑",
+        "空间统一",
+        "时间有效性"
+      ],
+      "steps": [
+        "先核对每个编号所对应的关节",
+        "固定朝向而非逐帧消除旋转",
+        "缺失处理与时间差分使用同一有效性规则"
+      ],
+      "code": [
+        [
+          "骨架记录 = 时间、固定拓扑坐标、有效性"
+        ],
+        [
+          "标准坐标 = 固定朝向ᵀ × (关节−骨盆) / 固定尺度"
+        ],
+        [
+          "有效相邻帧 → 位移差 / 原始时间差"
+        ]
+      ],
+      "narration": [
+        "读取骨架后先核对关节索引、坐标单位和时间单位。",
+        "异常坐标与缺失观测单独标记。",
+        "每帧以骨盆中心化，但尺度和初始朝向在序列内固定。",
+        "骨盆轨迹另存，动作内旋转仍然保留。",
+        "只修复两端有效的短缺口，再在合规区间平滑。",
+        "速度仍用原始时间差，长缺口不跨越求导。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "固定关节索引与连接关系",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "先核对每个编号所对应的关节",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "空间标准化保留动作内旋转",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "中心",
+              "value": "每帧骨盆中心"
+            },
+            {
+              "label": "尺度",
+              "value": "序列固定身体尺度"
+            },
+            {
+              "label": "朝向",
+              "value": "固定初始朝向"
+            },
+            {
+              "label": "另存",
+              "value": "骨盆原始位移轨迹"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "固定朝向而非逐帧消除旋转",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "短缺口修复后仍使用原始时间",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "时间",
+              "value": "毫秒统一换算为秒"
+            },
+            {
+              "label": "短缺口",
+              "value": "两端有效才插值"
+            },
+            {
+              "label": "长缺口",
+              "value": "不跨越计算差分"
+            },
+            {
+              "label": "平滑",
+              "value": "仅在合规观测段内执行"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "缺失处理与时间差分使用同一有效性规则",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：姿态 速度与参考模板",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "姿态特征",
+        "原始动态",
+        "训练内模板"
+      ],
+      "steps": [
+        "姿态差与时间错位要分开处理",
+        "对齐后仍需保留执行速度与协调",
+        "参考模板只来自当前训练分区"
+      ],
+      "code": [
+        [
+          "姿态 = 关节与角度；动态 = 原速率与角速度"
+        ],
+        [
+          "动态特征 = 速度 ‖ 角速度 ‖ 协调 ‖ 轨迹"
+        ],
+        [
+          "模板 = 当前训练分区内的同类参考动作"
+        ]
+      ],
+      "narration": [
+        "肩角等姿态曲线可以有相似形状，却在时间上错位。",
+        "先分别保留姿态和原始动态特征。",
+        "除了姿态，提取原始速度、角速度、双侧协调和骨盆轨迹。",
+        "这些信息不能被时间对齐替代。",
+        "每个动作类别从训练受试者筛选高评分参考，形成代表模板。",
+        "训练样本建特征时排除同受试者记录。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "相似动作可以具有不同局部节奏",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "姿态差与时间错位要分开处理",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "动态与协调提供额外信息",
+          "nodes": [
+            "原始时间差分",
+            "双侧协调",
+            "全局位移轨迹"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "对齐后仍需保留执行速度与协调",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "每个动作类别建立参考模板",
+          "nodes": [
+            "同类训练动作",
+            "高评分参考筛选",
+            "代表模板"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "参考模板只来自当前训练分区",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "DTW：局部距离与单调路径",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "距离矩阵",
+        "带宽递推",
+        "模板映射"
+      ],
+      "steps": [
+        "每一格表示一对姿态的局部距离",
+        "局部距离加最小合法前驱",
+        "同一模板帧可以对应多个输入帧"
+      ],
+      "code": [
+        [
+          "c(t,u) = 平均关节平方距离"
+        ],
+        [
+          "D[t,u] = c[t,u] + min(三个合法前驱累计值)"
+        ],
+        [
+          "对齐坐标[u] = mean(路径中映射到u的输入坐标)"
+        ]
+      ],
+      "narration": [
+        "将输入帧与模板帧两两比较，对对应关节取均方距离，形成局部距离矩阵。",
+        "路径只能从三个合法前驱递推，并受端点、单调性和带宽约束。",
+        "在允许范围内寻找最小累计距离。",
+        "回溯路径后，把映射到同一模板帧的输入姿态聚合，使不同执行节奏获得同一参考位置。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "输入时刻与模板时刻建立对应",
+          "path": "assets/course_images/core.png",
+          "takeaway": "每一格表示一对姿态的局部距离",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "合法前驱与带宽限制路径",
+          "rows": [
+            "输入0",
+            "输入1",
+            "输入2"
+          ],
+          "columns": [
+            "模板0a",
+            "模板0b",
+            "模板1",
+            "模板2"
+          ],
+          "values": [
+            [
+              0.0,
+              0.0,
+              "×",
+              "×"
+            ],
+            [
+              1.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            [
+              "×",
+              "×",
+              1.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "digits": 0,
+          "takeaway": "局部距离加最小合法前驱",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "路径回溯后按模板帧聚合",
+          "rows": [
+            "对齐结果",
+            "参考截面"
+          ],
+          "columns": [
+            "模板1",
+            "模板2",
+            "模板3",
+            "模板4"
+          ],
+          "values": [
+            [
+              0.0,
+              0.0,
+              1.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              2.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "同一模板帧可以对应多个输入帧",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "回归：残差与原始动态共同学习",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "区域残差",
+        "特征筛查",
+        "树集成回归"
+      ],
+      "steps": [
+        "身体区域与时间区间分别汇总偏差",
+        "筛查规则学习后固定用于新输入",
+        "训练权重同时考虑受试者与动作类别"
+      ],
+      "code": [
+        [
+          "特征 = 区域残差 ‖ 动态 ‖ 协调 ‖ 路径形变"
+        ],
+        [
+          "X选择 = 训练内确定的特征索引(X)"
+        ],
+        [
+          "原始分 = XGBoost(选择后特征, 动作类别)"
+        ]
+      ],
+      "narration": [
+        "对齐后按身体区域和时间区间提取姿态、轨迹残差，连同原始动态与路径形变形成特征。",
+        "特征筛查只在当前训练分区完成，再把动作类别编码加入保留特征。",
+        "新输入使用同一套筛选。",
+        "将特征送入XGBoost，用受试者和动作类别平衡权重拟合专家技术水平代理评分。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "按参考位置比较对应姿态",
+          "path": "assets/course_images/output.png",
+          "takeaway": "身体区域与时间区间分别汇总偏差",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "训练内筛查相关性与特征数量",
+          "nodes": [
+            "训练特征",
+            "相关性筛查",
+            "保留特征集合"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "筛查规则学习后固定用于新输入",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "XGBoost组合多棵回归树",
+          "nodes": [
+            "选择后特征",
+            "树集成回归",
+            "原始预测分"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "训练权重同时考虑受试者与动作类别",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：评分与加和贡献",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "分数范围",
+        "贡献重构",
+        "区域展示"
+      ],
+      "steps": [
+        "结果保留分数 对齐路径与特征",
+        "基准6加贡献和0.8得到原始分6.8",
+        "贡献图展示模型依据 不是因果诊断"
+      ],
+      "code": [
+        [
+          "最终分 = clip(原始模型分, 0, 10)"
+        ],
+        [
+          "原始模型分 = 背景均值 + Σ 特征贡献"
+        ],
+        [
+          "区域贡献 = Σ 对应特征贡献"
+        ]
+      ],
+      "narration": [
+        "回归分数按零至十分范围处理，连同对齐路径和输入特征记录一起返回，保证每一步可追溯。",
+        "TreeSHAP在原始模型输出空间分解贡献。",
+        "基准值加各项贡献，应重构截断前的预测分。",
+        "贡献按身体区域和时间区间归组，类别贡献单列。",
+        "它解释模型依据，不直接证明某处动作存在因果缺陷。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "预测分数携带输入与对齐记录",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "评分范围",
+              "value": "0—10"
+            },
+            {
+              "label": "对齐路径",
+              "value": "保留帧间对应"
+            },
+            {
+              "label": "回归特征",
+              "value": "与当前模型规则一致"
+            },
+            {
+              "label": "可追溯项",
+              "value": "输入、特征与预测"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "结果保留分数 对齐路径与特征",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "基准值加贡献重构原始输出",
+          "rows": [
+            "带符号贡献"
+          ],
+          "columns": [
+            "上肢",
+            "下肢",
+            "动作类别"
+          ],
+          "values": [
+            [
+              0.6,
+              -0.2,
+              0.4
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              2
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "基准6加贡献和0.8得到原始分6.8",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "按区域与时间区间组织贡献",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "数值",
+              "value": "正负贡献分别保留"
+            },
+            {
+              "label": "位置",
+              "value": "映射到特征对应区域与区间"
+            },
+            {
+              "label": "类别贡献",
+              "value": "单独保存"
+            },
+            {
+              "label": "含义",
+              "value": "解释模型输出组成"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "贡献图展示模型依据 不是因果诊断",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：距离矩阵怎样递推",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "局部代价",
+        "累计距离",
+        "最优回溯"
+      ],
+      "steps": [
+        "对应位置相同的局部代价为零",
+        "不可达位置不参与最小前驱选择",
+        "回溯后按模板位置聚合"
+      ],
+      "code": [
+        [
+          "c[i,j] = (输入[i] − 模板[j])²"
+        ],
+        [
+          "D[i,j] = c[i,j] + min(合法前驱)"
+        ],
+        [
+          "对齐[u] = mean(路径中映射到u的输入)"
+        ]
+      ],
+      "narration": [
+        "取输入零、一、二与模板零、零、一、二。",
+        "每一格先计算两个标量之差的平方，作为局部代价。",
+        "当前格代价加上合法前驱中的最小累计值。",
+        "带宽之外保持不可达，避免任意跨越动作时间。",
+        "从终点按记录的前驱回溯，得到单调路径。",
+        "把对应同一模板位置的输入求均值，形成对齐序列。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "坐标差平方形成局部距离",
+          "rows": [
+            "输入0",
+            "输入1",
+            "输入2"
+          ],
+          "columns": [
+            "参考0a",
+            "参考0b",
+            "参考1",
+            "参考2"
+          ],
+          "values": [
+            [
+              0.0,
+              0.0,
+              1.0,
+              4.0
+            ],
+            [
+              1.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            [
+              4.0,
+              4.0,
+              1.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "对应位置相同的局部代价为零",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "在合法带宽内递推累计距离",
+          "rows": [
+            "输入0",
+            "输入1",
+            "输入2"
+          ],
+          "columns": [
+            "模板0a",
+            "模板0b",
+            "模板1",
+            "模板2"
+          ],
+          "values": [
+            [
+              0.0,
+              0.0,
+              "×",
+              "×"
+            ],
+            [
+              1.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            [
+              "×",
+              "×",
+              1.0,
+              0.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "digits": 0,
+          "takeaway": "不可达位置不参与最小前驱选择",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "回溯路径得到对齐序列",
+          "rows": [
+            "对齐结果",
+            "参考截面"
+          ],
+          "columns": [
+            "模板1",
+            "模板2",
+            "模板3",
+            "模板4"
+          ],
+          "values": [
+            [
+              0.0,
+              0.0,
+              1.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              2.0
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "digits": 2,
+          "notes": [],
+          "takeaway": "回溯后按模板位置聚合",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "区域处理：保留位置与执行节奏",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "区域区间",
+        "原速率",
+        "路径形变"
+      ],
+      "steps": [
+        "相同阶段位置比较相同身体区域",
+        "速度仍由原始时间定义",
+        "路径的伸缩也能成为回归特征"
+      ],
+      "code": [
+        [
+          "残差特征[区域, 区间] = 汇总对应姿态差"
+        ],
+        [
+          "标准坐标 = 固定朝向ᵀ × (关节−骨盆) / 固定尺度"
+        ],
+        [
+          "回归输入 = 残差 ‖ 原速率 ‖ 协调 ‖ 路径统计"
+        ]
+      ],
+      "narration": [
+        "按身体区域和参考时间区间组织残差，每个统计量都带位置含义，便于后续贡献展示。",
+        "对齐坐标用于比较姿态，原始位移和时间用于计算速度。",
+        "两条表示分别保存，避免把执行节奏抹掉。",
+        "路径中重复映射与局部伸缩反映节奏差异。",
+        "把这些统计和姿态残差、原速率共同送入回归。"
+      ],
+      "stage_for_sentence": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "身体区域与参考时间共同索引偏差",
+          "path": "assets/course_images/output.png",
+          "takeaway": "相同阶段位置比较相同身体区域",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "对齐坐标与原始动态分开保存",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "逐帧平移",
+              "value": "减去骨盆中心"
+            },
+            {
+              "label": "固定尺度",
+              "value": "序列脊柱长度中位数"
+            },
+            {
+              "label": "固定朝向",
+              "value": "起始窗口坐标基整段保持"
+            },
+            {
+              "label": "另存骨盆轨迹",
+              "value": "避免平移丢失整体位移"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "速度仍由原始时间定义",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "路径形变描述时间对应本身",
+          "nodes": [
+            "路径重复映射",
+            "局部伸缩",
+            "路径统计"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "路径的伸缩也能成为回归特征",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(骨架, 代理评分) → 模板、特征规则、模型"
+        ],
+        [
+          "预测(骨架, 模板, 模型) → 分数与特征"
+        ],
+        [
+          "解释(特征, 模型, 训练背景) → 加和贡献"
+        ]
+      ],
+      "narration": [
+        "训练入口建立训练内模板、筛选特征并拟合回归器。",
+        "保存空间规则、模板和特征索引。",
+        "预测入口统一空间坐标，与同类模板对齐，提取残差和原始动态，再调用回归器。",
+        "解释入口使用训练背景分解模型输出，保留基准与类别贡献，再映射到区域和时间区间。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "训练骨架与评分",
+            "建模板筛特征",
+            "保存回归模型"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "新骨架与模板",
+            "DTW并提取特征",
+            "原始回归分"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "特征与回归器",
+            "TreeSHAP分解",
+            "区域区间贡献"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按受试者留出"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "DTW对齐"
+            },
+            {
+              "label": "待检验2",
+              "value": "原始动态"
+            },
+            {
+              "label": "待检验3",
+              "value": "协调与路径特征"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "评分MAE与RMSE"
+            },
+            {
+              "label": "指标2",
+              "value": "排序相关性"
+            },
+            {
+              "label": "指标3",
+              "value": "贡献加和一致性"
+            },
+            {
+              "label": "指标4",
+              "value": "预测与解释运行开销"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "总分相同 贡献组成可以不同",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "相同总分",
+        "不同贡献",
+        "逐项解释"
+      ],
+      "steps": [
+        "相同总分不能替代分项解释",
+        "解释需要同时保留贡献方向与位置",
+        "同总分也要回到各项贡献与输入证据"
+      ],
+      "code": [
+        [
+          "原始分 = 基准 + 上肢贡献 + 下肢贡献 + 类别贡献"
+        ],
+        [
+          "原始分 = 基准 + 上肢贡献 + 下肢贡献 + 类别贡献"
+        ],
+        [
+          "解释记录 = 基准、区域贡献、类别贡献"
+        ]
+      ],
+      "narration": [
+        "看两组给定贡献，基准都是六分。",
+        "虽然组成不同，两组最终都得到六点八分。",
+        "第一组下肢贡献为负，第二组为正，但各项加和相同。",
+        "因此不能只凭总分判断模型使用了相同依据。",
+        "保留区域、时间与类别贡献，才能回查预测依据；这些贡献仍是模型解释，不是独立的动作缺陷标签。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "两组加和都得到6.8分",
+          "rows": [
+            "组成甲",
+            "组成乙"
+          ],
+          "columns": [
+            "基准",
+            "上肢",
+            "下肢",
+            "类别",
+            "总分"
+          ],
+          "values": [
+            [
+              6,
+              0.6,
+              -0.2,
+              0.4,
+              6.8
+            ],
+            [
+              6,
+              0.2,
+              0.4,
+              0.2,
+              6.8
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "digits": 1,
+          "takeaway": "相同总分不能替代分项解释",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "上肢 下肢与类别贡献分配不同",
+          "rows": [
+            "组成甲",
+            "组成乙"
+          ],
+          "columns": [
+            "基准",
+            "上肢",
+            "下肢",
+            "类别",
+            "总分"
+          ],
+          "values": [
+            [
+              6,
+              0.6,
+              -0.2,
+              0.4,
+              6.8
+            ],
+            [
+              6,
+              0.2,
+              0.4,
+              0.2,
+              6.8
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "digits": 1,
+          "takeaway": "解释需要同时保留贡献方向与位置",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "类别贡献与区域贡献分开呈现",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "共同结果",
+              "value": "原始分均为6.8"
+            },
+            {
+              "label": "区域贡献",
+              "value": "对应身体部位和时间区间"
+            },
+            {
+              "label": "类别贡献",
+              "value": "动作类别单独列出"
+            },
+            {
+              "label": "解释范围",
+              "value": "模型输出的加和组成"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "同总分也要回到各项贡献与输入证据",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "时间单位",
+        "路径合法",
+        "贡献加和"
+      ],
+      "steps": [
+        "时间单位",
+        "路径合法",
+        "贡献加和"
+      ],
+      "code": [
+        [
+          "t秒 = t毫秒 / 1000"
+        ],
+        [
+          "合法路径 = 端点正确 且 单调 且 在带宽内"
+        ],
+        [
+          "原始分 = 基准 + 贡献和"
+        ]
+      ],
+      "narration": [
+        "所有差分先核对时间单位。",
+        "中心化后的姿态与原始位移分别保存，不能混用。",
+        "回溯路径检查端点、单调性与带宽；无法形成完整路径时返回无效状态。",
+        "基准加贡献必须重构原始预测；若展示基准变化，额外保留基准偏移。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "时间单位",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "输入时间为毫秒"
+            },
+            {
+              "label": "预期行为",
+              "value": "先换算为秒"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "时间单位",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "路径合法",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "端点与带宽约束"
+            },
+            {
+              "label": "预期行为",
+              "value": "路径单调且在带内"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "路径合法",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "贡献加和",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "背景6与贡献和0.8"
+            },
+            {
+              "label": "预期行为",
+              "value": "原始预测6.8"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "贡献加和",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "空间准备",
+        "受约束对齐",
+        "回归与解释"
+      ],
+      "steps": [
+        "空间准备",
+        "受约束对齐",
+        "回归与解释"
+      ],
+      "code": [
+        [
+          "训练(骨架, 代理评分) → 模板、特征规则、模型"
+        ],
+        [
+          "预测(骨架, 模板, 模型) → 分数与特征"
+        ],
+        [
+          "解释(特征, 模型, 训练背景) → 加和贡献"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "空间准备",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "空间准备",
+            "受约束对齐",
+            "回归与解释"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "受约束对齐",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "回归与解释",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "d7cd7b612838e5f9177f69d5280b7dc60c5dfa6cf4e27d9643c58696532f1d46",
+  "synthetic_example": {
+    "sequence": [
+      0.0,
+      1.0,
+      2.0
+    ],
+    "reference": [
+      0.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "cost": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        4.0
+      ],
+      [
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      [
+        4.0,
+        4.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "accumulated": [
+      [
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      [
+        null,
+        null,
+        1.0,
+        0.0
+      ]
+    ],
+    "path": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "aligned": [
+      0.0,
+      0.0,
+      1.0,
+      2.0
+    ],
+    "original_time": [
+      0,
+      0.5,
+      1
+    ],
+    "original_velocity": [
+      2,
+      2
+    ],
+    "base": 6,
+    "contributions": [
+      0.6,
+      -0.2,
+      0.4
+    ],
+    "raw": 6.8,
+    "score": 6.8,
+    "display_reference": 6.5,
+    "display_baseline_offset": -0.5
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "面向体育教学评价的三维骨架时序对齐与可解释集成学习动作质量评估模型",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "受约束DTW与XGBoost回归"
+  },
+  "image_enhancement": {
+    "course_picture_states": 7,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "010",
+    "title": "总分相同 贡献组成可以不同",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

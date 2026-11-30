@@ -1,0 +1,42 @@
+{
+  "fields": [
+    "共享发色",
+    "眼镜类型",
+    "眼镜颜色"
+  ],
+  "mask": [
+    1,
+    1,
+    0
+  ],
+  "spatial_prior": [
+    0.1,
+    1.0,
+    1.0
+  ],
+  "attention": [
+    0.09090909090909093,
+    0.9090909090909091,
+    0.0
+  ],
+  "values": [
+    2,
+    4,
+    99
+  ],
+  "condition": 3.818181818181818,
+  "glasses_type": 11,
+  "edit": {
+    "target": "发色",
+    "before": 1,
+    "after": 2,
+    "same_noise": true
+  },
+  "x0": 1.0,
+  "epsilon": 0.5,
+  "alpha_t": 0.64,
+  "alpha_s": 0.81,
+  "xt": 1.1,
+  "reconstructed": 1.0,
+  "next_state": 1.1179449471770337
+}

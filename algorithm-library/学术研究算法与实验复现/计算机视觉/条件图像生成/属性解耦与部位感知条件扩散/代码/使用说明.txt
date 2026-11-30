@@ -1,0 +1,68 @@
+﻿004 属性解耦与部位感知条件扩散｜V2视频与学术版演示文档
+原文：基于属性解耦与条件生成的动漫角色造型智能设计方法
+时长：06:44；1280×720，24fps；13章、39个教学画面。
+
+先打开 outputs/ 中的 MP4 与“学术版.docx”。SRT为可单独使用的字幕。
+视频保持V2的双配色、微软雅黑、布局和字幕位置。使用合成女声 zh-CN-XiaoxiaoNeural，语速-7%，音调-6Hz。
+文档克隆所提供学术版模板：11个章节、15张表格，原字号、表格、页眉页脚、页码及页面设置保留；本篇为7页。
+
+本次更新：逐章对照指定参考成片，按相同的13个章节任务、章节顺序与每章3个状态改成独立算法课程。
+主线依次为：概览、输入、表征、两章核心机制、输出、核心量推导、局部处理、实现的三个入口、验证配置、直观对照、实现检查、流程回顾。
+讲稿和教学画面不再依赖“原文”“论文”“构造样例”等说明；每画面一个重点，伪代码最多两行。第10章讲验证方法，不宣讲资料中的实验数值。
+名称使用本篇核心算法机制的技术概括；原文未另设专用简称，论文标题仅列作来源。
+assets/course_images/provenance.json记录源文哈希、内嵌图片哈希、局部裁剪坐标与素材哈希。6幅本算法图片用于说明输入、表示与操作；来源放在资料中，画面不反复读来源说明。图片不是本次重新推理的输出。
+本片共有6个图片讲解状态，其余画面展示数据、公式运算和流程。
+本次改稿前的冻结音轨另存于D:/算法视频批量生成/制作记录/批次002-011/课程结构修订/004/frozen-before-update；更早音轨仍保存在制作记录的图片增强目录。当前交付包包含更新后冻结音轨。
+
+内容口径
+以分组属性、部位空间偏置及属性反馈约束条件去噪，控制头像造型。
+无眼镜类型11屏蔽眼镜颜色；权重[1/11,10/11,0]；单像素加噪1.10可重建1.00。 数值输入用于核心算子的课堂推导。
+demo.py运行确定性核心算子与机制断言，概率、模型分数或贡献量若为手工给定，均已标注。未训练原文神经网络或集成模型，未交付原数据库和训练权重。
+学术版文档保留资料来源、实验表与适用范围。视频为独立课程；验证章只说明划分、消融与指标，不把资料中的实验表当成本机结果。
+适用边界：部位软先验与训练分布限定生成范围；未见组合、画风迁移及所有非目标字段均需单独核验。
+
+目录
+algorithm.json：13章视频、讲稿、各画面、配色、伪代码及来源配置。
+doc_data.json / build_document.py：按学术版模板填表的配置与文档生成器。
+study_profile.json：本算法的输入、机制、约束、原文实验及适用范围。
+materials/source.docx：本篇源文；materials/academic_template.docx：原始学术版模板。
+assets/：本算法图示、图片与来源、裁剪及箭头/文字记录。
+samples/demo_expected.json：核心算子输入与预期中间结果；demo.py：可运行演算。
+course_case.py / work/course-case-check.json：第11章直观对照的可运行计算与核对记录。
+work/course-structure.json：参考片13章与本集章节逐项对应。
+work/script_review.txt：13章讲稿校对稿。
+work/v2-production/keyframes/：已校对关键帧。
+work/v2-production/audio/：原始语音片段、speech.wav、captions.srt及冻结frozen.json。
+work/v2-production/final-check/：从成片提取的39个画面及总览。
+work/v2-production/qa.json、work/course-review.json、work/delivery-audit.json：结构、内容与技术检查记录。
+
+运行（Windows，Python 3.12）
+先在未改文件时执行 python verify_package.py 核对交付文件哈希。
+首次配置：powershell -ExecutionPolicy Bypass -File .\setup_v2.ps1
+核心演算：.venv\Scripts\python.exe demo.py --check
+直观对照：.venv\Scripts\python.exe course_case.py
+生成关键帧：.venv\Scripts\python.exe preview.py
+复用冻结音轨出片：.venv\Scripts\python.exe create_video.py
+复查成片：.venv\Scripts\python.exe pipeline.py --verify
+重新生成文档：.venv\Scripts\python.exe build_document.py .
+冻结WAV和SRT按SHA256校验；仅重渲染画面时不会重新请求配音。若改讲稿，先另存一份工程并归档原audio目录，重新校对关键帧和讲稿后，更新review_pass.json的配置哈希再生成新音轨。
+修改内容后原manifest不再对应修改版，须保留原交付包，另建版本。
+
+章节时码（章名、起止）
+01 00:00—00:32 算法概览
+02 00:32—01:09 输入：属性字段与有效性
+03 01:09—01:40 表征：分组编码与部位关联
+04 01:40—02:10 注意力：条件注入到哪个位置
+05 02:10—02:43 训练：去噪 解耦与属性一致
+06 02:43—03:18 采样：从噪声到可核验头像
+07 03:18—03:50 核心量：注意力与单步重建
+08 03:50—04:21 局部控制：保留与合理联动
+09 04:21—04:47 实现的三个入口
+10 04:47—05:18 验证配置
+11 05:18—05:46 无效字段变化 条件输出不变
+12 05:46—06:12 实现检查
+13 06:12—06:44 流程回顾
+
+源文SHA256：c264747a9f0b29148bb0673106fec4f6908a89b009ab93063036dd3cef373c31
+冻结WAV SHA256：fb4ad16d54218c290932801a2399bef2c19c69a5d7934e6f848eb0911ffde007
+文档SHA256：6236ef8b8be0f4ef9ef28ee8fed64e7fe37eb584239861f72054c5d7e5ce4e78

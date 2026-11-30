@@ -1,0 +1,1611 @@
+{
+  "name": "自适应概率融合与风险分层检验",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "-7%",
+  "pitch": "-6Hz",
+  "schema_version": 3,
+  "template_version": "V2",
+  "chapters": [
+    {
+      "title": "算法概览",
+      "task_role": "概念与目标",
+      "theme": "light",
+      "keywords": [
+        "周期记录",
+        "缺陷概率",
+        "检验清单"
+      ],
+      "steps": [
+        "设定值与实际响应共同描述制件",
+        "预测风险与分配名额分成两个步骤",
+        "清单同时服从检验预算和抽审规则"
+      ],
+      "code": [
+        [
+          "输入 = 设定值、材料、过程响应"
+        ],
+        [
+          "概率 = 已选预测流程(多源特征)"
+        ],
+        [
+          "风险层级 + 总名额 → 检验清单"
+        ]
+      ],
+      "narration": [
+        "大家好，今天讲解的算法是自适应概率融合与风险分层检验。",
+        "给定制件工艺设定、材料和周期信号。",
+        "先从多源特征估计不合格概率，再用训练内阈值划分风险层级。",
+        "最后按高风险优先、复核补位和低风险抽审分配有限名额，返回清单。",
+        "下面沿这条流程展开。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从一件制件的周期记录开始",
+          "path": "assets/course_images/input.png",
+          "takeaway": "设定值与实际响应共同描述制件",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "先估计概率 再安排检验",
+          "nodes": [
+            "多源特征",
+            "缺陷概率",
+            "风险分层"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "预测风险与分配名额分成两个步骤",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "在有限名额下形成检验清单",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "预算",
+              "value": "本批可以检验多少件"
+            },
+            {
+              "label": "高风险",
+              "value": "优先检验"
+            },
+            {
+              "label": "复核风险",
+              "value": "按概率补位"
+            },
+            {
+              "label": "低风险",
+              "value": "保留随机抽审"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "清单同时服从检验预算和抽审规则",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 1
+    },
+    {
+      "title": "输入：按制件对齐多源记录",
+      "task_role": "输入与预处理",
+      "theme": "light",
+      "keywords": [
+        "单件关联",
+        "触发边界",
+        "阶段区间"
+      ],
+      "steps": [
+        "标识只用于关联与分组",
+        "阶段按触发信号确定",
+        "同一个采样不能重复进入相邻阶段"
+      ],
+      "code": [
+        [
+          "记录 = 按制件标识关联(设定, 材料, 信号, 标签)"
+        ],
+        [
+          "边界 = 各触发信号的首次上升沿"
+        ],
+        [
+          "阶段采样 = 开始 ≤ t < 结束"
+        ]
+      ],
+      "narration": [
+        "先用制件标识关联工艺设定、材料、周期响应和质检结果。",
+        "标识本身不作为缺陷预测特征。",
+        "找到触发信号的上升沿，按顺序确定注射、保压和冷却区间，后续统计都在对应阶段内进行。",
+        "阶段采用左闭右开定义，边界采样只属于一侧。",
+        "时间单位和信号采样间隔保持一致。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "同一制件的过程与质量记录",
+          "path": "assets/course_images/input.png",
+          "takeaway": "标识只用于关联与分组",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "触发边界划分注射 保压与冷却",
+          "path": "assets/course_images/feature.png",
+          "takeaway": "阶段按触发信号确定",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "阶段采用左闭右开区间",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "注射",
+              "value": "[注射开始, 保压开始)"
+            },
+            {
+              "label": "保压",
+              "value": "[保压开始, 冷却开始)"
+            },
+            {
+              "label": "冷却",
+              "value": "[冷却开始, 开模时刻)"
+            },
+            {
+              "label": "边界采样",
+              "value": "相邻阶段不重复计数"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "同一个采样不能重复进入相邻阶段",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 2
+    },
+    {
+      "title": "表征：设定值与周期响应",
+      "task_role": "表征基础",
+      "theme": "light",
+      "keywords": [
+        "静态设定",
+        "阶段统计",
+        "响应设定比"
+      ],
+      "steps": [
+        "静态设定与动态响应分别保留",
+        "每种信号按各阶段分别计算统计",
+        "比例特征关联计划值与实际响应"
+      ],
+      "code": [
+        [
+          "基础输入 = 工艺设定 ‖ 材料 ‖ 基础动态特征"
+        ],
+        [
+          "阶段表示 = 统计(该阶段的多路响应)"
+        ],
+        [
+          "增强输入 = 基础输入 ‖ 阶段统计 ‖ 响应设定比"
+        ]
+      ],
+      "narration": [
+        "工艺设定描述机器准备怎样工作，周期响应描述实际发生了什么。",
+        "两者分别组织再融合。",
+        "对注射压力、模腔压力和速度，按阶段提取均值、标准差、峰值与积分等统计量。",
+        "将细分阶段统计和响应与设定值之比拼接到基础输入，形成增强视图，再交给模型选择流程。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "工艺设定描述预先给定的条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "工艺",
+              "value": "温度、压力、速度等设定"
+            },
+            {
+              "label": "材料",
+              "value": "离散材料类别"
+            },
+            {
+              "label": "输入视图",
+              "value": "基础特征与增强特征"
+            },
+            {
+              "label": "统计来源",
+              "value": "当前制件及其过程记录"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "静态设定与动态响应分别保留",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "image",
+          "caption": "阶段内的曲线变化转成统计量",
+          "path": "assets/course_images/focus.png",
+          "takeaway": "每种信号按各阶段分别计算统计",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "增强视图补充细分响应",
+          "nodes": [
+            "阶段统计",
+            "响应与设定比",
+            "增强特征向量"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "比例特征关联计划值与实际响应",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 3
+    },
+    {
+      "title": "预测：选择视图与概率融合",
+      "task_role": "核心机制一",
+      "theme": "dark",
+      "keywords": [
+        "分组验证",
+        "选择预测器",
+        "概率加权"
+      ],
+      "steps": [
+        "选择过程只能使用当前训练分区",
+        "自适应选择不要求每次都用两个模型",
+        "融合的是同一制件的两路概率"
+      ],
+      "code": [
+        [
+          "方案 = 分组验证选择(视图, 预测器, 权重)"
+        ],
+        [
+          "入选流程 = 验证目标最优的候选配置"
+        ],
+        [
+          "p = α p1 + (1−α) p2"
+        ]
+      ],
+      "narration": [
+        "同工况的重复观测保持同组。",
+        "训练分区内部选择输入视图、预测器和融合权重，避免相近记录泄漏。",
+        "候选可以是单个预测器，也可以是两路概率组合。",
+        "按照同一验证目标确定当前流程。",
+        "双模型组合先得到同一制件的两路概率，再按非负且和为一的权重相加，得到最终风险概率。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "同工况观测进入同一分组",
+          "nodes": [
+            "训练工况分组",
+            "内层验证",
+            "选择视图与模型"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "选择过程只能使用当前训练分区",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "可选择单模型或双模型组合",
+          "nodes": [
+            "候选预测器",
+            "验证得分比较",
+            "确定预测流程"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "自适应选择不要求每次都用两个模型",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "组合时在概率层加权",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "预测器1",
+              "value": "输出p1"
+            },
+            {
+              "label": "预测器2",
+              "value": "输出p2"
+            },
+            {
+              "label": "权重",
+              "value": "α与1−α"
+            },
+            {
+              "label": "最终概率",
+              "value": "αp1 + (1−α)p2"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "融合的是同一制件的两路概率",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 4
+    },
+    {
+      "title": "分层：训练阈值与检验预算",
+      "task_role": "核心机制二",
+      "theme": "dark",
+      "keywords": [
+        "折外阈值",
+        "风险层级",
+        "整数名额"
+      ],
+      "steps": [
+        "阈值从训练内预测确定后再应用",
+        "阈值只分层 不改变总检验预算",
+        "抽审属于预算内部的名额"
+      ],
+      "code": [
+        [
+          "阈值 = 选择(训练折外概率, 训练质检标签)"
+        ],
+        [
+          "层级 = 按双阈值分配(p)"
+        ],
+        [
+          "总名额 = 优先检验 + 补位 + 抽审"
+        ]
+      ],
+      "narration": [
+        "在训练内汇总折外概率，确定低、高两个风险阈值。",
+        "应用新批次时保持这套阈值。",
+        "按两个阈值划分低、复核与高风险。",
+        "风险层级决定检验顺序，总名额仍由覆盖率预算决定。",
+        "覆盖率乘批次件数，再按半向上规则取整。",
+        "低风险抽审从总名额中预留，不能额外增加检验数。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "使用训练折外概率确定阈值",
+          "nodes": [
+            "训练折外概率",
+            "选择双阈值",
+            "固定分层规则"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "阈值从训练内预测确定后再应用",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "双阈值对应三个风险层",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "低风险",
+              "value": "p < τ低"
+            },
+            {
+              "label": "复核风险",
+              "value": "τ低 ≤ p < τ高"
+            },
+            {
+              "label": "高风险",
+              "value": "p ≥ τ高"
+            },
+            {
+              "label": "分层目标",
+              "value": "组织检验优先级"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "阈值只分层 不改变总检验预算",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "先确定总名额 再预留抽审",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "总预算",
+              "value": "覆盖率×批次件数后取整"
+            },
+            {
+              "label": "预留名额",
+              "value": "从总预算内部划出"
+            },
+            {
+              "label": "其余名额",
+              "value": "按风险层优先分配"
+            },
+            {
+              "label": "数量约束",
+              "value": "各层入检总数等于预算"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "抽审属于预算内部的名额",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 5
+    },
+    {
+      "title": "输出：排序 分配与清单",
+      "task_role": "输出与后处理",
+      "theme": "light",
+      "keywords": [
+        "层内排序",
+        "补位抽审",
+        "保存清单"
+      ],
+      "steps": [
+        "排序规则固定才能重复检验清单",
+        "不足名额按既定规则重新分配",
+        "概率 层级与入检标记一同返回"
+      ],
+      "code": [
+        [
+          "排序键 = (概率降序, 标识升序)"
+        ],
+        [
+          "检验清单 = 优先项 + 补位项 + 低风险抽审"
+        ],
+        [
+          "返回(标识, 概率, 风险层, 入检标记)"
+        ]
+      ],
+      "narration": [
+        "高风险和复核层按概率降序，同分时用稳定编号排序。",
+        "层内顺序固定，清单才可重复。",
+        "先预留低风险抽审，再让高风险优先、复核层补位。",
+        "某层数量不足时，按规则重新分配剩余名额。",
+        "输出每件概率、层级和入检标记。",
+        "拿到质检结果后，再统计实际覆盖、检出与漏检。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "高风险与复核层按概率排序",
+          "nodes": [
+            "概率降序",
+            "同分按编号",
+            "得到层内顺序"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "排序规则固定才能重复检验清单",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "预留抽审后分配其余名额",
+          "nodes": [
+            "高风险优先",
+            "复核补位",
+            "低风险无放回抽审"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "不足名额按既定规则重新分配",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "逐件保存风险与入检状态",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "单件标识",
+              "value": "关联记录与质检结果"
+            },
+            {
+              "label": "预测概率",
+              "value": "不合格概率"
+            },
+            {
+              "label": "风险层级",
+              "value": "高、复核或低风险"
+            },
+            {
+              "label": "入检标记",
+              "value": "是否进入本批清单"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "概率 层级与入检标记一同返回",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 6
+    },
+    {
+      "title": "核心量：积分与整数预算",
+      "task_role": "核心量计算",
+      "theme": "light",
+      "keywords": [
+        "矩形积分",
+        "名额取整",
+        "预留抽审"
+      ],
+      "steps": [
+        "矩形积分使用每个采样对应的时间宽度",
+        "覆盖预算按明确取整规则落到件数",
+        "预留1件后 其余4件用于优先检验"
+      ],
+      "code": [
+        [
+          "积分 = Δt × Σ 信号值"
+        ],
+        [
+          "K = floor(c × N + 0.5)"
+        ],
+        [
+          "K低 = floor(抽审比例 × K + 0.5)"
+        ]
+      ],
+      "narration": [
+        "四个信号值加和为十六，乘采样间隔零点零零五秒，得到积分零点零八。",
+        "单位是记录单位乘秒。",
+        "十件制件按百分之五十覆盖，取整后得到五个名额。",
+        "后续所有层级共享这五个名额。",
+        "五个名额按百分之十抽审规则预留一件，其余四件用于优先检验，数量之和保持五。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "按记录采样间隔计算积分",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "信号值",
+              "value": "2、4、6、4"
+            },
+            {
+              "label": "采样间隔",
+              "value": "0.005秒"
+            },
+            {
+              "label": "矩形求和",
+              "value": "(2+4+6+4)×0.005"
+            },
+            {
+              "label": "结果",
+              "value": "0.08：记录单位×秒"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "矩形积分使用每个采样对应的时间宽度",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "覆盖率转成整数名额",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "批次件数",
+              "value": "10"
+            },
+            {
+              "label": "覆盖率",
+              "value": "0.50"
+            },
+            {
+              "label": "取整规则",
+              "value": "floor(覆盖率×件数 + 0.5)"
+            },
+            {
+              "label": "总名额",
+              "value": "5件"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "覆盖预算按明确取整规则落到件数",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "低风险抽审从总名额内预留",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "总名额",
+              "value": "5件"
+            },
+            {
+              "label": "抽审比例",
+              "value": "0.10"
+            },
+            {
+              "label": "预留计算",
+              "value": "floor(0.10×5 + 0.5)"
+            },
+            {
+              "label": "低风险预留",
+              "value": "1件"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "预留1件后 其余4件用于优先检验",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 7
+    },
+    {
+      "title": "分层处理：把名额落实到单件",
+      "task_role": "局部或分阶段处理",
+      "theme": "light",
+      "keywords": [
+        "分层候选",
+        "分配数量",
+        "确定单件"
+      ],
+      "steps": [
+        "当前候选件数为4、2、4",
+        "高风险优先4件，低风险抽审1件",
+        "抽审随机性独立记录，先选择后评价"
+      ],
+      "code": [
+        [
+          "p≥τ高 → 高；τ低≤p<τ高 → 复核；其余 → 低"
+        ],
+        [
+          "K_H=min(高风险数,K−K_A)；其余按规则补位"
+        ],
+        [
+          "清单 = 高风险优先 + 复核补位 + 低风险无放回抽审"
+        ]
+      ],
+      "narration": [
+        "当前十件中，高风险四件、复核两件、低风险四件。",
+        "先按相同阈值获得各层候选集合。",
+        "总预算五件，低风险预留一件后，高风险占四件，复核层本次没有剩余名额。",
+        "按稳定排序与固定抽审随机状态，清单得到一、二、三、四、十。",
+        "检查数量和去重后再导出。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "bars",
+          "caption": "按概率分成三个候选集合",
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "values": [
+            0.95,
+            0.9,
+            0.85,
+            0.8,
+            0.65,
+            0.55,
+            0.4,
+            0.3,
+            0.2,
+            0.1
+          ],
+          "scale": 1,
+          "unit": "不合格概率（）",
+          "highlight": 0,
+          "digits": 2,
+          "takeaway": "当前候选件数为4、2、4",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "在预算内给各层分配名额",
+          "rows": [
+            "层内件数",
+            "入检名额"
+          ],
+          "columns": [
+            "高风险",
+            "复核风险",
+            "低风险"
+          ],
+          "values": [
+            [
+              4,
+              2,
+              4
+            ],
+            [
+              4,
+              0,
+              1
+            ]
+          ],
+          "active_cells": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "digits": 0,
+          "notes": [],
+          "takeaway": "高风险优先4件，低风险抽审1件",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "层内选取并合成最终清单",
+          "sample_id": "当前计算截面",
+          "items": [
+            {
+              "label": "高风险入检",
+              "value": "1、2、3、4"
+            },
+            {
+              "label": "低风险抽审",
+              "value": "10（固定种子61）"
+            },
+            {
+              "label": "最终清单",
+              "value": "1、2、3、4、10"
+            },
+            {
+              "label": "检验件数",
+              "value": "5件，无重复"
+            }
+          ],
+          "highlight": 2,
+          "takeaway": "抽审随机性独立记录，先选择后评价",
+          "source": "自构样例A；数值仅用于机制演算",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 8
+    },
+    {
+      "title": "实现的三个入口",
+      "task_role": "代码实现入口",
+      "theme": "light",
+      "keywords": [
+        "训练入口",
+        "推理入口",
+        "结果整理"
+      ],
+      "steps": [
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构",
+        "每个入口约定输入与返回结构"
+      ],
+      "code": [
+        [
+          "训练(多源记录, 工况分组) → 预测流程与阈值"
+        ],
+        [
+          "预测(批次记录) → 逐件概率与风险层"
+        ],
+        [
+          "分配(概率, 预算, 抽审规则) → 清单"
+        ]
+      ],
+      "narration": [
+        "训练入口在工况分组内选择特征视图、预测器、权重和阈值。",
+        "保存固定预测流程。",
+        "预测入口对新批次逐件提取同样特征，输出概率，并用固定阈值分层。",
+        "分配入口接收概率与预算，执行排序、补位和无放回抽审，再保存逐件入检标记。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "工况分组数据",
+            "选择视图预测器",
+            "固定阈值权重"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "批次过程记录",
+            "逐件预测",
+            "概率与风险层"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输入 处理 返回形成稳定接口",
+          "nodes": [
+            "概率与名额",
+            "分配排序抽审",
+            "检验清单"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "每个入口约定输入与返回结构",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 9
+    },
+    {
+      "title": "验证配置",
+      "task_role": "对照验证",
+      "theme": "light",
+      "keywords": [
+        "统一条件",
+        "模块消融",
+        "联合评价"
+      ],
+      "steps": [
+        "各配置使用同一评价口径",
+        "模块消融对应明确的结构变化",
+        "整体指标与局部结果分别检查"
+      ],
+      "code": [
+        [
+          "固定(数据分组, 输入规则, 训练预算)"
+        ],
+        [
+          "对照配置 = 基础配置仅改变一个模块"
+        ],
+        [
+          "评价 = 主要指标 + 局部指标 + 分组检查"
+        ]
+      ],
+      "narration": [
+        "先固定数据分组与主要训练条件。",
+        "不同配置使用相同测试分区，参数选择在训练和验证范围内完成。",
+        "逐一移除或替换模块，其余主要条件保持一致，分别检查每个模块带来的结果变化。",
+        "评价时分别检查主要输出、局部结果与分组表现，避免一个平均指标掩盖不同任务的误差。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "先固定数据划分与比较条件",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "划分单位",
+              "value": "按工况分组"
+            },
+            {
+              "label": "一致条件",
+              "value": "输入规则与训练预算"
+            },
+            {
+              "label": "模型选择",
+              "value": "仅使用训练与验证分区"
+            },
+            {
+              "label": "评价范围",
+              "value": "固定测试分区"
+            }
+          ],
+          "highlight": 0,
+          "takeaway": "各配置使用同一评价口径",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "一次只改变一个待检验模块",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "基础条件",
+              "value": "输入与主要训练条件保持一致"
+            },
+            {
+              "label": "待检验1",
+              "value": "周期动态特征"
+            },
+            {
+              "label": "待检验2",
+              "value": "预测配置选择"
+            },
+            {
+              "label": "待检验3",
+              "value": "低风险抽审"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "模块消融对应明确的结构变化",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "不同输出使用对应指标",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "指标1",
+              "value": "缺陷预测AP"
+            },
+            {
+              "label": "指标2",
+              "value": "概率Brier与校准"
+            },
+            {
+              "label": "指标3",
+              "value": "等名额缺陷召回"
+            },
+            {
+              "label": "指标4",
+              "value": "抽审覆盖与漏检件数"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整体指标与局部结果分别检查",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 10
+    },
+    {
+      "title": "名额相同 检验清单可以不同",
+      "task_role": "直观案例",
+      "theme": "light",
+      "keywords": [
+        "同样名额",
+        "不同选择",
+        "检出与抽审"
+      ],
+      "steps": [
+        "总检验数相同 低风险覆盖不同",
+        "相同名额下 检出与抽审覆盖存在权衡",
+        "相同覆盖率不保证相同缺陷召回"
+      ],
+      "code": [
+        [
+          "两种策略的入检数都为5"
+        ],
+        [
+          "先选清单，再统计缺陷与抽审"
+        ],
+        [
+          "覆盖率=入检/总数；召回率=检出缺陷/全部缺陷"
+        ]
+      ],
+      "narration": [
+        "固定这十件概率，两种策略都检验五件。",
+        "直接排序选择前五件，预留抽审将最后一个名额给低风险件十。",
+        "同一组质检标签下，直接排序检出四件，预留抽审检出三件，同时获得一件低风险覆盖。",
+        "覆盖率都为五成，缺陷召回分别为八成和六成。",
+        "选择策略时需要明确检出与抽审的取舍。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "matrix",
+          "caption": "两种策略都只检验5件",
+          "rows": [
+            "直接排序",
+            "预留抽审"
+          ],
+          "columns": [
+            "入检1",
+            "入检2",
+            "入检3",
+            "入检4",
+            "入检5"
+          ],
+          "values": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              10
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "digits": 0,
+          "takeaway": "总检验数相同 低风险覆盖不同",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "matrix",
+          "caption": "确定清单后再看同一组质检标签",
+          "rows": [
+            "直接排序",
+            "预留抽审"
+          ],
+          "columns": [
+            "检出缺陷",
+            "全部缺陷",
+            "低风险入检"
+          ],
+          "values": [
+            [
+              4,
+              5,
+              0
+            ],
+            [
+              3,
+              5,
+              1
+            ]
+          ],
+          "active_cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "digits": 0,
+          "takeaway": "相同名额下 检出与抽审覆盖存在权衡",
+          "source": "teaching calculation; does not claim new trained-model inference",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "覆盖率与缺陷召回使用不同分母",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "共同覆盖率",
+              "value": "5/10 = 50%"
+            },
+            {
+              "label": "排序召回",
+              "value": "4/5 = 80%"
+            },
+            {
+              "label": "抽审召回",
+              "value": "3/5 = 60%"
+            },
+            {
+              "label": "策略选择",
+              "value": "同时看检出与抽审目标"
+            }
+          ],
+          "highlight": 3,
+          "takeaway": "相同覆盖率不保证相同缺陷召回",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 11
+    },
+    {
+      "title": "实现检查",
+      "task_role": "实现检查",
+      "theme": "light",
+      "keywords": [
+        "阶段端点",
+        "整数预算",
+        "选择与评价"
+      ],
+      "steps": [
+        "阶段端点",
+        "整数预算",
+        "选择与评价"
+      ],
+      "code": [
+        [
+          "开始 ≤ t < 结束"
+        ],
+        [
+          "floor(0.1×5 + 0.5) = 1"
+        ],
+        [
+          "先确定清单，再统计质检结果"
+        ]
+      ],
+      "narration": [
+        "触发时间顺序必须正确。",
+        "阶段端点不能重复计入积分与阶段统计。",
+        "名额使用半向上取整；预留抽审属于总预算，最终数量不能超出预算。",
+        "清单先由概率、排序与抽审确定，再使用质检标签计算检出和漏检。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "sample",
+          "caption": "阶段端点",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "相邻触发区间"
+            },
+            {
+              "label": "预期行为",
+              "value": "左闭右开无重复"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "阶段端点",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "整数预算",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "5个名额的10%"
+            },
+            {
+              "label": "预期行为",
+              "value": "半向上取整为1"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "整数预算",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        },
+        {
+          "type": "sample",
+          "caption": "选择与评价",
+          "sample_id": "当前计算",
+          "items": [
+            {
+              "label": "输入情况",
+              "value": "入检清单尚未确定"
+            },
+            {
+              "label": "预期行为",
+              "value": "不使用质检标签选件"
+            },
+            {
+              "label": "检查方式",
+              "value": "比较中间量与预期关系"
+            },
+            {
+              "label": "异常处理",
+              "value": "定位输入、操作与返回"
+            }
+          ],
+          "highlight": 1,
+          "takeaway": "选择与评价",
+          "source": "teaching calculation; numerical inputs specified for operator demonstration",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 12
+    },
+    {
+      "title": "流程回顾",
+      "task_role": "总结回顾",
+      "theme": "dark",
+      "keywords": [
+        "多源特征",
+        "风险概率",
+        "名额分配"
+      ],
+      "steps": [
+        "多源特征",
+        "风险概率",
+        "名额分配"
+      ],
+      "code": [
+        [
+          "训练(多源记录, 工况分组) → 预测流程与阈值"
+        ],
+        [
+          "预测(批次记录) → 逐件概率与风险层"
+        ],
+        [
+          "分配(概率, 预算, 抽审规则) → 清单"
+        ]
+      ],
+      "narration": [
+        "回看本集的数据流。",
+        "先准备输入、有效性与时间或空间参考，再按训练配置形成稳定表示。",
+        "随后按照核心计算顺序处理，每个模块将结果传给下一个模块，保留需要核对的中间量。",
+        "最后整理输出，核对范围、单位与缺失规则。",
+        "沿这条数据流实现，各个中间结果都能独立检查。"
+      ],
+      "stage_for_sentence": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "image": "",
+      "visuals": [
+        {
+          "type": "image",
+          "caption": "从同一类输入重新串起数据流",
+          "path": "assets/course_images/input.png",
+          "takeaway": "多源特征",
+          "source": "source and extraction coordinates recorded in assets/course_images/provenance.json",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "计算过程按既定接口向前传递",
+          "nodes": [
+            "多源特征",
+            "风险概率",
+            "名额分配"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "风险概率",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        },
+        {
+          "type": "pipeline",
+          "caption": "输出与检查落到同一条计算链",
+          "nodes": [
+            "整理结果",
+            "核对关系",
+            "保存输出"
+          ],
+          "subtitles": [
+            "",
+            "",
+            ""
+          ],
+          "takeaway": "名额分配",
+          "source": "algorithm operations derived from supplied method; no learned output claimed",
+          "source_display": ""
+        }
+      ],
+      "source": "method facts and calculation scope retained in project materials",
+      "reference_slot": 13
+    }
+  ],
+  "source_document": "materials/source.docx",
+  "source_sha256": "175e9b70003f410904af3ad8ec7b226a615b2f91b4f928163d8b5e534961148b",
+  "synthetic_example": {
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "probability": [
+      0.95,
+      0.9,
+      0.85,
+      0.8,
+      0.65,
+      0.55,
+      0.4,
+      0.3,
+      0.2,
+      0.1
+    ],
+    "truth": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "low": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "medium": [
+      5,
+      6
+    ],
+    "high": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "quota": 5,
+    "reserved_low": 1,
+    "layer_quotas": [
+      4,
+      0,
+      1
+    ],
+    "selected": [
+      1,
+      2,
+      3,
+      4,
+      10
+    ],
+    "detected": 3,
+    "total_defects": 5,
+    "coverage": 0.5,
+    "recall": 0.6,
+    "pressure": [
+      2,
+      4,
+      6,
+      4
+    ],
+    "dt": 0.005,
+    "rectangle_integral": 0.08
+  },
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "animation_fps": 12,
+    "output_fps": 24,
+    "crf": 21,
+    "font": "Microsoft YaHei"
+  },
+  "article_title": "融合生产过程多源特征与风险分层的智能制造质量管理优化方法",
+  "algorithm_naming": {
+    "type": "mechanism-based descriptive name",
+    "official_acronym": null,
+    "basis": "supplied article methods; no separate official name specified",
+    "display_name": "自适应概率融合与风险分层检验"
+  },
+  "image_enhancement": {
+    "course_picture_states": 5,
+    "source": "per-task source figures; explanation independent of paper",
+    "synthetic_example_A": "operator inputs remain specified; no claim of new training or inference"
+  },
+  "show_sources_on_screen": false,
+  "course_structure": {
+    "reference_sha256": "c6147ccdc9e91c2380179fe1a2b34e14d73e6ce60390c94753f0e98ec56a2e10",
+    "reference_slots": [
+      "概念与目标",
+      "输入与预处理",
+      "表征基础",
+      "核心机制一",
+      "核心机制二",
+      "输出与后处理",
+      "核心量计算",
+      "局部或分阶段处理",
+      "代码实现入口",
+      "对照验证",
+      "直观案例",
+      "实现检查",
+      "总结回顾"
+    ],
+    "three_states_per_chapter": true,
+    "self_contained_narrative": true,
+    "flow": "overview → input → representation → mechanisms → output → calculation → local processing → interfaces → validation → visual comparison → checks → review",
+    "on_screen_provenance": false,
+    "provenance": "source records retained separately in materials and assets"
+  },
+  "course_case": {
+    "id": "008",
+    "title": "名额相同 检验清单可以不同",
+    "scope": "specified numerical inputs for algebraic properties; not a newly trained full-model result"
+  }
+}

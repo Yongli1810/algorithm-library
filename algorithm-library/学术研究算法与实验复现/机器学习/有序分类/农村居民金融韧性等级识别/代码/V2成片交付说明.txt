@@ -1,0 +1,62 @@
+农村居民金融韧性等级识别 V2图解版
+
+成片：outputs/农村居民金融韧性等级识别_V2图解版.mp4
+字幕：outputs/农村居民金融韧性等级识别_V2字幕.srt
+时长约8分49秒，1280×720，24fps，H.264 CRF21，AAC。
+主标题38px、关键词25px、代码22px，微软雅黑；沿用两套主题、代码栏与底端字幕。
+
+本版变化
+依据用户提供的“学术算法讲解视频模板_V2_图解与案例增强版”制作。
+13章均有具体图解，共39个状态：13幅样例表、10幅矩阵、13幅概率/结果图、2幅标注机制图、1幅接口流程图。
+同一合成样例A贯穿输入、独热编码、阈值标签、概率修正、差分与等级决策。
+动画仅用于违序概率合并及累计概率扫描，单向完成，不使用装饰循环。
+每组伪代码一行，未超过两行上限。
+第10章明确切换为新文章的实验结果，图中列明表2/表5来源；这些结果没有重新训练或复现。
+
+同一条样例的核查关系
+样例A的展示字段：农村标记1、年龄42岁、使用数字支付、来源a=7、难度c为空白、演示标签y=3。
+A只展示参与解释的字段节选，不是完整真实受访者记录。
+来源7且难度空白 → 状态s=1（无法筹资导致后题跳答）。
+来源10列、难度6列、状态9列 → 25列应急向量，恰好有3个1。
+真实演示标签y=3 → 三个阈值标签[1,1,0]。
+手工给定演示概率q=[0.80,0.45,0.55]，它们不是模型实测预测。
+保序修正q′=[0.80,0.50,0.50]。
+差分p=[0.20,0.30,0,0.50]，累计[0.20,0.50,0.50,1.00]。
+首次累计达到0.50在等级2 → 输出约一个月。
+第7章的单轮树更新也是A的自构演算，不包含真实训练权重；0.20是已乘学习率的示意增量，不是超参数。
+配套mechanism.py覆盖状态、独热编码、阈值标签、保序投影、概率差分和后验中位数。
+已检查60种来源/难度组合与1000组投影、概率和最小绝对风险决策案例。
+
+配置与校对材料
+algorithm.json：13章讲稿、代码、39个visuals，每幅含caption、takeaway与source。
+work/script_review_v2.txt：逐章讲稿与分镜。
+work/v2-production/keyframes/：全部39张关键帧及逐章预览。
+work/v2-production/review_pass.json：内容、样例一致性与箭头校对。
+work/v2-production/final-check/：编码后的39个状态抽帧。
+work/v2-production/qa.json：解码、格式、音频、字幕与样例机制检查。
+work/v2-production/timing_energy_check.json：95条字幕的时码与音频能量核对记录。
+materials/：用户提供的新算法文章原件。
+assets/：按实际机制新绘制的问卷路径图、三路模型图及几何校验记录。
+
+声音与冻结保存
+新版配音仍用zh-CN-XiaoxiaoNeural，语速-7%，音高-6Hz，女教师讲述配置。
+work/v2-production/audio/speech.wav 为本版冻结音轨；同目录保留逐段音频、词级时间信息、95条字幕和frozen.json。
+重新渲染先核对音轨和字幕SHA256并直接复用，不再调用语音服务。
+首版冻结音轨单独存于work/previous-version-audio/；首版原工程与交付包仍保留在工作区。
+V2模板内原参考视频、原例冻结音轨和work脚本原样保留，仅供风格对照与原例复现。
+新版渲染器只读取本版配置与assets中的两张机制图，没有使用街景图或参考案例实验结果。
+
+运行与重新生成
+推荐Windows、Python 3.12 x64，系统安装微软雅黑常规与粗体。
+首次安装：powershell -ExecutionPolicy Bypass -File setup_v2.ps1
+生成预览：.venv/Scripts/python.exe preview.py algorithm.json
+重建成片：.venv/Scripts/python.exe create_video.py algorithm.json
+成片验证：.venv/Scripts/python.exe create_video.py algorithm.json --verify
+机制自检：.venv/Scripts/python.exe mechanism.py
+包完整性：.venv/Scripts/python.exe verify_package.py
+已有依赖和冻结音轨时，重建无需在线语音服务。
+修改讲稿或音色前先归档audio目录并重新校对；review_v2.py的当前目视校对记录绑定本次配置。
+原V2脚本备份位于work/template-original/，本版执行入口使用增强后的visuals_v2_finance.py。
+原使用说明.txt和V2先读我.txt均保留；本次成片请以本交付说明及setup_v2.ps1为准。
+字体按系统许可使用，不随包分发；字体或编码器变化可能改变重新编码文件的字节。
+manifest.json记录交付文件SHA256；不包含清单自身及Python运行缓存。

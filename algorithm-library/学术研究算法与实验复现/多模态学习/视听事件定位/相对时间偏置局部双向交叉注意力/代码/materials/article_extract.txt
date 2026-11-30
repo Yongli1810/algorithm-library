@@ -1,0 +1,242 @@
+P0000 [] 基于面部关键点动态与频谱特征对齐的声乐演唱咬字特征智能分析方法
+P0001 [] ［摘 要］普通话声乐演唱中，伴奏瞬态易与塞音爆破重叠，口部遮挡和视频采样间隔影响双唇释放时刻的判读。现有视听转录方法侧重歌词与音符识别，对音节内部发音事件的时间对应刻画不足。本文提出基于口部关键点轨迹与声学时频特征局部对齐的方法，量化双唇塞音的咬字时序。在候选音节窗口内，以双眼内眦间距归一化口部关键点，计算开口度、唇宽和开口速度，并从同一片段提取对数梅尔谱与短时谱变化量。依据媒体时间戳建立两路特征的候选对应，在前后各240ms范围内执行双向交叉注意力，以相对时间偏置调节匹配权重，并屏蔽无效视觉帧。在各自时间网格上定位双唇释放、声学爆破和元音起始，计算视听时差与爆破至元音起始时长。在Hi-Singers上划分设置的24个测试窗口中，零偏移条件下双唇释放、声学爆破和元音起始的平均绝对误差分别为35.56ms、31.58ms和31.11ms，视听时差的平均绝对误差为52.26ms，较Unified-Attention降低7.49ms。该方法为普通话演唱咬字的事件级测量和训练反馈提供参考。
+P0002 [] ［关键词］声乐演唱；咬字时序；口部关键点；声学时频特征；视听对齐
+P0003 [] 1 引言
+P0004 [5] 声乐演唱中的歌词传达依赖字音辨识与旋律表达，噪声条件下歌词辨识随旋律走向与听者音乐训练经历而变化[1]。普通话歌曲中的同一音节随音高、音符时值和演唱方式变化，辅音释放与元音延续在时间分配上也随之调整。断音演唱研究以实时磁共振成像比较不同速度下构音与发声过程[2]。演唱微时序研究则以拍点为参照测量人声音符起始偏移，比较不同流派与年代的偏移分布[3]。普通话拼音b、p分别对应双唇不送气与送气塞音。普通话—英语双语者研究结合产出与感知实验，考察塞音释放后基频及其线索权重[4]。超声舌成像与声学分析进一步比较普通话送气和不送气塞音，观察到舌位模式存在跨说话人变异，尚不足以建立稳定的舌位区分依据[5]。针对普通话b、p双唇塞音，送气对立的时序分析需要同时定位爆破释放与后续周期性发声起点。本文以声学爆破至元音起始的间隔表征VOT类起音时序，考察自动测量是否保留不送气与送气音节之间的时长差异。双唇首次可见分离则提供视觉参考，其与声学爆破之间的间隔用于考察口部动作和声音释放的对应关系。两类间隔共同描述音节起始过程，为演唱咬字的跨模态定位与声母分组比较提供测量对象。在带伴奏的演唱录制中，打击声与辅音瞬态在频谱上容易重叠，口部遮挡和视频帧间隔也会影响释放时刻的判读。歌剧演唱研究通过爆破与元音强度测量及听辨实验，考察两者的强度关系与歌词辨识之间的联系[6]。视听降噪研究依据唇部视频提取非语音时段，并据此估计噪声特征，为干扰条件下利用口部线索提供依据[7]。联合分析口部运动轨迹与声学时频变化，有助于定位音节起始阶段的发音事件，量化双唇释放与声学爆破之间的时差，为演唱咬字比较与训练反馈提供可复核的测量依据。
+P0005 [5] 演唱发音研究主要从声学参数与口部运动两方面考察字音实现。Liu等比较中国民族唱法与美声唱法中三个元音的基频和共振峰，发现部分元音的第一共振峰随基频和声区变化，提示音区需要纳入演唱发音的声学比较[8]。Takahashi等逐帧提取演唱视频中的面部关键点，并结合乐谱位置分析嘴角高度变化，发现嘴角轨迹随元音类别和演唱表情条件变化[9]。另有研究通过操纵想象演唱时的口部姿态考察音高变化，或依据演唱听辨结果推断构音动作，为分析唇部姿态与发声条件之间的联系提供了补充证据[10-11]。声学研究还通过共振调节模型分析强声演唱中的元音修饰，并在朗读、吟诵和演唱之间比较元音声学结构[12-13]。对于双唇塞音，元音持续段的共振峰和乐谱位置上的口形变化尚不足以刻画起音阶段。分析双唇释放与声学爆破的对应关系，需要在同一音节内分别定位视觉事件与声学事件。
+P0006 [5] 跨模态时序建模为联合分析口部运动与声学变化提供了技术基础。Li等通过共享编码器对音频和视频特征建模，并引入失步监督，在不同视听偏移条件下评价语音识别表现[14]。Gu等将残差交叉注意力用于演唱歌词与音符转录，实验表明，口部视频在伴奏干扰条件下为歌词和音符转录提供了补充信息[15]。现有方法分别验证了视听融合在失步条件和伴奏干扰条件下的作用，其评价指标主要反映词序列或音符事件的识别表现。歌声信息处理研究已从歌词识别与音高分析延伸至歌声转语音，通过削弱旋律和节奏变化保留语音内容[16-17]。演唱合成研究对训练语料实施音素切分与边界校准，使发音条件细化至音素层级[18]。针对演唱咬字，还需以人工标注的双唇释放、爆破与元音起始时刻为参照，检验视听融合在音节内部的定位精度，并区分音轨整体偏移与同一音节内的事件时差。
+P0007 [5] 本文旨在量化普通话演唱中双唇塞音的咬字时序，提出基于口部关键点轨迹与声学时频特征局部对齐的分析方法。研究分别定位双唇释放、声学爆破与元音起始，以视听时差描述口部动作与声音释放的对应，以爆破至元音起始间隔描述VOT类起音时序。围绕b、p声母及后续元音分组，比较参考与预测时长分布，检验事件定位结果对送气对立相关时序差异的保留程度。通过外部基线比较、受控音轨偏移及模块消融，评价事件定位精度与时序估计误差，为演唱起音分析和咬字反馈提供事件级测量依据。
+P0008 [] 2 相关工作
+P0009 [] 2.1 演唱咬字的口部运动与声学表征
+P0010 [5] 口部运动分析主要采用图像外观编码和关键点几何测量。多语种视觉语音识别直接从口部视频学习时空表征，利用序列预测完成转录[19]。连续唇读研究在同一口部区域比较几何特征、基于主成分分析的外观特征和卷积自编码特征[20]。清晰语音视频转换研究提取清晰发音相对日常发音的视觉位移，通过逐帧图像变形生成转换视频，并采用自动唇读与人工视觉辨识任务评价转换效果[21]。连续唇读还按说话人与数据条件考察视觉识别表现，反映视觉线索的跨个体变异需纳入比较[22]。针对演唱双唇塞音，几何序列的分析粒度需由口形大小细化到闭合与释放。四维演唱头部数据将面部变化记录为逐帧几何表征，为观察演唱中的嘴部运动提供了连续时序数据[23]。沿实际帧时间计算上下唇距离及其变化率，在闭合后的有效帧中定位双唇首次分离，并将遮挡与跟踪缺失记录为无效观测，使释放时刻保留对应的帧级依据。
+P0011 [5] 声学分析按元音持续段与辅音释放区间选取测量量。高音演唱研究结合零频滤波与加权线性预测，按基频条件调整分析参数，并在合成元音与实录元音上比较共振峰估计结果[24]。塞音研究通过编辑闭塞时长，在不同混响条件下比较演唱片段的听辨表现，以检验前一元音的混响尾部对爆破线索的遮蔽[25]。针对浊辅音，听辨实验通过调整辅音时长，分别考察元音至辅音与辅音至元音组合的识别表现[26]。歌唱研究还按发声任务测量腭咽活动时序，并通过声道与声门下阻抗分析考察高水平演唱中的声源和声道耦合[27-28]。定位普通话演唱中拼音b、p对应的双唇塞音时，宜在短时频谱上寻找爆破候选点，结合波形周期性与谐波结构判定后续元音起始，据此测量爆破至元音起始的间隔。
+P0012 [] 2.2 视听序列交互与发音事件对齐
+P0013 [5] 帧级视听融合通常将视频帧与音频分析窗映射到共同时间网格，再拼接对应位置的特征。固定索引配对便于处理两路采样间隔差异，配对结果受音轨偏移及发音事件先后关系影响。序列交互方法将融合移至编码阶段，通过跨模态注意力按上下文调整两路信息的参与程度。CATNet以跨模态交互组织音频与视频特征，用于视听语音识别[29]。预测与更新网络利用口部图像生成字符后验表征，再以视觉表征作为条件，通过跨模态Conformer引入声学信息并更新字符后验[30]。受控听辨研究分别操纵可见语音线索、时间匹配及语言信息匹配，检验视觉线索与时间对应对语音识别的作用[31-32]。这一技术路径将信息交互从固定帧对扩展至邻域序列，为利用口部运动约束声学候选范围提供了方法依据。
+P0014 [5] 视听语音实验通过操纵呈现时差，分别测量同步判断与语音融合，观察到部分未判为同步的刺激仍引发融合知觉[33]。演唱咬字的视听对齐需将序列交互落实到音节内部。歌词转录与音符转录分别以字符序列和音符事件为输出，双唇释放、声学爆破与元音起始的定位则需要各自的时间监督。本文以目标音节窗口限定局部交互范围，按原始时间戳建立口部帧与声学分析窗的候选对应，引入相对时间偏置，并屏蔽无效视觉帧。双唇释放在视频帧时间轴上定位，爆破与元音起始在声学窗时间轴上定位，据此保留视听事件间隔。主实验依据人工标注比较事件定位误差与时差估计误差，受控音轨平移实验用于检验外加偏移条件下的定位稳定性。
+P0015 [] 3 基于口部关键点与声学时频特征对齐的咬字分析方法
+P0016 [5] 3.1 任务定义与总体结构
+P0017 [5] 以含普通话拼音b或p声母的演唱音节为分析单元。根据复核后的歌词确定目标音节，截取覆盖音节及相邻发音过渡的评测窗口。模型在窗口内分别定位双唇释放、声学爆破和元音起始。双唇释放参考取闭唇后上下唇首次可见分离的视频帧。声学边界结合波形与语谱图判读，以爆破瞬态起点确定释放时刻，以后续周期振动起点确定发声起始，沿用塞音VOT测量中的边界判读方式[34]。针对演唱片段，进一步核查瞬态与目标音节的对应关系，排查伴奏干扰，并结合谐波结构确认元音起始。爆破至元音起始的间隔用于表征本文的VOT类起音时序。
+P0019 [5] 图1　基于口部关键点轨迹与声学时频特征对齐的演唱咬字分析框架
+P0020 [5] 总体结构如图1所示。视频分支逐帧提取口部关键点，生成归一化开口度、唇部运动速度和有效帧掩码。音频分支提取对数梅尔谱与短时频谱变化，并记录各分析窗的中心时刻。两路特征依据原始媒体时间戳映射至共同时间轴，在局部时间窗内进行跨模态交互。双唇释放分支在视频帧时刻上计算事件概率，声学爆破与元音起始分支在音频分析窗中心时刻上计算事件概率。各事件分支在有效候选时刻内选取概率峰值。事件时刻估计及咬字时序指标：
+P0021 [5] tlip=argmax  t∈Tvideoplip(t), tburst=argmax  t∈Taudiopburst(t), tvowel=argmax  t∈Taudio,t≥tburstpvowel(t), Δt=tburst−tlip, D=tvowel−tburst. #(1)
+P0022 [5] 式（1）中，Tvideo为候选窗口内的有效视频帧时刻集合，Taudio为音频分析窗中心时刻集合。plip(t)、pburst(t)和pvowel(t)分别表示时刻t发生双唇释放、声学爆破和元音起始的预测概率。所有时刻及间隔均以毫秒计。语音反馈实验分别考察音段时长与时间对齐，提示局部时长与相对时序宜分开测量[35]。Δt为保留正负号的视听时差，正值表示声学爆破晚于可见双唇释放。D为声学爆破至元音起始的间隔，用于量化辅音释放后进入周期性发声所历经的时间。
+P0023 [5] 3.2 口部关键点轨迹与声学时频表征
+P0024 [5] 面部关键点检测研究联合估计关键点、头部姿态与遮挡状态，分别评估姿态和遮挡条件下的定位表现[36]。逐帧提取上唇内缘中点、下唇内缘中点、左右嘴角及双眼内眦坐标，并保留视频帧在原始媒体时间轴上的时间戳。以双眼内眦连线中点为原点，以内眦间距为尺度，旋转内眦连线至水平，消除图像平面内的平移、尺度和旋转差异。口部关键点坐标归一化如下：
+P0025 [5] ci=ei,L+ei,R2,si=ei,R-ei,L2,qi,k=R(-θi)(qi,k-ci)si.#(2)
+P0026 [5] 式（2）中，ei,L和ei,R为第i帧的左右内眦坐标，ci和si分别为内眦连线中点与间距。θi为左内眦指向右内眦的向量相对图像水平轴的有向角，R(-θi)为平面旋转矩阵。qi,k和qi,k分别为第i帧第k个口部关键点的原始坐标与归一化坐标。
+P0027 [5] 根据归一化坐标计算开口度与唇宽，以相邻有效帧的开口度差除以实际帧间隔，获得带方向的开口速度。动态面部测量研究同样以连续视频追踪面部动作，再由关键点序列提取运动测量量[37]。面部去遮挡研究利用离群分割生成遮挡掩码，并结合三维人脸重建恢复遮挡区域[38]。本文将口部遮挡、关键点缺失或内眦间距异常的帧标记为无效，其坐标、开口度及唇宽均从后续对齐候选中剔除。开口速度仅在相邻两帧均有效时计算，跨缺失帧的速度项单独标记为无效。口部几何特征计算如下：
+P0028 [5] ai=yi,lower-yi,upper,wi=qi,right-qi,left2,vi=ai-ai-1tiv-ti-1v.#(3)
+P0029 [5] 式（3）中，yi,upper和yi,lower为上下唇内缘中点归一化后的纵坐标，qi,left和qi,right为归一化后的左右嘴角坐标。tiv为第i帧的时间戳，单位为毫秒。ai、wi和vi分别表示开口度、唇宽和开口速度，vi为正时表示双唇间距增大。
+P0030 [5] 从同一演唱片段解码音轨并重采样至16kHz，采用25ms汉宁窗和10ms帧移计算短时功率谱，再经80个梅尔滤波器组得到对数梅尔谱。演唱起止检测研究将相邻帧谱通量作为起音检测的对比特征[39]。对相邻分析窗的对数梅尔谱作差，累加各频带的正向增量，得到表征爆破候选位置的短时谱变化量。每个音频特征帧保留分析窗中心在原始媒体时间轴上的时刻。音频特征及对应时刻计算如下：
+P0031 [5] Lj,m=logfHm,f|Xj,f|2+ε,dj=m=180max  0,Lj,m-Lj-1,m,tja=tstarta+jThop+Twin2.#(4)
+P0032 [5] 式（4）中，j为从0起计的分析窗索引，m和f分别为梅尔频带与傅里叶频点索引。Xj,f为短时傅里叶变换系数，Hm,f为第m个梅尔滤波器在频点f处的权重，ε为防止对数计算出现零输入的正数。Lj,m为对数梅尔谱系数，dj为谱变化量，仅在存在前一分析窗时计算。tstarta为首个分析窗起点，Thop和Twin分别为帧移和窗长，tja为第j个分析窗中心时刻。口部特征序列与声学特征序列分别保留各自的采样时刻，供局部视听对齐使用。
+P0033 [5] 3.3 局部视听对齐与事件定位
+P0034 [5] 将归一化口部关键点坐标、开口度、唇宽和开口速度拼接为视觉输入，将对数梅尔谱与短时谱变化量拼接为声学输入。两路输入分别经线性投影映射至相同维度，保留视频帧时刻和音频分析窗中心时刻。唇音同步合成采用受语音对齐监督的文本—视频匹配，借助时序约束处理音素时长差异[40]。本研究以当前查询时刻为中心，在另一模态中选取前后240ms内的有效特征作为匹配候选。视觉侧候选依据口部关键点有效帧掩码筛选。双向候选集合定义如下：
+P0035 [5] Nia=j∈Ia:tja-tiv≤W,Njv=i∈Iv:tiv-tja≤W.#(5)
+P0036 [5] 式（5）中，Iv和Ia分别为当前音节窗口内的有效视频帧索引与有效音频分析窗索引，tiv和tja分别为两路特征对应的原始时间戳。W为局部匹配窗口的半宽，设为240ms。
+P0037 [5] 视听语音增强研究通过视素引导的分层交叉注意力选择两路相关线索[41]。对每个有效查询位置计算其与局部候选特征的相似度，并按候选时刻减去查询时刻所得的有符号时间差加入相对时间偏置。匹配分数在局部候选集合内归一化，所得权重用于汇聚另一模态的特征，并与查询侧特征相加。以视频帧查询音频特征为例，计算过程如下：
+P0038 [5] sijv←a=(qiv)⊤kjad+bv←atja-tiv,αijv←a=expsijv←ar∈Niaexpsirv←a,ziv=hiv+j∈Niaαijv←auja.#(6)
+P0039 [5] 式（6）中，qiv为视觉查询向量，kja和uja分别为声学键向量与值向量，d为查询向量和键向量的维度。hiv为交互前的视觉特征，ziv为交互后的视频帧表征。视听语音感知研究通过改变音视呈现时差检验失步感知[42]。相对时间偏置bv←a按10ms间隔对有符号时间差分箱，每个区间对应一个可学习参数。音频查询视频的分支交换两路特征来源并独立学习时间偏置。候选集合为空时，交互输出取查询侧原始特征。
+P0040 [5] 视听事件定位研究按视频片段判断事件出现情况及类别，通过双向时序建模组织模态内依赖与跨模态关联[43]。视听唤醒词检测研究采用词级与音素级标签对时空表征施加多尺度监督[44]。本文将预测粒度细化至音节窗口内的发音事件，在视觉序列上设置双唇释放定位头，在声学序列上分别设置声学爆破与元音起始定位头，各定位头将候选时刻的输出分数归一化为事件概率。事件定位训练采用帧级时间监督。双唇释放参考帧对应视觉监督位置，声学爆破与元音起始参考时刻分别映射至最近的音频分析窗中心。对判读不确定或对应观测无效的事件设置损失掩码，其损失项取零。事件定位训练目标如下：
+P0041 [5] Levent=-n=1Ne∈E mn,elogpn,etn,e*n=1Ne∈E mn,e#(7)
+P0042 [5] 式（7）中，N为训练批次中的音节窗口数，E={lip,burst,vowel}为事件集合。tn,e*为第n个窗口内事件e对应的监督时刻，pn,e为该事件在有效候选时刻上的预测概率分布。mn,e=1表示标注与对应观测均有效，mn,e=0表示该事件跳过损失计算。式（7）仅在批次有效事件数大于0时计算；无有效监督事件的批次跳过事件损失计算及相应更新。被掩码事件不参与对数概率的求值。推断时按式（1）选取事件时刻，元音起始仅在预测爆破时刻及其之后搜索。双唇释放与声学爆破分别保留各自时间坐标，据此计算带符号的视听时差。
+P0043 [5] 4 实验设置
+P0044 [5] 4.1 Hi-Singers 样本筛选与数据划分
+P0045 [5] Hi-Singers为中国科学技术大学发布的演唱视听数据集，官方规模为29,608段中英文演唱视频，总时长约170小时。发布方依据人脸质量、头部姿态与音画同步情况筛选演唱片段。本文以Hi-Singers语料筛选清单为基础，设置普通话双唇塞音候选规模及训练、验证与测试划分。
+P0046 [5] 对语料逐段核验音频轨与视频轨，按文件内容的SHA-256值去重。去重后保留19,965段视频，视频轨累计108.36小时。将同一分卷内的片段按固定哈希规则排序，每卷抽取4段，共抽取168段。音轨重采样至16kHz后，使用Whisper-small进行语言识别与转写，保留中文识别概率达到0.80的片段，共118段。对转写结果进行拼音转换，筛选转写置信度达到0.65且仅含一个目标声母b或p的转写单元。以对应时间区间为基础，向前后各扩展150ms，形成待复核的音节候选窗口。
+P0047 [5] 含目标候选窗口的片段共69段。检查视频首帧和媒体时间戳，要求画面宽、高均至少为128像素，宽高比处于0.5至2之间，且至少一个候选窗口完整落入视频轨覆盖区间。经画面规格与时间覆盖检查，剔除13段，保留56段。以分卷为划分单位，按70%、15%和15%的目标比例分配训练集、验证集和测试集，并兼顾各集合中b、p候选窗口的数量。划分后核验分卷互斥及音频内容重复情况，逐段记录集合归属、候选声母与窗口起止时刻。统计结果见表1。
+P0048 [5] 表1 Hi-Singers演唱咬字候选样本划分统计
+T00
+Split | Archive groups | Video clips | Video duration (min) | b candidates | p candidates | Total candidate windows
+Training | 23 | 39 | 12.59 | 83 | 24 | 107
+Validation | 5 | 9 | 2.93 | 16 | 5 | 21
+Test | 5 | 8 | 2.65 | 19 | 5 | 24
+Total | 33 | 56 | 18.17 | 118 | 34 | 152
+P0049 [5] 候选清单共152个窗口，训练、验证与测试分别配置107、21和24个窗口。测试部分配置8段视频、5个分卷，声母b、p分别配置19和5个窗口。表1统计候选清单规模，事件有效性与结果计算范围依据评估记录单独确定。
+P0050 [5] 4.2 事件标注规程与统一评测窗口
+P0051 [5] 事件标注规程对歌词语种、目标声母、后续元音、主唱归属及音节位置进行核对。字音错误、音节归属不明确及重复覆盖分别设置排除标记，并在窗口级清单中记录处理原因。本次评估采用预先固定的24个测试窗口，结果计算以该清单为范围。候选审核、事件参考有效性、偏移覆盖及预测有效性分别记录，避免将不同环节的数量合并统计。
+P0052 [5] 原始转写区间向前后各扩展150ms，形成目标音节核对区间。固定评测窗口以核对区间中点为中心，向前后各截取800ms，总长度为1600ms。前后扩展150ms用于核对目标音节及相邻发音过渡，1600ms窗口用于统一各方法的输入范围。评测窗口须完整处于音视频共同覆盖区间，且目标音节具有唯一对应位置。边界越界、目标音节覆盖不完整或归属存在歧义时，记录排除原因。各方法共享窗口边界，事件参考与预测均保留原始媒体时间坐标。
+P0053 [5] 人工标注规程设置两名标注者，分别独立判读三个事件。双唇释放以闭合后上下唇首次可见分离的原始视频帧为准，同时核查相邻帧中的闭合与张开关系。声学爆破以宽带语谱图中与目标塞音对应的瞬态起点为准，结合波形排查伴奏打击声。元音起始以爆破后连续周期振动开始处为准，结合语谱图中的谐波结构确认起始周期。声学判读采用原始音轨，宽带语谱图采用5ms分析窗和1ms帧移。三类时刻均换算至原始媒体时间轴，以毫秒记录。口部遮挡、伴奏遮蔽及时间窗覆盖失败按事件分别标记，保留同一窗口内其余判读明确的事件。
+P0054 [5] 本次评估清单含24个唯一窗口，三类事件参考均标记为有效。扩展偏移检查覆盖十一档条件，共264个窗口—偏移组合，全部通过事件边界、填充区及声学分析窗完整性检查，时间覆盖排除数为零。五种比较配置共形成1320条预测记录，各配置在所支持事件上均给出有效预测。事件参考有效性、时间覆盖及预测有效性均按各自判据统计，预测准确程度另由MAE与±40ms命中率评价。
+P0055 [5] 一致性统计限定于24个零偏移窗口，使用复核前的双人时间戳，偏移条件共用的参考仅计一次。时间差与ICC均在双方判为有效的事件对上计算，保留超阈值分歧，无效时间戳按缺失处理。ICC采用双向随机效应、绝对一致性、单次测量的ICC(2,1)，输入为窗口相对时间，95%置信区间采用F近似。超阈值比例以双方有效事件对数为分母，有效性分歧与第三人介入比例以每类24个事件为分母，结果见表2。
+P0056 [5] 表2 三类发音事件的双人时间一致性与复核统计
+T01
+Event | Valid pairs | Mean absolute difference (ms) | Median absolute difference (ms) | IQR (ms) | ICC(2,1) [95% CI] | Above-threshold pairs (%) | Validity disagreements (%) | Third-review events (%)
+Lip release | 22 | 19.70 | 16.67 | 33.33 | 0.899 [0.525, 0.967] | 2/22 (9.09) | 2/24 (8.33) | 4/24 (16.67)
+Acoustic burst | 23 | 6.83 | 6.50 | 2.28 | 0.992 [0.580, 0.998] | 3/23 (13.04) | 1/24 (4.17) | 4/24 (16.67)
+Vowel onset | 22 | 5.74 | 5.07 | 4.92 | 0.995 [0.855, 0.999] | 2/22 (9.09) | 2/24 (8.33) | 4/24 (16.67)
+P0057 [5] 表2中，双唇释放的平均绝对时间差为19.70ms，高于声学爆破的6.83ms与元音起始的5.74ms，视觉帧级判读的时间分歧较大。三类事件ICC分别为0.899、0.992和0.995，双唇释放与声学爆破的置信区间较宽，点估计需结合绝对时间差共同解释。各类事件均有4项进入第三人复核，占该类事件的16.67%；按窗口统计，12个窗口至少涉及一项复核，占50.00%。复核后三类事件各形成24个有效最终参考，并与既有评估清单保持逐值一致。
+P0058 [5] 4.3 外部基线与公平比较
+P0059 [5] 选取残差交叉注意力（Residual Cross Attention，RCA）和统一跨模态注意力（Unified-Attention）作为外部基线。各方法使用相同的评估窗口、事件定义与时间坐标。视觉输入设为归一化口部关键点坐标、开口度、唇宽和开口速度，声学输入设为对数梅尔谱与短时谱变化量。视听模型分别输出双唇释放、声学爆破和元音起始时刻。
+P0060 [5] RCA将两路特征映射到共同的50Hz时间网格，在残差模块中联合计算模态内自注意力与跨模态注意力，再汇合两路输出。融合特征按时间戳映射回原始视频帧时刻和音频分析窗中心时刻，分别接入视觉与声学定位头。Unified-Attention沿时间维拼接两路特征，加入模态嵌入和位置编码，经共享Conformer编码后按模态拆分输出。视觉序列用于双唇释放定位，声学序列用于爆破和元音起始定位。训练增强方案设置−160、−80、0、+80和+160ms五档音轨平移，各视听模型采用相同的偏移取值与采样规则。平移时保持视频时间轴固定，声学爆破与元音起始监督时刻随音轨同向移动，双唇释放监督时刻保留原值。Unified-Attention另以训练阶段施加的平移量作为失步辅助监督，其余模型沿用各自的事件定位目标。
+P0061 [5] 音频单模态参照预测声学爆破与元音起始，视频单模态参照预测双唇释放。最近时间戳配对基线在另一模态中选取时间距离最短的有效特征，与查询侧特征拼接后输入相应定位头。全局中位数先验与声母类别中位数先验分别预测视听时差及爆破至元音起始时长。全局先验使用全部有效训练事件对的中位数，类别先验按候选声母b、p分别计算中位数。先验值在读取测试参考与模型输出前固定，测试阶段仅依据候选声母选择对应值。两项先验直接输出时间间隔，三类事件定位指标记为“—”。
+P0062 [5] 训练集107个窗口中，视听时差有效事件对为100对，其中b类76对、p类24对；过渡时长有效事件对为95对，其中b类71对、p类24对。视听时差的全局、b类和p类中位数分别为10.48、10.47和12.51ms，过渡时长对应中位数分别为31.38、26.33和84.70ms。结果计算使用未舍入先验值。各方法的输入和输出见表3。
+P0063 [5] 表3 对比方法的输入与事件定位设置
+T02
+Method | Visual input | Acoustic input | Fusion or pairing | Predicted events
+Global median prior | — | — | Fixed training-set median | Audiovisual lag, burst-to-vowel duration
+Initial-conditioned median prior | — | — | Training-set median conditioned on candidate initial | Audiovisual lag, burst-to-vowel duration
+RCA | Lip landmark features | Log-Mel spectrum and spectral change | Self-attention and residual cross-attention on a shared time grid | Lip release, burst, vowel onset
+Unified-Attention | Lip landmark features | Log-Mel spectrum and spectral change | Temporal concatenation and shared Conformer with offset supervision | Lip release, burst, vowel onset
+Audio only | — | Log-Mel spectrum and spectral change | — | Burst, vowel onset
+Video only | Lip landmark features | — | — | Lip release
+Nearest timestamp pairing | Lip landmark features | Log-Mel spectrum and spectral change | Nearest valid timestamp and feature concatenation | Lip release, burst, vowel onset
+Proposed method | Lip landmark features | Log-Mel spectrum and spectral change | Local bidirectional cross-attention with relative time bias | Lip release, burst, vowel onset
+P0064 [5] 模型实现采用统一的输入投影维度、事件定位头、事件损失及有效标注掩码，训练轮数上限保持一致。检查点选择准则设为验证集上所支持事件的平均定位误差，视听模型对三类事件等权汇总。结果比较采用相同测试窗口，分别报告事件定位误差、时序估计误差、命中率及有效预测率。本文方法与RCA、Unified-Attention的差异采用窗口配对方式计算。偏移增强方案设为−160、−80、0、+80和+160ms五档。边界评估进一步设置±240、±320及±400ms条件，覆盖增强范围以外的偏移幅度。各方法的结构及参数设置在不同测试条件下保持固定。
+P0065 [5] 4.4 评价指标与偏移条件
+P0066 [5] 在固定测试窗口内，以人工标注时刻为参照，分别计算双唇释放、声学爆破和元音起始的平均绝对误差（MAE）与±40ms命中率。命中率以该事件具有有效人工标注的窗口数为分母，定位失败计为未命中。比较不同方法的MAE时，取各方法均给出有效预测的共同窗口，并报告参与计算的窗口数。各方法另行报告有效预测率，以反映定位失败对结果的影响。单项事件指标计算如下：
+P0067 [5] MAEe=1|Pe|n∈Petn,e-tn,e,HRe,40=n∈Qe:tn,e-tn,e≤40|Ge|×100%,Coveragee=|Qe||Ge|×100%.#(8)
+P0068 [5] 式（8）中，e为事件类型，n为测试窗口索引，tn,e和tn,e分别为人工标注时刻和模型预测时刻，单位为毫秒。Ge为该事件具有有效人工标注的窗口集合，Qe为当前方法在该集合中给出有效预测的窗口集合，Pe为参加比较的方法在该集合中均给出有效预测的窗口集合。
+P0069 [5] 对双唇释放与声学爆破均有有效人工标注的窗口，计算视听时差估计误差。对声学爆破与元音起始均有有效人工标注的窗口，计算爆破至元音起始的时长估计误差。两项指标各自在参加比较的方法均给出相应事件预测的共同窗口上求平均，并报告有效窗口数。窗口级绝对误差计算如下：
+P0070 [5] Enlag=(tn,burst-tn,lip)-(tn,burst-tn,lip),Enduration=(tn,vowel-tn,burst)-(tn,vowel-tn,burst).#(9)
+P0071 [5] 式（9）中，Enlag为第n个窗口的视听时差绝对误差，Enduration为爆破至元音起始的时长绝对误差，单位均为毫秒。本文方法与RCA、Unified-Attention的误差差值在共同窗口上配对计算。以5个测试分卷为重采样单位，进行2000次bootstrap，随机种子设为42，采用第2.5和第97.5百分位数构建95%置信区间。差值方向设为基线误差减本文方法误差，正值表示本文方法误差较低。先验比较限定于零偏移条件，采用相同的24个测试窗口，按总体及声母b、p分别报告两项间隔的MAE和±40ms命中率。模型相对先验的差值定义为模型MAE减先验MAE，正值表示模型误差较高。配对置信区间沿用5个测试分卷、2000次重采样及随机种子42的设置。
+P0072 [5] 测试阶段固定模型参数及局部候选半窗，分别构造十一档音轨偏移条件。测试平移量用于生成输入扰动及更新声学参考时刻，作为评估条件记录；事件定位过程使用扰动后的音视频输入，测试参考标签仅参与指标计算。−160至+160ms五档条件与训练增强取值一致，±240、±320及±400ms条件超出增强范围，分别评价增强范围内的偏移敏感性与范围外的外推表现。偏移条件下的参考时刻定义如下：
+P0073 [5] tn,lip(δ)=tn,lip,tn,burst(δ)=tn,burst+δ,tn,vowel(δ)=tn,vowel+δ.#(10)
+P0074 [5] 式（10）中，δ为施加的音轨平移量。平移后的视听参考时差随δ改变，爆破至元音起始的参考时长保持原值。各偏移条件分别报告事件定位误差、视听时差误差及其相对0ms条件的增量。音轨偏移量设为−400、−320、−240、−160、−80、0、+80、+160、+240、+320和+400ms，共十一档。正值表示音轨相对视频延后。视频时间轴及1600ms窗口边界固定，音轨在窗口内平移，空缺部分采用零填充，声学参考随音轨同向移动，双唇释放参考保持原值。覆盖检查同时核验事件边界、填充区、以声学参考为中心的25ms分析区间及最近声学特征窗的完整性。24个测试窗口均通过全部条件检查，共形成264个窗口—偏移组合，排除数为零。
+P0075 [5] 边界评估比较RCA、Unified-Attention、最近时间戳配对、本文完整模型及取消局部窗限制的配置，共统计1320条预测记录。各条件报告事件定位MAE、视听时差MAE、±40ms命中率及有效预测率。按爆破参考与双唇释放参考之间的时间差绝对值是否超过240ms，统计参考事件对的局部覆盖比例。该比例每档以24个参考对为分母，独立于方法预测结果计算。
+P0076 [5] 零偏移条件下，各方法所支持指标的共同评估窗口数均为24，有效预测率均为100%。±40ms命中率按命中窗口数除以24计算，单个窗口对应4.17个百分点。视听时差与爆破至元音起始时长均先由逐窗事件时刻求差，再计算估计误差。
+P0077 [5] 伴奏对照沿用24个测试窗口及事件参考，音轨偏移固定为0ms，局部候选半窗固定为240ms。设置打击性伴奏与持续性伴奏，每类选取3个片段，在完整1600ms窗口内按人声与伴奏分量的均方能量配置+20、+10、0和−5dB四档比值，并设置无伴奏参照。打击性伴奏主峰分别安排于爆破参考前25ms、附近及后25ms，记录样本栅格上的实际时间差。混合前对伴奏完成移位与裁切，再计算能量和增益；峰值超限时，对两路分量施加相同衰减，保持能量比。
+P0078 [5] 每个窗口形成1个无伴奏条件及24个混合条件，共600个音频条件。比较本文方法、RCA、Unified-Attention和音频单模态参照，两项中位数先验沿用冻结值，共形成3600条预测记录。每类伴奏及强度条件先在窗口内平均3个片段对应的绝对误差与命中比例，再对24个窗口汇总。相对无伴奏条件的增量按窗口配对计算，置信区间以5个分卷为单位重采样2000次，随机种子设为42，保留同一窗口的重复测量关系。
+P0079 [5] 5 结果分析与讨论
+P0080 [5] 5.1 外部基线对比与总体定位结果
+P0081 [5] 在零偏移条件下，使用5个测试分卷中的24个共同窗口比较各方法。三类事件分别统计定位MAE及±40ms命中率，两项时间间隔分别统计估计MAE。全局中位数与声母类别中位数先验作为间隔估计参照，全部方法在各自支持指标上均具有24个有效预测，结果见表4。
+P0082 [5] 表4 零偏移条件下的发音事件定位与时序估计结果
+T03
+Method | Lip release MAE | Burst MAE | Vowel onset MAE | Lip release hit rate | Burst hit rate | Vowel onset hit rate | Audiovisual lag MAE | Burst-to-vowel duration MAE
+Global median prior | — | — | — | — | — | — | 5.09 | 15.81
+Initial-conditioned median prior | — | — | — | — | — | — | 5.35 | 4.74
+RCA | 46.67 | 38.41 | 39.02 | 58.33 | 50.00 | 58.33 | 68.22 | 56.25
+Unified-Attention | 41.11 | 35.82 | 36.10 | 66.67 | 54.17 | 66.67 | 59.75 | 54.58
+Audio only | — | 38.56 | 36.55 | — | 54.17 | 62.50 | — | 56.08
+Video only | 42.50 | — | — | 62.50 | — | — | — | —
+Nearest timestamp pairing | 45.28 | 35.33 | 36.13 | 58.33 | 58.33 | 70.83 | 66.42 | 52.58
+Proposed method | 35.56 | 31.58 | 31.11 | 70.83 | 70.83 | 75.00 | 52.26 | 46.08
+P0083 [5] 表4中，全局中位数先验的视听时差MAE为5.09ms，低于类别先验的5.35ms，说明当前测试样本中按声母区分先验未进一步降低视听时差误差。过渡时长方面，类别先验MAE为4.74ms，低于全局先验的15.81ms，反映声母条件对该项时长预测具有较强约束。两项先验的间隔估计误差均低于本文方法及两项外部视听模型。
+P0084 [5] 本文方法相对类别先验的视听时差与过渡时长MAE分别高46.91和41.34ms，配对差值95%置信区间分别为［33.97，59.20］ms和［23.28，55.87］ms。本文方法相对RCA与Unified-Attention的误差降低，仅反映所比较模型之间的表现差异；事件定位与间隔估计需分别评价，成对事件误差的累积仍构成时长测量的主要限制。
+P0086 [5] 图2 零偏移条件下三类发音事件绝对定位误差的经验累积分布(a)双唇释放绝对定位误差的经验累积分布(b)声学爆破绝对定位误差的经验累积分布(c)元音起始绝对定位误差的经验累积分布
+P0087 [5] 图2展示24个测试窗口中三类事件绝对定位误差的经验累积分布。图2(a)中，本文方法双唇释放误差在40ms处的累计比例为70.83%，Unified-Attention为66.67%。图2(b)中，声学爆破对应比例分别为70.83%和54.17%。图2(c)中，元音起始对应比例分别为75.00%和66.67%。双唇释放误差受视频帧采样约束，累计曲线呈阶梯变化；声学事件采用更密集的分析时间网格，误差分布形态与视觉事件存在差异。
+P0088 [5] 5.2 受控音轨偏移下的误差变化与边界分析
+P0089 [5] 在5个测试分卷的24个共同窗口上，将音轨分别平移−400、−320、−240、−160、−80、0、+80、+160、+240、+320和+400ms，固定视频时间轴及1600ms窗口边界。声学参考时刻随音轨同向平移，双唇释放参考保持原值，局部候选半窗固定为240ms。图3展示各指标及95%置信区间，用于考察局部窗边界附近与边界外的误差变化。
+P0091 [5] 图3 不同音轨偏移条件下的双唇释放、声学爆破与视听时差误差(a)双唇释放误差(b)声学爆破误差(c)视听时差误差(d)参考事件对的局部覆盖比例
+P0092 [5] 图3展示24个测试窗口在−400至+400ms音轨偏移条件下的定位误差及参考事件对局部覆盖比例。图3(a)中，双唇释放MAE随偏移幅度增大而上升，本文方法在边界外条件下仍保持较低误差。图3(b)中，声学爆破MAE呈现正负偏移不对称，本文方法在−160ms和+160ms时分别为42.72和38.69ms，反映相同偏移幅度下的定位表现仍受偏移方向影响。图3(c)中，本文方法视听时差MAE由零偏移时的52.26ms增至−400ms时的100.01ms及+400ms时的97.29ms，误差增量分别为47.75和45.03ms；相较于取消局部窗限制的配置，本文方法在+320ms和+400ms时的MAE分别低19.87和15.89ms，但配对差值的95%置信区间均跨越零，边界外的比较结果存在较大波动。图3(d)中，参考事件对局部覆盖比例在−240ms和+240ms时分别为95.83%和4.17%，该不对称源于原始视听时差与外加偏移的共同作用；±320ms及±400ms时覆盖比例均降为零。各条件有效预测率仍为100%，说明参考事件对超出局部范围后，模型仍给出预测，主要变化体现为定位精度下降。
+P0093 [5] 取−160ms和+160ms条件下的误差均值，减去0ms条件下的误差，计算双向160ms偏移的平均误差增量，结果见表5。
+P0094 [5] 表5 零偏移与±160ms条件下的误差比较
+T04
+Method | Burst MAE at −160ms | Burst MAE at 0ms | Burst MAE at +160ms | Mean burst increase | Lag MAE at −160ms | Lag MAE at 0ms | Lag MAE at +160ms | Mean lag increase
+RCA | 58.97 | 38.41 | 50.77 | 16.46 | 96.14 | 68.22 | 90.72 | 25.21
+Unified-Attention | 52.72 | 35.82 | 47.02 | 14.06 | 87.39 | 59.75 | 81.97 | 24.93
+Nearest timestamp pairing | 56.06 | 35.33 | 50.18 | 17.79 | 93.50 | 66.42 | 87.25 | 23.96
+Proposed method | 42.72 | 31.58 | 38.69 | 9.13 | 72.11 | 52.26 | 68.50 | 18.04
+P0095 [5] 双向160ms偏移条件下，本文方法声学爆破与视听时差MAE的平均增量分别为9.13和18.04ms，Unified-Attention分别为14.06和24.93ms。本文方法在−400ms与+400ms条件下的声学爆破±40ms命中率分别为50.00%和58.33%，Unified-Attention分别为41.67%和50.00%。误差均值与命中率共同表明，在所设偏移范围内，本文方法的声学爆破定位误差较低，落入±40ms容差的窗口比例较高。视听时差MAE在两种最大偏移条件下仍达72.11和68.50ms，适用范围应限定于当前候选窗口与偏移设置。为考察局部时间约束的边界表现，进一步比较±240、±320和±400ms条件，并设置取消局部窗限制的配置作为参照，结果见表6。
+P0096 [5] 表6 局部窗边界及边界外条件下的视听时差估计结果
+T05
+Audio offset (ms) | Reference-pair coverage (%) | RCA MAE (ms) | Unified-Attention MAE (ms) | Nearest pairing MAE (ms) | Proposed MAE (ms) | Without local window MAE (ms) | Proposed hit rate (%)
+−400 | 0.00 | 142.81 | 116.97 | 153.45 | 100.01 | 115.86 | 25.00
+−320 | 0.00 | 132.53 | 110.17 | 147.76 | 88.33 | 111.42 | 25.00
+−240 | 95.83 | 115.86 | 94.33 | 123.08 | 75.86 | 98.08 | 25.00
+0 | 100.00 | 68.22 | 59.75 | 66.42 | 52.26 | 63.22 | 37.50
++240 | 4.17 | 107.94 | 91.14 | 114.75 | 68.85 | 90.17 | 25.00
++320 | 0.00 | 126.27 | 101.42 | 134.29 | 85.29 | 105.17 | 25.00
++400 | 0.00 | 146.52 | 112.38 | 152.07 | 97.29 | 113.18 | 16.67
+P0097 [5] 参考事件对的局部覆盖在−240ms条件下为23/24，在+240ms条件下为1/24，分别对应95.83%和4.17%。该不对称与原始视听参考时差有关，局部覆盖由原始时差与外加偏移共同决定。±320ms及±400ms条件下，参考事件对均超出240ms候选范围。全部窗口仍满足媒体时间覆盖要求，表明事件留在评测窗口内与参考事件对进入局部候选集具有不同判据。
+P0098 [5] 本文方法视听时差MAE由零偏移时的52.26ms增至−400ms时的100.01ms及+400ms时的97.29ms，增量分别为47.75和45.03ms。对应±40ms命中率由37.50%降至25.00%和16.67%。各条件有效预测率均为100%，误差增大主要表现为定位精度下降。参考事件对超出局部范围后，残差分支与其他候选位置仍参与输出，因此局部覆盖降为零时仍存在有效预测。
+P0099 [5] 本文方法在+320ms和+400ms条件下的视听时差MAE分别低于取消局部窗配置19.87和15.89ms，但差值的配对95%置信区间均跨越零，比较结果存在较大波动。+400ms条件下，本文方法元音起始MAE为83.46ms，高于取消局部窗配置的71.71ms，差值为11.75ms，95%置信区间为［3.33，18.85］ms。边界外表现随事件与指标变化，当前结果尚不足以确定统一失效阈值，也尚不足以将误差变化单独归因于局部窗限制。
+P0100 [5] 5.3 口部运动与声学变化的对应关系
+P0101 [5] 选取30fps的b声母、i元音样例，以候选窗口起点为时间零点，将口部关键点、开口度、开口速度、波形和宽带语谱图绘制于统一时间轴。图4(a)展示433.33、466.67和500.00ms处的口部构形，分别对应闭唇、首次分离及后续张开状态；图4(b)、(c)中的开口度与速度同步反映释放阶段的几何变化。图中展示时将开口速度乘以1000，换算为s-1。双唇释放、声学爆破和元音起始参考时刻分别为466.67、484.22和505.22ms，预测时刻分别为433.33、452.50和542.50ms。双唇释放与声学爆破分别提前33.33和31.72ms，两项偏差接近，使视听时差参考值17.55ms与预测值19.17ms之间的绝对误差仅为1.61ms。元音起始滞后37.28ms，与爆破提前共同使过渡时长由21.00ms增至90.00ms，误差为69.00ms。该样例表明，时序估计误差取决于成对事件定位偏差的方向与幅度，单项定位误差较大时仍存在间隔误差较小的情况。
+P0103 [5] 图4 b声母演唱样例的口部关键点、运动轨迹与宽带语谱图(a)三帧口部关键点构形(b)归一化唇部开口度(c)唇部开口速度(d)演唱音频波形(e)宽带语谱图
+P0104 [5] 图5展示同一样例在0ms与+160ms音轨偏移条件下的局部对应权重，局部候选窗半宽为240ms。采用原始媒体时间，候选窗口起点为5000ms。在双唇释放参考帧5466.67ms处，声学权重峰由5482.50ms移至5642.50ms，两种条件下均较对应爆破参考时刻提前1.72ms。音轨延后160ms时，声学参考与对应权重峰同步移动，视觉参考保留原时刻。图5呈现局部时间约束下的对应位置变化，事件定位精度由预测时刻与参考时刻之间的误差评价。
+P0106 [5] 图5 0ms与+160ms音轨偏移条件下的局部视听对应权重(a)零偏移条件下的局部视听对应权重(b)+160ms音轨偏移条件下的局部视听对应权重
+P0107 [5] 为检验自动测量对不送气与送气音节起音时序差异的保留程度，按声母b、p分别统计19个和5个测试音节。爆破至元音起始间隔作为本文的VOT类时序量，比较其参考与预测中位数、四分位距及MAE；视听时差用于评价双唇释放与声学爆破的对应误差。两项指标的分组结果见表7。
+P0108 [5] 表7 b、p音节的视听时差与爆破至元音起始时长统计
+T06
+Initial | Measure | n | Reference median (ms) | Reference IQR (ms) | Predicted median (ms) | Predicted IQR (ms) | Proposed MAE (ms) | Global prior MAE (ms) | Initial-conditioned prior MAE (ms)
+b | Audiovisual lag | 19 | 13.55 | 9.36 | −17.50 | 71.67 | 47.90 | 5.79 | 5.80
+p | Audiovisual lag | 5 | 10.38 | 0.83 | 39.17 | 136.67 | 68.83 | 2.41 | 3.63
+b | Burst-to-vowel duration | 19 | 24.00 | 6.00 | 40.00 | 65.00 | 45.68 | 7.70 | 4.09
+p | Burst-to-vowel duration | 5 | 78.00 | 8.00 | 90.00 | 90.00 | 47.60 | 46.62 | 7.22
+P0109 [5] 表7中，p组过渡时长的参考中位数较b组长54.00ms，本文方法预测中位数差为50.00ms，但两组预测四分位距均大于参考四分位距。类别先验在b、p组的过渡时长MAE分别为4.09和7.22ms，低于本文方法的45.68和47.60ms，说明总体组间差异的保留尚不足以支持逐窗估计精度。视听时差方面，全局先验在两组的MAE分别为5.79和2.41ms，也低于本文方法。当前分组结果主要反映参考时长分布及声母类别先验的约束。为考察不同元音条件下的预测偏差，进一步按声母与后续元音交叉分组，结果见表8。
+P0110 [5] 表8 按声母与后续元音分层的爆破至元音起始时长统计
+T07
+Initial | Following vowel | n | Reference median (ms) | Reference IQR (ms) | Predicted median (ms) | Predicted IQR (ms) | MAE (ms)
+b | a | 7 | 24.00 | 7.50 | 40.00 | 85.00 | 56.14
+b | i | 6 | 22.50 | 5.25 | 55.00 | 100.00 | 51.50
+b | u | 6 | 24.00 | 4.50 | 45.00 | 32.50 | 27.67
+p | a | 1 | 74.00 | — | 140.00 | — | 66.00
+p | i | 2 | 82.00 | 4.00 | 25.00 | 5.00 | 57.00
+p | u | 2 | 76.00 | 6.00 | 105.00 | 15.00 | 29.00
+P0111 [5] 表8中，后续元音为a、i、u时，p组与b组的预测过渡时长中位数差分别为100.00、−30.00和60.00ms，差异方向随元音类别变化。i元音条件下，p组预测中位数为25.00ms，低于参考中位数82.00ms，反映该组过渡时长存在低估。p组各元音仅1–2个窗口，分层统计主要描述当前样本中的时长分布，尚不足以支持稳定的元音条件效应。
+P0112 [5] 5.4 消融、伴奏对照与典型误差
+P0113 [5] 在相同的24个测试窗口上，分别取消局部候选窗限制、移除相对时间偏置和移除有效帧掩码，每种设置仅调整对应模块。零偏移条件下统计双唇释放与声学爆破的平均绝对误差。在−160ms和+160ms条件下，分别计算视听时差误差并取均值。另在零偏移条件下的7个口部遮挡窗口中统计双唇释放的±40ms命中率。结果见表9。
+P0114 [5] 表9 局部视听对齐模块的消融结果
+T08
+Configuration | Lip release MAE at 0ms (ms) | Burst MAE at 0ms (ms) | Mean audiovisual lag MAE at ±160ms (ms) | Lip release hit rate under occlusion (%)
+Full model | 35.56 | 31.58 | 70.30 | 57.14
+Without local window restriction | 42.50 | 34.91 | 86.56 | 42.86
+Without relative time bias | 38.61 | 35.82 | 77.04 | 57.14
+Without valid-frame mask | 42.50 | 34.49 | 81.62 | 42.86
+P0115 [5] 取消局部候选窗限制后，双向160ms偏移条件下的平均视听时差MAE增加16.25ms，为三项消融中增幅最大的一项。移除相对时间偏置后，零偏移声学爆破MAE增加4.24ms，双向160ms偏移条件下的平均视听时差MAE增加6.74ms，反映时间偏置参与了事件定位及偏移条件下的对应约束。移除有效帧掩码后，遮挡子集双唇释放命中数由4个降至3个，命中率下降14.29个百分点。遮挡子集仅7窗，单个窗口即改变14.29个百分点，掩码作用仍需结合更大规模遮挡样本检验。
+P0116 [5] 在零偏移条件下，按伴奏类型与人声—伴奏能量比比较声学事件定位表现。各条件共享24个测试窗口、视频输入及事件参考，分别统计声学爆破、元音起始和视听时差MAE，并报告爆破±40ms命中率，结果见表10。
+P0117 [5] 表10 不同伴奏类型与能量比条件下的事件定位及视听时差误差
+T09
+Accompaniment | Vocal-to-accompaniment ratio (dB) | RCA burst MAE (ms) | Unified-Attention burst MAE (ms) | Audio-only burst MAE (ms) | Proposed burst MAE (ms) | Proposed vowel MAE (ms) | Proposed lag MAE (ms) | Proposed burst hit rate (%)
+None | — | 38.41 | 35.82 | 38.56 | 31.58 | 31.11 | 52.26 | 70.83
+Percussive | +20 | 37.88 | 35.15 | 38.80 | 31.13 | 31.11 | 52.54 | 73.61
+Percussive | +10 | 39.22 | 36.01 | 41.07 | 31.32 | 32.10 | 52.57 | 69.44
+Percussive | 0 | 44.57 | 40.20 | 46.93 | 33.72 | 32.11 | 53.68 | 66.67
+Percussive | −5 | 50.10 | 43.11 | 53.80 | 36.25 | 33.76 | 55.19 | 59.72
+Sustained | +20 | 39.00 | 36.07 | 39.02 | 31.85 | 31.39 | 52.26 | 70.83
+Sustained | +10 | 41.41 | 37.83 | 41.91 | 33.11 | 31.18 | 52.68 | 69.44
+Sustained | 0 | 43.70 | 40.15 | 44.58 | 34.95 | 32.40 | 53.32 | 63.89
+Sustained | −5 | 46.07 | 41.56 | 46.67 | 35.92 | 32.67 | 52.98 | 62.50
+P0118 [5] 打击性伴奏从+20dB增强至−5dB时，本文方法的爆破MAE由31.13ms升至36.25ms，命中率由73.61%降至59.72%；音频单模态爆破MAE由38.80ms升至53.80ms。持续性伴奏对应条件下，本文方法爆破MAE由31.85ms升至35.92ms，音频单模态由39.02ms升至46.67ms。两类伴奏均随相对能量增加呈现更高爆破误差，变化幅度随方法而异。
+P0119 [5] 相对无伴奏参照，−5dB打击性伴奏下本文方法爆破MAE增加4.67ms，95%置信区间为［3.46，5.68］ms；音频单模态增加15.24ms，区间为［10.17，20.30］ms。该条件下，本文方法元音起始与视听时差MAE分别增加2.65和2.93ms，两项增量区间均跨越零。结果主要反映爆破定位对所设伴奏条件的敏感性，元音与时差变化仍存在较大不确定性。
+P0120 [5] 相同能量比下，两类伴奏的影响随强度变化。−5dB时，本文方法在打击性伴奏下的爆破MAE较持续性伴奏高0.33ms，音频单模态高7.13ms；0dB时，本文方法在打击性伴奏下的误差反而低1.23ms。
+P0122 [5] 图6 伴奏干扰、口部遮挡与低帧率条件下的典型定位误差(a)含伴奏样例的发音事件定位误差(b)口部遮挡条件下的发音事件定位误差(c)低帧率条件下的发音事件定位误差
+P0123 [5] 图6展示伴奏、口部遮挡与帧率差异条件下的三个定位案例。图6(a)展示含伴奏样例的事件定位偏差，声学爆破与元音起始分别提前30.19和54.19ms，预测时刻均落在1432.50ms。该案例补充呈现逐窗误差形态，伴奏条件下的总体变化由表10的受控比较评价。图6(b)中，双唇释放与声学爆破分别滞后100.00和15.36ms，视觉事件偏差较大，使视听时差低估84.64ms。图6(c)中，视频帧率为25fps，双唇释放由参考时刻1480.00ms提前定位至1400.00ms，80.00ms误差对应2个视频帧间隔。三个案例反映事件判读、视觉观测及采样间隔对误差形成的约束，误差来源仍需借助受控对照进一步区分。
+P0124 [5] 6 结论
+P0125 [5] 本文提出基于口部关键点轨迹与声学时频特征局部对齐的演唱咬字分析方法，分别定位双唇释放、声学爆破和元音起始，并量化视听时差与爆破至元音起始时长。在24个测试窗口中，零偏移条件下双唇释放与视听时差MAE较Unified-Attention分别下降5.55和7.49ms。双向160ms偏移下，视听时差平均误差增量为18.04ms，低于Unified-Attention的24.93ms。事件级测量为演唱起音比较与咬字反馈提供时间依据。扩展至±400ms时，视听时差MAE升至约97–100ms，局部参考事件对覆盖降为零，元音起始在+400ms条件下较取消局部窗配置出现更高误差，提示方法适用性受到偏移幅度与事件类型共同约束。受控伴奏对照中，−5dB打击性伴奏下本文方法爆破MAE较无伴奏参照增加4.67ms，音频单模态增加15.24ms，反映两类模型对所设伴奏条件的敏感性存在差异。研究范围限于普通话双唇塞音，测试仅覆盖5个分卷，b、p样本数量失衡，分层比较受样本构成影响。后续将扩展声母类别和歌手范围，并通过受控遮挡与帧率实验检验跨条件适用范围。
+P0126 [5] 参考文献
+P0127 [] [1] HSIEH IH, LIU JW. Effects of Melodic Contour on Sung Speech Intelligibility in Noisy Environments in Musicians and Nonmusicians[J]. Music Perception: An Interdisciplinary Journal, 2024, 42(2): 149-164. DOI:10.1525/mp.2024.42.2.149.
+P0128 [] [2] ECHTERNACH M, KIRSCH J, BURK F, TRASER L, RICHTER B, BURDUMY M, et al. Articulatory and Phonatory Precision When Singing Staccato at Different Speeds[J]. Journal of Voice, 2026, 40(1): 181-190. DOI:10.1016/j.jvoice.2023.08.011.
+P0129 [] [3] GEORGIEVA E, FERNANDES D, MENEZES EC, COELHO V, FUENTES M, RIPOLLÉS P, et al. The Vocal Eras Tour: Microtiming Trends Across Decades and Genres[J]. Transactions of the International Society for Music Information Retrieval, 2026, 9(1): 179-193. DOI:10.5334/tismir.278.
+P0130 [] [4] LO RYH. The dual role of post-stop fundamental frequency in the production and perception of stops in Mandarin-English bilinguals[J]. Frontiers in Communication, 2022, 7: 1-29. DOI:10.3389/fcomm.2022.864127.
+P0131 [] [5] AHN S, KWON H, FAYTAK M. Tongue position in Mandarin Chinese voiceless stops[J]. JASA Express Letters, 2024, 4(2): 1-8. DOI:10.1121/10.0024997.
+P0132 [] [6] VURMA A, MEISTER E, MEISTER L, ROSS J, RAJU M, KALA V, et al. The intensities of vowels and plosive bursts and their impact on text intelligibility in singing[J]. The Journal of the Acoustical Society of America, 2023, 154(4): 2653-2664. DOI:10.1121/10.0021968.
+P0133 [] [7] PARIDA KK, SRIVASTAVA S, SHARMA G. Noise Aware Audio-Visual Speech Denoising[J]. IEEE Transactions on Multimedia, 2026, 28: 2915-2924. DOI:10.1109/tmm.2026.3651080.
+P0134 [] [8] LIU W, WANG Y, LIANG C. Formant and Voice Source Characteristics of Vowels in Chinese National Singing and Bel Canto. A Pilot Study[J]. Journal of Voice, 2026, 40(2): 331-339. DOI:10.1016/j.jvoice.2023.10.016.
+P0135 [] [9] TAKAHASHI J, SAKAMOTO H, KITAMURA T. Quantitative analysis of singing expression and facial gestures using image recognition with artificial intelligence[J]. Acoustical Science and Technology, 2025, 46(6): 676-679. DOI:10.1250/ast.e25.42.
+P0136 [] [10] KÖRNER A, STRACK F. Articulation posture influences pitch during singing imagery[J]. Psychonomic Bulletin & Review, 2023, 30(6): 2187-2195. DOI:10.3758/s13423-023-02306-1.
+P0137 [] [11] TAKAHASHI J, SHISHIME I, TODA N, TAKEMOTO H. Estimating articulatory gestures in singing using singing voice perception[J]. Acoustical Science and Technology, 2025, 46(6): 667-670. DOI:10.1250/ast.e25.22.
+P0138 [] [12] HERBST CT, STORY BH, MEYER D. Acoustical Theory of Vowel Modification Strategies in Belting[J]. Journal of Voice, 2025, 39(5): 1192-1204. DOI:10.1016/j.jvoice.2023.01.004.
+P0139 [] [13] ZEBE-SHENG F, IMMERZ A. Acoustic analyses on German vowels in read speech, recited speech, and singing[J]. JASA Express Letters, 2026, 6(10): 1-9. DOI:10.1121/10.0046810.
+P0140 [] [14] LI J, LI C, WU Y, QIAN Y. Unified Cross-Modal Attention: Robust Audio-Visual Speech Recognition and Beyond[J]. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2024, 32: 1941-1953. DOI:10.1109/taslp.2024.3375641.
+P0141 [] [15] GU X, OU L, ZENG W, ZHANG J, WONG N, WANG Y. Automatic Lyric Transcription and Automatic Music Transcription from Multimodal Singing[J]. ACM Transactions on Multimedia Computing, Communications, and Applications, 2024, 20(7): 1-29. DOI:10.1145/3651310.
+P0142 [] [16] GUPTA C, LI H, GOTO M. Deep Learning Approaches in Topics of Singing Information Processing[J]. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2022, 30: 2422-2451. DOI:10.1109/taslp.2022.3190732.
+P0143 [] [17] HUANG J, BENETOS E. Singing to speech conversion with generative flow[J]. EURASIP Journal on Audio, Speech, and Music Processing, 2025, 2025(1): 1-14. DOI:10.1186/s13636-025-00400-x.
+P0144 [] [18] SHEN C, ZHAO L, FU C, GAN B, DU Z. Transinger: Cross-Lingual Singing Voice Synthesis via IPA-Based Phonetic Alignment[J]. Sensors, 2025, 25(13): 1-19. DOI:10.3390/s25133973.
+P0145 [] [19] MA P, PETRIDIS S, PANTIC M. Visual speech recognition for multiple languages in the wild[J]. Nature Machine Intelligence, 2022, 4(11): 930-939. DOI:10.1038/s42256-022-00550-z.
+P0146 [] [20] GIMENO-GÓMEZ D, MARTÍNEZ-HINAREJOS CD. Continuous lipreading based on acoustic temporal alignments[J]. EURASIP Journal on Audio, Speech, and Music Processing, 2024, 2024(1): 1-15. DOI:10.1186/s13636-024-00345-7.
+P0147 [] [21] SACHDEVA S, RUAN H, HAMARNEH G, BEHNE DM, JONGMAN A, SERENO JA, et al. Plain-to-clear speech video conversion for enhanced intelligibility[J]. International Journal of Speech Technology, 2023, 26(1): 163-184. DOI:10.1007/s10772-023-10018-z.
+P0148 [] [22] GIMENO-GÓMEZ D, MARTÍNEZ-HINAREJOS CD. Evaluation of end-to-end continuous spanish lipreading in different data conditions[J]. Language Resources and Evaluation, 2025, 59(3): 2365-2386. DOI:10.1007/s10579-025-09809-4.
+P0149 [] [23] WU S, LI Y, ZHANG W, JIA J, ZHU Y, YAN Y, et al. SingingHead: A Large-Scale 4D Dataset for Singing Head Animation[J]. IEEE Transactions on Multimedia, 2026, 28: 700-714. DOI:10.1109/tmm.2025.3623560.
+P0150 [] [24] BARRIENTOS E, CATALDO E. Estimating Formant Frequencies of Vowels Sung by Sopranos Using Weighted Linear Prediction[J]. Journal of Voice, 2026, 40(2): 321-330. DOI:10.1016/j.jvoice.2023.10.018.
+P0151 [] [25] VURMA A, MEISTER E, MEISTER L, ROSS J, RAJU M, KALA V, et al. Managing Reverberant Acoustics in Singing by Extending the Plosive Closures in Vowel–Plosive–Vowel Sequences[J]. Music Perception: An Interdisciplinary Journal, 2026, 43(4): 403-417. DOI:10.1525/mp.2025.2675211.
+P0152 [] [26] VURMA A, MEISTER E, MEISTER L, ROSS J, RAJU M, KALA V, et al. The role of voiced consonant duration in sung vowel-consonant and consonant-vowel recognition[J]. The Journal of the Acoustical Society of America, 2025, 158(4): 3120-3132. DOI:10.1121/10.0039581.
+P0153 [] [27] MARTELL S, LASTOWIECKA N, BAE Y. Task-Dependent Velopharyngeal Timing in Singers with Classical Training[J]. Journal of Voice, 2025, 39(6): 1696.e33-1696.e42. DOI:10.1016/j.jvoice.2023.06.026.
+P0154 [] [28] HOYER P, RIEDLER M, UNTERHOFER C, GRAF S. Vocal Tract and Subglottal Impedance in High Performance Singing: A Case Study[J]. Journal of Voice, 2024, 38(5): 1248.e11-1248.e21. DOI:10.1016/j.jvoice.2022.01.015.
+P0155 [] [29] WANG X, MI J, LI B, ZHAO Y, MENG J. CATNet: Cross-modal fusion for audio–visual speech recognition[J]. Pattern Recognition Letters, 2024, 178: 216-222. DOI:10.1016/j.patrec.2024.01.002.
+P0156 [] [30] WANG J, QIAN X, LI H. Predict-and-Update Network: Audio-Visual Speech Recognition Inspired by Human Speech Perception[J]. IEEE Transactions on Audio, Speech and Language Processing, 2025, 33: 11-22. DOI:10.1109/taslp.2024.3507575.
+P0157 [] [31] O'HANLON B, PLACK CJ, NUTTALL HE. Reassessing the Benefits of Audiovisual Integration to Speech Perception and Intelligibility[J]. Journal of Speech, Language, and Hearing Research, 2025, 68(1): 26-39. DOI:10.1044/2024_jslhr-24-00162.
+P0158 [] [32] FISCELLA S, CAPPELLONI MS, MADDOX RK. Independent mechanisms of temporal and linguistic cue correspondence benefiting audiovisual speech processing[J]. Attention, Perception, & Psychophysics, 2022, 84(6): 2016-2026. DOI:10.3758/s13414-022-02440-3.
+P0159 [] [33] JERTBERG RM, BEGEER S, GEURTS HM, CHAKRABARTI B, VAN DER BURG E. Perception of temporal synchrony not a prerequisite for multisensory integration[J]. Scientific Reports, 2024, 14(1): 1-10. DOI:10.1038/s41598-024-55572-x.
+P0160 [] [34] AL-DEAIBES M, MASHAQBA B, HUNEETY A, ABU GUBA MN. Effects of gender and age on voice onset time in rural Jordanian Arabic[J]. Journal of Psycholinguistic Research, 2026, 55: 1-18. DOI:10.1007/s10936-025-10176-y.
+P0161 [] [35] KARLIN R, PARRELL B. Speakers monitor auditory feedback for temporal alignment and linguistically relevant duration[J]. The Journal of the Acoustical Society of America, 2022, 152(6): 3142-3154. DOI:10.1121/10.0015247.
+P0162 [] [36] KIM Y, ROH JH, KIM S. Facial Landmark, Head Pose, and Occlusion Analysis Using Multitask Stacked Hourglass[J]. IEEE Access, 2023, 11: 30970-30981. DOI:10.1109/access.2023.3262247.
+P0163 [] [37] RAO AA, GREENE JJ, COLEMAN TP. Machine Learning Methods to Track Dynamic Facial Function in Facial Palsy[J]. IEEE Transactions on Biomedical Engineering, 2025, 72(11): 3359-3373. DOI:10.1109/tbme.2025.3567984.
+P0164 [] [38] JIN H, JIAN M, DING D, YU H. Self-Supervised Face Deocclusion via 3-D Face Reconstruction With Outlier Segmentation[J]. IEEE Transactions on Human-Machine Systems, 2025, 55(5): 746-755. DOI:10.1109/thms.2025.3585780.
+P0165 [] [39] FAGHIH B, CHAKRABORTY S, YASEEN A, TIMONEY J. A New Method for Detecting Onset and Offset for Singing in Real-Time and Offline Environments[J]. Applied Sciences, 2022, 12(15): 1-17. DOI:10.3390/app12157391.
+P0166 [] [40] AHN Y, CHAE J, SHIN JW. Text-to-Speech With Lip Synchronization Based on Speech-Assisted Text-to-Video Alignment and Masked Unit Prediction[J]. IEEE Signal Processing Letters, 2025, 32: 961-965. DOI:10.1109/lsp.2025.3537949.
+P0167 [] [41] SALEEM N, HUSSAIN A, DASHTIPOUR K, SHEIKH E, SHEIKH A, ARSLAN T, et al. Viseme-Gated Multilayer Cross-Attentional Feature Fusion for Cognitively-Inspired Multimodal Speech Enhancement[J]. IEEE Transactions on Audio, Speech and Language Processing, 2026, 34: 469-481. DOI:10.1109/taslpro.2025.3648801.
+P0168 [] [42] BIAU E, SCHULTZ BG, GUNTER TC, KOTZ SA. Left Motor δ Oscillations Reflect Asynchrony Detection in Multisensory Speech Perception[J]. The Journal of Neuroscience, 2022, 42(11): 2313-2326. DOI:10.1523/jneurosci.2965-20.2022.
+P0169 [] [43] ZHANG P, WANG J, WAN M, ZHANG S, JING J, DING L, et al. Audio-visual event localization with dual temporal-aware scene understanding and image-text knowledge bridging[J]. Complex & Intelligent Systems, 2025, 11(1): 1-20. DOI:10.1007/s40747-024-01654-2.
+P0170 [] [44] LI KW, CHEN H, DU J, ZHOU HS, MARCO SINISCALCHI S, NIU ST, et al. Lightweight Audio-Visual Wake Word Spotting With Diverse Acoustic Knowledge Distillation[J]. IEEE Transactions on Circuits and Systems for Video Technology, 2025, 35(7): 7308-7320. DOI:10.1109/tcsvt.2025.3541788.
